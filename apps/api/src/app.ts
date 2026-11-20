@@ -9,6 +9,7 @@ import {
   companyLocations,
   industries,
   type Database,
+  companySourceRecords,
 } from "@globe-hiring/database";
 import { and, asc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import Fastify, { type FastifyInstance } from "fastify";
@@ -20,7 +21,9 @@ export interface BuildAppOptions {
   adminApiToken?: string;
 }
 
-export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
+export async function buildApp(
+  options: BuildAppOptions = {},
+): Promise<FastifyInstance> {
   const database = options.database;
   const adminApiToken = options.adminApiToken;
 
@@ -94,13 +97,21 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     ) {
       return reply.code(400).send({
         error: "invalid_pagination",
-        message: "limit must be 1–100 and offset must be a non-negative integer.",
+        message:
+          "limit must be 1–100 and offset must be a non-negative integer.",
       });
     }
 
     const parseCsv = (value: string | undefined): string[] =>
       value
-        ? [...new Set(value.split(",").map((item) => item.trim()).filter(Boolean))]
+        ? [
+            ...new Set(
+              value
+                .split(",")
+                .map((item) => item.trim())
+                .filter(Boolean),
+            ),
+          ]
         : [];
     const escapeLike = (value: string): string =>
       value.replace(/[\\%_]/g, "\\$&");
@@ -118,22 +129,32 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     if (selectedIndustries.length > 10 || selectedWorkModes.length > 3) {
       return reply.code(400).send({ error: "too_many_filters" });
     }
-    if (selectedWorkModes.some((mode) => !validWorkModes.includes(mode as (typeof validWorkModes)[number]))) {
+    if (
+      selectedWorkModes.some(
+        (mode) =>
+          !validWorkModes.includes(mode as (typeof validWorkModes)[number]),
+      )
+    ) {
       return reply.code(400).send({ error: "invalid_work_mode" });
     }
     if ((country && country.length > 100) || (city && city.length > 100)) {
       return reply.code(400).send({ error: "invalid_location_filter" });
     }
 
-    const conditions = [];
+    const conditions = [
+      // Only approved company profiles are visible publicly.
+      eq(companies.verificationStatus, "verified"),
+    ];
 
     if (search) {
       const pattern = `%${escapeLike(search)}%`;
+
       const industryMatches = database
         .select({ companyId: companyIndustries.companyId })
         .from(companyIndustries)
         .innerJoin(industries, eq(industries.id, companyIndustries.industryId))
         .where(ilike(industries.name, pattern));
+
       const locationMatches = database
         .select({ companyId: companyLocations.companyId })
         .from(companyLocations)
@@ -151,7 +172,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           ilike(companies.description, pattern),
           inArray(companies.id, industryMatches),
           inArray(companies.id, locationMatches),
-        ),
+        )!,
       );
     }
 
@@ -175,8 +196,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
     if (country || city) {
       const locationConditions = [eq(companyLocations.isHeadquarters, true)];
-      if (country) locationConditions.push(ilike(companyLocations.country, `%${escapeLike(country)}%`));
-      if (city) locationConditions.push(ilike(companyLocations.city, `%${escapeLike(city)}%`));
+      if (country)
+        locationConditions.push(
+          ilike(companyLocations.country, `%${escapeLike(country)}%`),
+        );
+      if (city)
+        locationConditions.push(
+          ilike(companyLocations.city, `%${escapeLike(city)}%`),
+        );
       const locationMatches = database
         .select({ companyId: companyLocations.companyId })
         .from(companyLocations)
@@ -185,7 +212,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
 
     try {
-      const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+      const whereClause =
+        conditions.length > 0 ? and(...conditions) : undefined;
       const rows = await database
         .select({
           id: companies.id,
@@ -234,7 +262,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
             eq(companyLocations.isHeadquarters, true),
           ),
         )
-        .leftJoin(companyIndustries, eq(companyIndustries.companyId, companies.id))
+        .leftJoin(
+          companyIndustries,
+          eq(companyIndustries.companyId, companies.id),
+        )
         .leftJoin(industries, eq(industries.id, companyIndustries.industryId))
         .where(whereClause)
         .groupBy(companies.id, companyLocations.id)
@@ -265,87 +296,350 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
   });
 
-
   // Manual job-management endpoints are deliberately separate from public
   // discovery. They remain disabled until a strong ADMIN_API_TOKEN is set.
   const isAdminTokenValid = (supplied: unknown): boolean => {
     if (!adminApiToken || typeof supplied !== "string") return false;
     const expectedBuffer = Buffer.from(adminApiToken);
     const suppliedBuffer = Buffer.from(supplied);
-    return expectedBuffer.length === suppliedBuffer.length && timingSafeEqual(expectedBuffer, suppliedBuffer);
+    return (
+      expectedBuffer.length === suppliedBuffer.length &&
+      timingSafeEqual(expectedBuffer, suppliedBuffer)
+    );
   };
 
   const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
-  const validOptionalUrl = (value: unknown): value is string | null | undefined => {
+  const validOptionalUrl = (
+    value: unknown,
+  ): value is string | null | undefined => {
     if (value === undefined || value === null || value === "") return true;
     if (typeof value !== "string") return false;
     try {
       const parsed = new URL(value);
       return parsed.protocol === "https:" || parsed.protocol === "http:";
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   };
 
-  app.get<{ Querystring: { limit?: string; offset?: string } }>("/api/admin/jobs", async (request, reply) => {
-    if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
-    if (!isAdminTokenValid(request.headers["x-admin-token"])) return reply.code(401).send({ error: "unauthorized" });
-    if (!database) return reply.code(503).send({ error: "database_unavailable" });
+  app.get<{
+    Querystring: {
+      limit?: string;
+      offset?: string;
+      status?: string;
+    };
+  }>("/api/admin/companies", async (request, reply) => {
+    if (!adminApiToken) {
+      return reply.code(503).send({ error: "admin_api_not_configured" });
+    }
+
+    if (!isAdminTokenValid(request.headers["x-admin-token"])) {
+      return reply.code(401).send({ error: "unauthorized" });
+    }
+
+    if (!database) {
+      return reply.code(503).send({ error: "database_unavailable" });
+    }
+
     const limit = Number(request.query.limit ?? 50);
     const offset = Number(request.query.offset ?? 0);
-    if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(offset) || offset < 0) {
+    const status = request.query.status ?? "unverified";
+
+    if (
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 100 ||
+      !Number.isInteger(offset) ||
+      offset < 0
+    ) {
       return reply.code(400).send({ error: "invalid_pagination" });
     }
-    const rows = await database.select().from(jobs).orderBy(asc(jobs.createdAt)).limit(limit).offset(offset);
-    return { data: rows, pagination: { limit, offset } };
+
+    if (!["all", "unverified", "verified", "rejected"].includes(status)) {
+      return reply.code(400).send({ error: "invalid_verification_status" });
+    }
+
+    const whereClause =
+      status === "all"
+        ? undefined
+        : eq(
+            companies.verificationStatus,
+            status as "unverified" | "verified" | "rejected",
+          );
+
+    const rows = await database
+      .select()
+      .from(companies)
+      .where(whereClause)
+      .orderBy(asc(companies.name))
+      .limit(limit + 1)
+      .offset(offset);
+
+    const hasMore = rows.length > limit;
+    const pageRows = rows.slice(0, limit);
+    const companyIds = pageRows.map((company) => company.id);
+
+    const [locations, sourceRows] = companyIds.length
+      ? await Promise.all([
+          database
+            .select()
+            .from(companyLocations)
+            .where(inArray(companyLocations.companyId, companyIds)),
+
+          database
+            .select({
+              companyId: companySourceRecords.companyId,
+              sourceKey: dataSources.key,
+              sourceName: dataSources.name,
+              externalId: companySourceRecords.externalId,
+              externalUrl: companySourceRecords.externalUrl,
+              normalizedDomain: companySourceRecords.normalizedDomain,
+              rawData: companySourceRecords.rawData,
+              firstSeenAt: companySourceRecords.firstSeenAt,
+              lastSeenAt: companySourceRecords.lastSeenAt,
+            })
+            .from(companySourceRecords)
+            .innerJoin(
+              dataSources,
+              eq(dataSources.id, companySourceRecords.sourceId),
+            )
+            .where(inArray(companySourceRecords.companyId, companyIds)),
+        ])
+      : [[], []];
+
+    return {
+      data: pageRows.map((company) => ({
+        ...company,
+        locations: locations.filter(
+          (location) => location.companyId === company.id,
+        ),
+        sources: sourceRows.filter((source) => source.companyId === company.id),
+      })),
+      pagination: { limit, offset, hasMore },
+      filters: { status },
+    };
   });
 
-  app.post("/api/admin/jobs", async (request, reply) => {
-    if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
-    if (!isAdminTokenValid(request.headers["x-admin-token"])) return reply.code(401).send({ error: "unauthorized" });
-    if (!database) return reply.code(503).send({ error: "database_unavailable" });
+  app.patch<{
+    Params: { id: string };
+  }>("/api/admin/companies/:id/verification", async (request, reply) => {
+    if (!adminApiToken) {
+      return reply.code(503).send({ error: "admin_api_not_configured" });
+    }
+
+    if (!isAdminTokenValid(request.headers["x-admin-token"])) {
+      return reply.code(401).send({ error: "unauthorized" });
+    }
+
+    if (!database) {
+      return reply.code(503).send({ error: "database_unavailable" });
+    }
+
     const body = request.body;
-    if (!isRecord(body) || typeof body.companyId !== "string" || !body.companyId.trim() ||
-      typeof body.title !== "string" || !body.title.trim() || body.title.length > 250 ||
-      (body.description !== undefined && typeof body.description !== "string") ||
-      !validOptionalUrl(body.applyUrl) || !validOptionalUrl(body.sourceUrl)) {
+
+    if (
+      !isRecord(body) ||
+      !["verified", "rejected", "unverified"].includes(
+        String(body.verificationStatus),
+      )
+    ) {
+      return reply.code(400).send({
+        error: "invalid_verification_status",
+      });
+    }
+
+    const [updated] = await database
+      .update(companies)
+      .set({
+        verificationStatus: body.verificationStatus as
+          | "verified"
+          | "rejected"
+          | "unverified",
+        updatedAt: new Date(),
+      })
+      .where(eq(companies.id, request.params.id))
+      .returning();
+
+    if (!updated) {
+      return reply.code(404).send({ error: "company_not_found" });
+    }
+
+    return { data: updated };
+  });
+
+  app.get<{
+    Params: { id: string };
+  }>("/api/admin/companies/:id/sources", async (request, reply) => {
+    if (!adminApiToken) {
+      return reply.code(503).send({ error: "admin_api_not_configured" });
+    }
+
+    if (!isAdminTokenValid(request.headers["x-admin-token"])) {
+      return reply.code(401).send({ error: "unauthorized" });
+    }
+
+    if (!database) {
+      return reply.code(503).send({ error: "database_unavailable" });
+    }
+
+    const [company] = await database
+      .select({ id: companies.id })
+      .from(companies)
+      .where(eq(companies.id, request.params.id))
+      .limit(1);
+
+    if (!company) {
+      return reply.code(404).send({ error: "company_not_found" });
+    }
+
+    const sources = await database
+      .select({
+        sourceKey: dataSources.key,
+        sourceName: dataSources.name,
+        externalId: companySourceRecords.externalId,
+        externalUrl: companySourceRecords.externalUrl,
+        normalizedDomain: companySourceRecords.normalizedDomain,
+        rawData: companySourceRecords.rawData,
+        firstSeenAt: companySourceRecords.firstSeenAt,
+        lastSeenAt: companySourceRecords.lastSeenAt,
+      })
+      .from(companySourceRecords)
+      .innerJoin(dataSources, eq(dataSources.id, companySourceRecords.sourceId))
+      .where(eq(companySourceRecords.companyId, request.params.id));
+
+    return { data: sources };
+  });
+
+  app.get<{ Querystring: { limit?: string; offset?: string } }>(
+    "/api/admin/jobs",
+    async (request, reply) => {
+      if (!adminApiToken)
+        return reply.code(503).send({ error: "admin_api_not_configured" });
+      if (!isAdminTokenValid(request.headers["x-admin-token"]))
+        return reply.code(401).send({ error: "unauthorized" });
+      if (!database)
+        return reply.code(503).send({ error: "database_unavailable" });
+      const limit = Number(request.query.limit ?? 50);
+      const offset = Number(request.query.offset ?? 0);
+      if (
+        !Number.isInteger(limit) ||
+        limit < 1 ||
+        limit > 100 ||
+        !Number.isInteger(offset) ||
+        offset < 0
+      ) {
+        return reply.code(400).send({ error: "invalid_pagination" });
+      }
+      const rows = await database
+        .select()
+        .from(jobs)
+        .orderBy(asc(jobs.createdAt))
+        .limit(limit)
+        .offset(offset);
+      return { data: rows, pagination: { limit, offset } };
+    },
+  );
+
+  app.post("/api/admin/jobs", async (request, reply) => {
+    if (!adminApiToken)
+      return reply.code(503).send({ error: "admin_api_not_configured" });
+    if (!isAdminTokenValid(request.headers["x-admin-token"]))
+      return reply.code(401).send({ error: "unauthorized" });
+    if (!database)
+      return reply.code(503).send({ error: "database_unavailable" });
+    const body = request.body;
+    if (
+      !isRecord(body) ||
+      typeof body.companyId !== "string" ||
+      !body.companyId.trim() ||
+      typeof body.title !== "string" ||
+      !body.title.trim() ||
+      body.title.length > 250 ||
+      (body.description !== undefined &&
+        typeof body.description !== "string") ||
+      !validOptionalUrl(body.applyUrl) ||
+      !validOptionalUrl(body.sourceUrl)
+    ) {
       return reply.code(400).send({ error: "invalid_job_payload" });
     }
-    if (body.status !== undefined && !["draft", "published", "closed"].includes(String(body.status))) {
+    if (
+      body.status !== undefined &&
+      !["draft", "published", "closed"].includes(String(body.status))
+    ) {
       return reply.code(400).send({ error: "invalid_job_status" });
     }
     for (const key of ["salaryMin", "salaryMax"] as const) {
       const value = body[key];
-      if (value !== undefined && value !== null && (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)) {
+      if (
+        value !== undefined &&
+        value !== null &&
+        (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
+      ) {
         return reply.code(400).send({ error: "invalid_salary" });
       }
     }
-    const [company] = await database.select({ id: companies.id }).from(companies).where(eq(companies.id, body.companyId)).limit(1);
+    const [company] = await database
+      .select({ id: companies.id })
+      .from(companies)
+      .where(eq(companies.id, body.companyId))
+      .limit(1);
     if (!company) return reply.code(404).send({ error: "company_not_found" });
     const now = new Date();
     const postedAt = body.postedAt ? new Date(String(body.postedAt)) : null;
-    if (postedAt && Number.isNaN(postedAt.getTime())) return reply.code(400).send({ error: "invalid_posted_at" });
-    if (typeof body.salaryMin === "number" && typeof body.salaryMax === "number" && body.salaryMin > body.salaryMax) {
+    if (postedAt && Number.isNaN(postedAt.getTime()))
+      return reply.code(400).send({ error: "invalid_posted_at" });
+    if (
+      typeof body.salaryMin === "number" &&
+      typeof body.salaryMax === "number" &&
+      body.salaryMin > body.salaryMax
+    ) {
       return reply.code(400).send({ error: "salary_min_exceeds_max" });
     }
     const created = await database.transaction(async (tx) => {
-      const [job] = await tx.insert(jobs).values({
-        companyId: body.companyId as string,
-        title: (body.title as string).trim(),
-        description: typeof body.description === "string" ? body.description : "",
-        locationText: typeof body.locationText === "string" ? body.locationText : null,
-        workplaceType: typeof body.workplaceType === "string" ? body.workplaceType : null,
-        employmentType: typeof body.employmentType === "string" ? body.employmentType : null,
-        salaryMin: typeof body.salaryMin === "number" ? body.salaryMin : null,
-        salaryMax: typeof body.salaryMax === "number" ? body.salaryMax : null,
-        salaryCurrency: typeof body.salaryCurrency === "string" ? body.salaryCurrency.toUpperCase() : null,
-        applyUrl: typeof body.applyUrl === "string" && body.applyUrl ? body.applyUrl : null,
-        sourceUrl: typeof body.sourceUrl === "string" && body.sourceUrl ? body.sourceUrl : null,
-        status: body.status === "published" || body.status === "closed" ? body.status : "draft",
-        postedAt,
-        lastVerifiedAt: body.status === "published" ? now : null,
-        updatedAt: now,
-      }).returning();
-      const [manualSource] = await tx.select({ id: dataSources.id }).from(dataSources).where(eq(dataSources.key, "manual")).limit(1);
+      const [job] = await tx
+        .insert(jobs)
+        .values({
+          companyId: body.companyId as string,
+          title: (body.title as string).trim(),
+          description:
+            typeof body.description === "string" ? body.description : "",
+          locationText:
+            typeof body.locationText === "string" ? body.locationText : null,
+          workplaceType:
+            typeof body.workplaceType === "string" ? body.workplaceType : null,
+          employmentType:
+            typeof body.employmentType === "string"
+              ? body.employmentType
+              : null,
+          salaryMin: typeof body.salaryMin === "number" ? body.salaryMin : null,
+          salaryMax: typeof body.salaryMax === "number" ? body.salaryMax : null,
+          salaryCurrency:
+            typeof body.salaryCurrency === "string"
+              ? body.salaryCurrency.toUpperCase()
+              : null,
+          applyUrl:
+            typeof body.applyUrl === "string" && body.applyUrl
+              ? body.applyUrl
+              : null,
+          sourceUrl:
+            typeof body.sourceUrl === "string" && body.sourceUrl
+              ? body.sourceUrl
+              : null,
+          status:
+            body.status === "published" || body.status === "closed"
+              ? body.status
+              : "draft",
+          postedAt,
+          lastVerifiedAt: body.status === "published" ? now : null,
+          updatedAt: now,
+        })
+        .returning();
+      const [manualSource] = await tx
+        .select({ id: dataSources.id })
+        .from(dataSources)
+        .where(eq(dataSources.key, "manual"))
+        .limit(1);
       if (!manualSource) {
         throw new Error("Manual data source is not configured");
       }
@@ -367,79 +661,113 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     return reply.code(201).send({ data: created });
   });
 
-  app.patch<{ Params: { id: string } }>("/api/admin/jobs/:id", async (request, reply) => {
-    if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
-    if (!isAdminTokenValid(request.headers["x-admin-token"])) return reply.code(401).send({ error: "unauthorized" });
-    if (!database) return reply.code(503).send({ error: "database_unavailable" });
-    const body = request.body;
-    if (!isRecord(body) || Object.keys(body).length === 0) return reply.code(400).send({ error: "invalid_job_payload" });
-    const updates: Record<string, unknown> = { updatedAt: new Date() };
-    if (body.title !== undefined) {
-      if (typeof body.title !== "string" || !body.title.trim() || body.title.length > 250) return reply.code(400).send({ error: "invalid_title" });
-      updates.title = body.title.trim();
-    }
-    for (const key of ["description", "locationText", "workplaceType", "employmentType", "salaryCurrency"] as const) {
-      if (body[key] !== undefined) {
-        if (body[key] !== null && typeof body[key] !== "string") return reply.code(400).send({ error: `invalid_${key}` });
-        updates[key] = typeof body[key] === "string" ? body[key] : null;
+  app.patch<{ Params: { id: string } }>(
+    "/api/admin/jobs/:id",
+    async (request, reply) => {
+      if (!adminApiToken)
+        return reply.code(503).send({ error: "admin_api_not_configured" });
+      if (!isAdminTokenValid(request.headers["x-admin-token"]))
+        return reply.code(401).send({ error: "unauthorized" });
+      if (!database)
+        return reply.code(503).send({ error: "database_unavailable" });
+      const body = request.body;
+      if (!isRecord(body) || Object.keys(body).length === 0)
+        return reply.code(400).send({ error: "invalid_job_payload" });
+      const updates: Record<string, unknown> = { updatedAt: new Date() };
+      if (body.title !== undefined) {
+        if (
+          typeof body.title !== "string" ||
+          !body.title.trim() ||
+          body.title.length > 250
+        )
+          return reply.code(400).send({ error: "invalid_title" });
+        updates.title = body.title.trim();
       }
-    }
-    for (const key of ["salaryMin", "salaryMax"] as const) {
-      if (body[key] !== undefined) {
-        if (body[key] !== null && (typeof body[key] !== "number" || !Number.isSafeInteger(body[key]) || body[key] < 0)) return reply.code(400).send({ error: "invalid_salary" });
-        updates[key] = typeof body[key] === "number" ? body[key] : null;
+      for (const key of [
+        "description",
+        "locationText",
+        "workplaceType",
+        "employmentType",
+        "salaryCurrency",
+      ] as const) {
+        if (body[key] !== undefined) {
+          if (body[key] !== null && typeof body[key] !== "string")
+            return reply.code(400).send({ error: `invalid_${key}` });
+          updates[key] = typeof body[key] === "string" ? body[key] : null;
+        }
       }
-    }
-    const [existingJob] = await database
-      .select({
-        salaryMin: jobs.salaryMin,
-        salaryMax: jobs.salaryMax,
-      })
-      .from(jobs)
-      .where(eq(jobs.id, request.params.id))
-      .limit(1);
-
-    if (!existingJob) {
-      return reply.code(404).send({ error: "job_not_found" });
-    }
-
-    const finalSalaryMin =
-      updates.salaryMin !== undefined
-        ? (updates.salaryMin as number | null)
-        : existingJob.salaryMin;
-
-    const finalSalaryMax =
-      updates.salaryMax !== undefined
-        ? (updates.salaryMax as number | null)
-        : existingJob.salaryMax;
-
-    if (
-      finalSalaryMin !== null &&
-      finalSalaryMax !== null &&
-      finalSalaryMin > finalSalaryMax
-    ) {
-      return reply.code(400).send({ error: "salary_min_exceeds_max" });
-    }
-    for (const key of ["applyUrl", "sourceUrl"] as const) {
-      if (body[key] !== undefined) {
-        if (!validOptionalUrl(body[key])) return reply.code(400).send({ error: `invalid_${key}` });
-        updates[key] = typeof body[key] === "string" && body[key] ? body[key] : null;
+      for (const key of ["salaryMin", "salaryMax"] as const) {
+        if (body[key] !== undefined) {
+          if (
+            body[key] !== null &&
+            (typeof body[key] !== "number" ||
+              !Number.isSafeInteger(body[key]) ||
+              body[key] < 0)
+          )
+            return reply.code(400).send({ error: "invalid_salary" });
+          updates[key] = typeof body[key] === "number" ? body[key] : null;
+        }
       }
-    }
-    if (body.status !== undefined) {
-      if (!["draft", "published", "closed"].includes(String(body.status))) return reply.code(400).send({ error: "invalid_job_status" });
-      updates.status = body.status as "draft" | "published" | "closed";
-      if (body.status === "published") updates.lastVerifiedAt = new Date();
-    }
-    if (body.postedAt !== undefined) {
-      const parsed = body.postedAt === null ? null : new Date(String(body.postedAt));
-      if (parsed && Number.isNaN(parsed.getTime())) return reply.code(400).send({ error: "invalid_posted_at" });
-      updates.postedAt = parsed;
-    }
-    const [updated] = await database.update(jobs).set(updates as Partial<typeof jobs.$inferInsert>).where(eq(jobs.id, request.params.id)).returning();
-    if (!updated) return reply.code(404).send({ error: "job_not_found" });
-    return { data: updated };
-  });
+      const [existingJob] = await database
+        .select({
+          salaryMin: jobs.salaryMin,
+          salaryMax: jobs.salaryMax,
+        })
+        .from(jobs)
+        .where(eq(jobs.id, request.params.id))
+        .limit(1);
+
+      if (!existingJob) {
+        return reply.code(404).send({ error: "job_not_found" });
+      }
+
+      const finalSalaryMin =
+        updates.salaryMin !== undefined
+          ? (updates.salaryMin as number | null)
+          : existingJob.salaryMin;
+
+      const finalSalaryMax =
+        updates.salaryMax !== undefined
+          ? (updates.salaryMax as number | null)
+          : existingJob.salaryMax;
+
+      if (
+        finalSalaryMin !== null &&
+        finalSalaryMax !== null &&
+        finalSalaryMin > finalSalaryMax
+      ) {
+        return reply.code(400).send({ error: "salary_min_exceeds_max" });
+      }
+      for (const key of ["applyUrl", "sourceUrl"] as const) {
+        if (body[key] !== undefined) {
+          if (!validOptionalUrl(body[key]))
+            return reply.code(400).send({ error: `invalid_${key}` });
+          updates[key] =
+            typeof body[key] === "string" && body[key] ? body[key] : null;
+        }
+      }
+      if (body.status !== undefined) {
+        if (!["draft", "published", "closed"].includes(String(body.status)))
+          return reply.code(400).send({ error: "invalid_job_status" });
+        updates.status = body.status as "draft" | "published" | "closed";
+        if (body.status === "published") updates.lastVerifiedAt = new Date();
+      }
+      if (body.postedAt !== undefined) {
+        const parsed =
+          body.postedAt === null ? null : new Date(String(body.postedAt));
+        if (parsed && Number.isNaN(parsed.getTime()))
+          return reply.code(400).send({ error: "invalid_posted_at" });
+        updates.postedAt = parsed;
+      }
+      const [updated] = await database
+        .update(jobs)
+        .set(updates as Partial<typeof jobs.$inferInsert>)
+        .where(eq(jobs.id, request.params.id))
+        .returning();
+      if (!updated) return reply.code(404).send({ error: "job_not_found" });
+      return { data: updated };
+    },
+  );
 
   return app;
 }
