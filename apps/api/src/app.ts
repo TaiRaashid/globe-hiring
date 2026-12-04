@@ -13,12 +13,28 @@ import {
 } from "@globe-hiring/database";
 import { and, asc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import Fastify, { type FastifyInstance } from "fastify";
+import {
+  fetchWikidataCandidates,
+  fetchWikidataCandidatesByQids,
+  normalizeWebsiteDomain,
+  WikidataFetchError,
+} from "./services/wikidata.js";
+import { importWikidataCandidates } from "./services/wikidata-import.js";
 
 export interface BuildAppOptions {
   logger?: boolean;
   webOrigin?: string;
   database?: Database;
   adminApiToken?: string;
+}
+
+function normalizeCompanyName(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "")
+    .trim();
 }
 
 export async function buildApp(
@@ -35,6 +51,8 @@ export async function buildApp(
   await app.register(cors, {
     origin: options.webOrigin ?? "http://localhost:5173",
     credentials: false,
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "x-admin-token", "Authorization"],
   });
 
   // Liveness: confirms that the HTTP process is running.
@@ -322,6 +340,319 @@ export async function buildApp(
       return false;
     }
   };
+
+  // Read-only Wikidata preview. This endpoint deliberately does not write to
+  // companies, company_locations, company_source_records, or ingestion_runs.
+  app.post<{ Body: { limit?: number } }>(
+    "/api/admin/sources/wikidata/preview",
+    async (request, reply) => {
+      if (!adminApiToken) {
+        return reply.code(503).send({ error: "admin_api_not_configured" });
+      }
+
+      if (!isAdminTokenValid(request.headers["x-admin-token"])) {
+        return reply.code(401).send({ error: "unauthorized" });
+      }
+
+      if (!database) {
+        return reply.code(503).send({ error: "database_unavailable" });
+      }
+
+      const body: unknown = request.body;
+      if (body !== undefined && !isRecord(body)) {
+        return reply.code(400).send({ error: "invalid_request_body" });
+      }
+
+      const requestedLimit =
+        body && isRecord(body) && body.limit !== undefined ? body.limit : 50;
+      if (
+        typeof requestedLimit !== "number" ||
+        !Number.isInteger(requestedLimit) ||
+        requestedLimit < 1 ||
+        requestedLimit > 50
+      ) {
+        return reply.code(400).send({
+          error: "invalid_limit",
+          message: "limit must be an integer between 1 and 50.",
+        });
+      }
+
+      try {
+        const [source] = await database
+          .select({ id: dataSources.id, enabled: dataSources.enabled })
+          .from(dataSources)
+          .where(eq(dataSources.key, "wikidata"))
+          .limit(1);
+
+        if (!source) {
+          return reply.code(503).send({ error: "wikidata_source_not_registered" });
+        }
+
+        const candidates = await fetchWikidataCandidates(requestedLimit);
+        const qids = candidates.map((candidate) => candidate.qid);
+        const domains = [
+          ...new Set(
+            candidates
+              .map((candidate) => candidate.normalizedDomain)
+              .filter((domain): domain is string => domain !== null),
+          ),
+        ];
+
+        const [qidMatches, domainMatches, companyRows] = await Promise.all([
+          qids.length
+            ? database
+                .select({
+                  externalId: companySourceRecords.externalId,
+                  companyId: companySourceRecords.companyId,
+                })
+                .from(companySourceRecords)
+                .where(
+                  and(
+                    eq(companySourceRecords.sourceId, source.id),
+                    inArray(companySourceRecords.externalId, qids),
+                  ),
+                )
+            : Promise.resolve([]),
+          domains.length
+            ? database
+                .select({
+                  normalizedDomain: companySourceRecords.normalizedDomain,
+                  companyId: companySourceRecords.companyId,
+                })
+                .from(companySourceRecords)
+                .where(inArray(companySourceRecords.normalizedDomain, domains))
+            : Promise.resolve([]),
+          database
+            .select({
+              id: companies.id,
+              name: companies.name,
+              websiteUrl: companies.websiteUrl,
+            })
+            .from(companies),
+        ]);
+
+        const qidCompanyById = new Map<string, string>();
+        for (const row of qidMatches) {
+          if (row.externalId) {
+            qidCompanyById.set(row.externalId, row.companyId);
+          }
+        }
+        const companyIdsByDomain = new Map<string, Set<string>>();
+        const addDomainMatch = (domain: string | null, companyId: string) => {
+          if (!domain) return;
+          const ids = companyIdsByDomain.get(domain) ?? new Set<string>();
+          ids.add(companyId);
+          companyIdsByDomain.set(domain, ids);
+        };
+
+        for (const row of domainMatches) {
+          addDomainMatch(row.normalizedDomain, row.companyId);
+        }
+        for (const row of companyRows) {
+          addDomainMatch(normalizeWebsiteDomain(row.websiteUrl), row.id);
+        }
+
+        const companyIdsByName = new Map<string, Set<string>>();
+
+        for (const row of companyRows) {
+          const normalizedName = normalizeCompanyName(row.name);
+
+          if (!normalizedName) continue;
+
+          const ids = companyIdsByName.get(normalizedName) ?? new Set<string>();
+          ids.add(row.id);
+          companyIdsByName.set(normalizedName, ids);
+        }
+
+        const preview = candidates.map((candidate) => {
+          const existingQidCompanyId = qidCompanyById.get(candidate.qid) ?? null;
+          const domainCompanyIds = candidate.normalizedDomain
+            ? companyIdsByDomain.get(candidate.normalizedDomain) ?? new Set<string>()
+            : new Set<string>();
+          const normalizedName = normalizeCompanyName(candidate.name);
+          const nameCompanyIds =
+            companyIdsByName.get(normalizedName) ?? new Set<string>();
+
+          let matchStatus:
+            | "already_imported"
+            | "conflicting_matches"
+            | "domain_match"
+            | "ambiguous_domain_match"
+            | "name_match_review"
+            | "new_candidate";
+
+          if (
+            existingQidCompanyId &&
+            [...domainCompanyIds].some((id) => id !== existingQidCompanyId)
+          ) {
+            matchStatus = "conflicting_matches";
+          } else if (existingQidCompanyId) {
+            matchStatus = "already_imported";
+          } else if (domainCompanyIds.size === 1) {
+            matchStatus = "domain_match";
+          } else if (domainCompanyIds.size > 1) {
+            matchStatus = "ambiguous_domain_match";
+          } else if (nameCompanyIds.size > 0) {
+            matchStatus = "name_match_review";
+          } else {
+            matchStatus = "new_candidate";
+          }
+
+          const hasWebsite = candidate.websiteUrl !== null;
+          const metadataComplete = candidate.missingFields.length === 0;
+          const blockingValidationIssues = new Set([
+            "missing_company_label",
+            "website_not_http_or_https",
+            "invalid_website_url",
+            "missing_website_url",
+          ]);
+
+          const hasBlockingValidationIssue = candidate.validationIssues.some(
+            (issue) => blockingValidationIssues.has(issue),
+          );
+          return {
+            ...candidate,
+            validation: {
+              isValid: !hasBlockingValidationIssue,
+              metadataComplete,
+              issues: candidate.validationIssues,
+              missingFields: candidate.missingFields,
+            },
+            eligibility: {
+              status: candidate.classification,
+              reasons: candidate.classificationReasons,
+            },
+            match: {
+              status: matchStatus,
+              existingQidCompanyId,
+              domainCompanyIds: [...domainCompanyIds],
+              nameCompanyIds: [...nameCompanyIds],
+            },
+          };
+        });
+
+        const count = (status: string) =>
+          preview.filter((candidate) => candidate.match.status === status).length;
+
+        return {
+          mode: "dry_run",
+          writesPerformed: false,
+          source: { key: "wikidata", enabled: source.enabled },
+          fetched: preview.length,
+          summary: {
+            validCandidates: preview.filter((candidate) => candidate.validation.isValid).length,
+            invalidCandidates: preview.filter((candidate) => !candidate.validation.isValid).length,
+            eligibleCandidates: preview.filter((candidate) => candidate.eligibility.status === "eligible").length,
+            reviewCandidates: preview.filter((candidate) => candidate.eligibility.status === "review").length,
+            excludedCandidates: preview.filter((candidate) => candidate.eligibility.status === "excluded").length,
+            metadataCompleteCandidates: preview.filter((candidate) => candidate.validation.metadataComplete).length,
+            newCandidates: count("new_candidate"),
+            alreadyImported: count("already_imported"),
+            domainMatches: count("domain_match"),
+            ambiguousDomainMatches: count("ambiguous_domain_match"),
+            nameMatchesRequiringReview: count("name_match_review"),
+            conflictingMatches: count("conflicting_matches"),
+          },
+          data: preview,
+        };
+      } catch (error) {
+        if (error instanceof WikidataFetchError) {
+          app.log.warn(
+            { upstreamStatus: error.upstreamStatus, cause: error.cause },
+            "Wikidata preview request failed",
+          );
+          return reply.code(502).send({
+            error: "wikidata_unavailable",
+            message: error.message,
+          });
+        }
+
+        app.log.error({ err: error }, "Wikidata preview failed");
+        return reply.code(500).send({ error: "wikidata_preview_failed" });
+      }
+    },
+  );
+
+  // Explicit, admin-triggered imports are allowed while the Wikidata source is
+  // disabled. The enabled flag is reserved for future scheduled ingestion.
+  // Every imported company remains unverified until an administrator approves it.
+  app.post<{ Body: { qids?: string[] } }>(
+    "/api/admin/sources/wikidata/import",
+    async (request, reply) => {
+      if (!adminApiToken) {
+        return reply.code(503).send({ error: "admin_api_not_configured" });
+      }
+      if (!isAdminTokenValid(request.headers["x-admin-token"])) {
+        return reply.code(401).send({ error: "unauthorized" });
+      }
+      if (!database) {
+        return reply.code(503).send({ error: "database_unavailable" });
+      }
+
+      const body: unknown = request.body;
+      if (!isRecord(body) || !Array.isArray(body.qids)) {
+        return reply.code(400).send({ error: "invalid_qids", message: "qids must be an array of Wikidata QIDs." });
+      }
+      const suppliedQids = body.qids;
+      if (
+        suppliedQids.length < 1 ||
+        suppliedQids.length > 20 ||
+        suppliedQids.some((qid) => typeof qid !== "string" || !/^Q\d+$/.test(qid))
+      ) {
+        return reply.code(400).send({
+          error: "invalid_qids",
+          message: "Select between 1 and 20 valid Wikidata QIDs (for example, Q215639).",
+        });
+      }
+      const qids = [...new Set(suppliedQids as string[])];
+
+      try {
+        const [source] = await database
+          .select({ id: dataSources.id, enabled: dataSources.enabled })
+          .from(dataSources)
+          .where(eq(dataSources.key, "wikidata"))
+          .limit(1);
+        if (!source) {
+          return reply.code(503).send({ error: "wikidata_source_not_registered" });
+        }
+
+        // Re-fetch the exact selected QIDs; do not trust stale candidate data
+        // sent by the client or reuse a previous preview response for writes.
+        const candidates = await fetchWikidataCandidatesByQids(qids);
+        const candidatesByQid = new Map(candidates.map((candidate) => [candidate.qid, candidate]));
+        const missingQids = qids.filter((qid) => !candidatesByQid.has(qid));
+        if (missingQids.length) {
+          return reply.code(422).send({
+            error: "candidate_not_available",
+            message: "One or more selected QIDs no longer match the configured software-industry discovery scope.",
+            qids: missingQids,
+          });
+        }
+
+        const result = await importWikidataCandidates(database, source.id, candidates);
+        return reply.code(200).send({
+          mode: "manual_import",
+          writesPerformed: true,
+          source: { key: "wikidata", enabled: source.enabled },
+          requested: qids.length,
+          imported: result.imported.length,
+          skipped: result.skipped.length,
+          runId: result.runId,
+          data: { imported: result.imported, skipped: result.skipped },
+        });
+      } catch (error) {
+        if (error instanceof WikidataFetchError) {
+          app.log.warn(
+            { upstreamStatus: error.upstreamStatus, cause: error.cause },
+            "Wikidata import candidate refresh failed",
+          );
+          return reply.code(502).send({ error: "wikidata_unavailable", message: error.message });
+        }
+        app.log.error({ err: error }, "Wikidata import failed");
+        return reply.code(500).send({ error: "wikidata_import_failed" });
+      }
+    },
+  );
 
   app.get<{
     Querystring: {

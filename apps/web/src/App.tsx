@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { AdminConsole } from "./components/AdminConsole";
 import type { MapRef } from "@/components/map";
 import { geocodeSuggestions, type GeocodeSuggestion } from "@/services/geocode";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -31,6 +32,11 @@ import { formatWorkMode } from "@/types/company";
 const Globe = lazy(() => import("./Globe"));
 
 function App() {
+  const isAdminRoute = new URLSearchParams(window.location.search).get("admin") === "1";
+  return isAdminRoute ? <AdminConsole /> : <DiscoveryApp />;
+}
+
+function DiscoveryApp() {
   const { companies, loading, error, retry } = useCompanies();
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
