@@ -10,7 +10,8 @@
     "build": "tsc -p tsconfig.json",
     "pretypecheck": "pnpm --filter @globe-hiring/database build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "test": "tsx --test src/services/ycombinator.test.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.1",

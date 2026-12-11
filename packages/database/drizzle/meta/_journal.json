@@ -15,6 +15,13 @@
       "when": 1794953520000,
       "tag": "0001_company_discovery_and_manual_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796342400000,
+      "tag": "0002_ycombinator_source",
+      "breakpoints": true
     }
   ]
 }

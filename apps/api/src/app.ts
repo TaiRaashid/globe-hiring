@@ -20,6 +20,14 @@ import {
   WikidataFetchError,
 } from "./services/wikidata.js";
 import { importWikidataCandidates } from "./services/wikidata-import.js";
+import {
+  fetchYcCandidates,
+  fetchYcCandidatesByIds,
+  normalizeYcDomain,
+  classifyYcMatch,
+  YcFetchError,
+} from "./services/ycombinator.js";
+import { importYcCandidates } from "./services/ycombinator-import.js";
 
 export interface BuildAppOptions {
   logger?: boolean;
@@ -88,6 +96,197 @@ export async function buildApp(
 
   // Public company discovery only. Job records/details are intentionally not
   // returned by this endpoint.
+
+
+  // Y Combinator company discovery uses the independent yc-oss static dataset.
+  // Preview is read-only; imports re-fetch selected numeric YC IDs server-side.
+  app.post<{ Body: { limit?: number } }>(
+    "/api/admin/sources/ycombinator/preview",
+    async (request, reply) => {
+      if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
+      if (!isAdminTokenValid(request.headers["x-admin-token"])) return reply.code(401).send({ error: "unauthorized" });
+      if (!database) return reply.code(503).send({ error: "database_unavailable" });
+
+      const body: unknown = request.body;
+      if (body !== undefined && !isRecord(body)) return reply.code(400).send({ error: "invalid_request_body" });
+      const requestedLimit = body && isRecord(body) && body.limit !== undefined ? body.limit : 50;
+      if (typeof requestedLimit !== "number" || !Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 100) {
+        return reply.code(400).send({ error: "invalid_limit", message: "limit must be an integer between 1 and 100." });
+      }
+
+      try {
+        const [source] = await database.select({ id: dataSources.id, enabled: dataSources.enabled })
+          .from(dataSources).where(eq(dataSources.key, "ycombinator")).limit(1);
+        if (!source) return reply.code(503).send({ error: "ycombinator_source_not_registered" });
+
+        const candidates = await fetchYcCandidates(requestedLimit);
+        const externalIds = candidates.map((candidate) => String(candidate.ycId));
+        const domains = [...new Set(candidates.map((candidate) => candidate.normalizedDomain)
+          .filter((domain): domain is string => domain !== null))];
+
+        const [sourceMatches, domainMatches, companyRows] = await Promise.all([
+          externalIds.length ? database.select({
+            externalId: companySourceRecords.externalId, companyId: companySourceRecords.companyId,
+          }).from(companySourceRecords).where(and(
+            eq(companySourceRecords.sourceId, source.id),
+            inArray(companySourceRecords.externalId, externalIds),
+          )) : Promise.resolve([]),
+          domains.length ? database.select({
+            normalizedDomain: companySourceRecords.normalizedDomain, companyId: companySourceRecords.companyId,
+          }).from(companySourceRecords).where(inArray(companySourceRecords.normalizedDomain, domains)) : Promise.resolve([]),
+          database.select({ id: companies.id, name: companies.name, websiteUrl: companies.websiteUrl }).from(companies),
+        ]);
+
+        const sourceCompanyById = new Map<string, string>();
+        for (const row of sourceMatches) if (row.externalId) sourceCompanyById.set(row.externalId, row.companyId);
+
+        const companyIdsByDomain = new Map<string, Set<string>>();
+        const addDomain = (domain: string | null, companyId: string) => {
+          if (!domain) return;
+          const ids = companyIdsByDomain.get(domain) ?? new Set<string>();
+          ids.add(companyId);
+          companyIdsByDomain.set(domain, ids);
+        };
+        for (const row of domainMatches) addDomain(row.normalizedDomain, row.companyId);
+        for (const row of companyRows) addDomain(normalizeWebsiteDomain(row.websiteUrl), row.id);
+
+        const companyIdsByName = new Map<string, Set<string>>();
+        for (const row of companyRows) {
+          const normalized = normalizeCompanyName(row.name);
+          if (!normalized) continue;
+          const ids = companyIdsByName.get(normalized) ?? new Set<string>();
+          ids.add(row.id);
+          companyIdsByName.set(normalized, ids);
+        }
+
+        const data = candidates.map((candidate) => {
+          const externalId = String(candidate.ycId);
+          const existingSourceCompanyId = sourceCompanyById.get(externalId) ?? null;
+          const domainIds = candidate.normalizedDomain
+            ? companyIdsByDomain.get(candidate.normalizedDomain) ?? new Set<string>() : new Set<string>();
+          const nameIds = companyIdsByName.get(normalizeCompanyName(candidate.name)) ?? new Set<string>();
+          const matchStatus = classifyYcMatch({
+            existingSourceCompanyId,
+            domainCompanyIds: [...domainIds],
+            nameCompanyIds: [...nameIds],
+          });
+
+          const isValid = Boolean(candidate.name && candidate.websiteUrl) &&
+            !candidate.validationIssues.includes("company_status_requires_review");
+          const eligibilityStatus = isValid ? "eligible" : "review";
+          return {
+            ...candidate,
+            validation: {
+              isValid,
+              metadataComplete: Boolean(candidate.websiteUrl),
+              issues: candidate.validationIssues,
+              missingFields: candidate.websiteUrl ? [] : ["websiteUrl"],
+            },
+            eligibility: { status: eligibilityStatus, reasons: candidate.validationIssues },
+            match: {
+              status: matchStatus,
+              existingSourceCompanyId,
+              domainCompanyIds: [...domainIds],
+              nameCompanyIds: [...nameIds],
+            },
+          };
+        });
+
+        const count = (status: string) => data.filter((item) => item.match.status === status).length;
+        return {
+          mode: "dry_run",
+          writesPerformed: false,
+          source: { key: "ycombinator", enabled: source.enabled },
+          dataset: {
+            companiesUrl: "https://yc-oss.github.io/api/companies/all.json",
+            hiringUrl: "https://yc-oss.github.io/api/companies/hiring.json",
+            attribution: "Unofficial community-maintained YC dataset (yc-oss/api). Review upstream terms before redistribution.",
+          },
+          fetched: data.length,
+          summary: {
+            eligibleCandidates: data.filter((item) => item.eligibility.status === "eligible").length,
+            reviewCandidates: data.filter((item) => item.eligibility.status === "review").length,
+            hiringCandidates: data.filter((item) => item.isHiring).length,
+            newCandidates: count("new_candidate"),
+            alreadyImported: count("already_imported"),
+            domainMatches: count("domain_match"),
+            ambiguousDomainMatches: count("ambiguous_domain_match"),
+            nameMatchesRequiringReview: count("name_match_review"),
+            conflictingMatches: count("conflicting_matches"),
+          },
+          data,
+        };
+      } catch (error) {
+        if (error instanceof YcFetchError) {
+          app.log.warn({ upstreamStatus: error.upstreamStatus, cause: error.cause }, "YC preview request failed");
+          return reply.code(502).send({ error: "ycombinator_unavailable", message: error.message });
+        }
+        app.log.error({ err: error }, "YC preview failed");
+        return reply.code(500).send({ error: "ycombinator_preview_failed" });
+      }
+    },
+  );
+
+  app.post<{ Body: { ycIds?: number[] } }>(
+    "/api/admin/sources/ycombinator/import",
+    async (request, reply) => {
+      if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
+      if (!isAdminTokenValid(request.headers["x-admin-token"])) return reply.code(401).send({ error: "unauthorized" });
+      if (!database) return reply.code(503).send({ error: "database_unavailable" });
+
+      const body: unknown = request.body;
+      if (!isRecord(body) || !Array.isArray(body.ycIds)) {
+        return reply.code(400).send({ error: "invalid_yc_ids", message: "ycIds must be an array of numeric YC company IDs." });
+      }
+      const suppliedIds = body.ycIds;
+      if (suppliedIds.length < 1 || suppliedIds.length > 20 ||
+          suppliedIds.some((id) => typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0)) {
+        return reply.code(400).send({
+          error: "invalid_yc_ids",
+          message: "Select between 1 and 20 positive integer YC company IDs.",
+        });
+      }
+      const ycIds = [...new Set(suppliedIds as number[])];
+
+      try {
+        const [source] = await database.select({ id: dataSources.id, enabled: dataSources.enabled })
+          .from(dataSources).where(eq(dataSources.key, "ycombinator")).limit(1);
+        if (!source) return reply.code(503).send({ error: "ycombinator_source_not_registered" });
+
+        const candidates = await fetchYcCandidatesByIds(ycIds);
+        const foundIds = new Set(candidates.map((candidate) => candidate.ycId));
+        const missingIds = ycIds.filter((id) => !foundIds.has(id));
+        if (missingIds.length) {
+          return reply.code(422).send({
+            error: "candidate_not_available",
+            message: "One or more selected YC IDs are no longer present in the upstream company dataset.",
+            ycIds: missingIds,
+          });
+        }
+
+        const result = await importYcCandidates(database, source.id, candidates);
+        return reply.code(200).send({
+          mode: "manual_import",
+          writesPerformed: true,
+          source: { key: "ycombinator", enabled: source.enabled },
+          requested: ycIds.length,
+          imported: result.imported.length,
+          skipped: result.skipped.length,
+          runId: result.runId,
+          data: { imported: result.imported, skipped: result.skipped },
+        });
+      } catch (error) {
+        if (error instanceof YcFetchError) {
+          app.log.warn({ upstreamStatus: error.upstreamStatus, cause: error.cause }, "YC import refresh failed");
+          return reply.code(502).send({ error: "ycombinator_unavailable", message: error.message });
+        }
+        app.log.error({ err: error }, "YC import failed");
+        return reply.code(500).send({ error: "ycombinator_import_failed" });
+      }
+    },
+  );
+
+
   app.get<{
     Querystring: {
       limit?: string;

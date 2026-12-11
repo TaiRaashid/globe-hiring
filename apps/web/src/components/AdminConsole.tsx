@@ -41,6 +41,49 @@ type Candidate = {
   };
 };
 
+
+type YcCandidate = {
+  ycId: number;
+  slug: string;
+  name: string;
+  externalUrl: string;
+  websiteUrl: string | null;
+  description: string;
+  oneLiner: string | null;
+  batch: string | null;
+  industries: string[];
+  tags: string[];
+  locations: string[];
+  teamSize: number | null;
+  foundedYear: number | null;
+  isHiring: boolean;
+  status: string | null;
+  validationIssues: string[];
+  validation: { isValid: boolean; metadataComplete: boolean; issues: string[]; missingFields: string[] };
+  eligibility: { status: "eligible" | "review"; reasons: string[] };
+  match: { status: Candidate["match"]["status"] };
+};
+
+type YcPreviewResponse = {
+  mode: "dry_run";
+  writesPerformed: false;
+  source: { key: string; enabled: boolean };
+  fetched: number;
+  summary: Record<string, number>;
+  data: YcCandidate[];
+};
+
+type YcImportResponse = {
+  requested: number;
+  imported: number;
+  skipped: number;
+  runId: string | null;
+  data: {
+    imported: Array<{ ycId: number; companyId: string; name: string; slug: string }>;
+    skipped: Array<{ ycId: number; name: string; reason: string }>;
+  };
+};
+
 type PreviewResponse = {
   mode: "dry_run";
   writesPerformed: false;
@@ -125,6 +168,13 @@ function canImport(candidate: Candidate): boolean {
   );
 }
 
+function canImportYc(candidate: YcCandidate): boolean {
+  return Boolean(candidate.websiteUrl) &&
+    candidate.validation.isValid &&
+    candidate.eligibility.status === "eligible" &&
+    candidate.match.status === "new_candidate";
+}
+
 function statusClass(status: string): string {
   if (status === "eligible" || status === "new_candidate") return "bg-emerald-50 text-emerald-700";
   if (status === "review" || status.includes("match") || status === "conflicting_matches") return "bg-amber-50 text-amber-700";
@@ -143,6 +193,9 @@ export function AdminConsole() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [lastImport, setLastImport] = useState<ImportResponse | null>(null);
+  const [ycPreview, setYcPreview] = useState<YcPreviewResponse | null>(null);
+  const [selectedYcIds, setSelectedYcIds] = useState<number[]>([]);
+  const [lastYcImport, setLastYcImport] = useState<YcImportResponse | null>(null);
 
   const loadPreview = useCallback(async (adminToken: string, requestedLimit = limit) => {
     const result = await adminRequest<PreviewResponse>(
@@ -154,6 +207,18 @@ export function AdminConsole() {
     setSelectedQids((previous) => previous.filter((qid) => result.data.some((item) => item.qid === qid && canImport(item))));
   }, [limit]);
 
+  const loadYcPreview = useCallback(async (adminToken: string, requestedLimit = limit) => {
+    const result = await adminRequest<YcPreviewResponse>(
+      "/api/admin/sources/ycombinator/preview",
+      adminToken,
+      { method: "POST", body: JSON.stringify({ limit: requestedLimit }) },
+    );
+    setYcPreview(result);
+    setSelectedYcIds((previous) => previous.filter((id) =>
+      result.data.some((item) => item.ycId === id && canImportYc(item))));
+  }, [limit]);
+
+
   const loadCompanies = useCallback(async (adminToken: string) => {
     const result = await adminRequest<AdminCompaniesResponse>(
       "/api/admin/companies?status=unverified&limit=100&offset=0",
@@ -161,6 +226,37 @@ export function AdminConsole() {
     );
     setCompanies(result.data);
   }, []);
+
+  const importSelectedYc = async () => {
+    if (!selectedYcIds.length) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await adminRequest<YcImportResponse>(
+        "/api/admin/sources/ycombinator/import",
+        token,
+        { method: "POST", body: JSON.stringify({ ycIds: selectedYcIds }) },
+      );
+      setLastYcImport(result);
+      setSelectedYcIds([]);
+      await Promise.all([loadYcPreview(token), loadCompanies(token)]);
+      setNotice(`Y Combinator import finished: ${result.imported} imported, ${result.skipped} skipped.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Y Combinator import failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleYcCandidate = (ycId: number) => {
+    setSelectedYcIds((previous) => {
+      if (previous.includes(ycId)) return previous.filter((item) => item !== ycId);
+      if (previous.length >= 20) return previous;
+      return [...previous, ycId];
+    });
+  };
+
 
   const connect = async () => {
     if (!token.trim()) {
@@ -336,7 +432,7 @@ export function AdminConsole() {
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[920px] text-left text-sm">
+                    <table className="w-full min-w-230 text-left text-sm">
                       <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr><th className="w-10 px-4 py-3"></th><th className="px-3 py-3">Company</th><th className="px-3 py-3">Headquarters</th><th className="px-3 py-3">Classification</th><th className="px-3 py-3">Match</th><th className="px-3 py-3">Validation</th></tr>
                       </thead>
@@ -379,6 +475,111 @@ export function AdminConsole() {
                     </button>
                   </div>
                 </section>
+
+                <section className="rounded-xl border border-slate-200 bg-white">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
+                    <div>
+                      <h2 className="font-semibold">Y Combinator company candidates</h2>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Community-maintained yc-oss dataset. Preview is read-only; selected imports are re-fetched and duplicate-checked.
+                      </p>
+                      <p className="mt-1 text-xs text-slate-400">Upstream: yc-oss/api · Dataset attribution and redistribution terms require separate review.</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => void loadYcPreview(token, limit)} disabled={busy} className="rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50 disabled:opacity-50">
+                        {ycPreview ? "Refresh YC preview" : "Load YC candidates"}
+                      </button>
+                    </div>
+                  </div>
+                  {ycPreview ? (
+                    <>
+                      <div className="grid gap-3 border-b border-slate-100 p-4 sm:grid-cols-4">
+                        {[
+                          ["Candidates", ycPreview.fetched],
+                          ["Eligible", ycPreview.summary.eligibleCandidates ?? 0],
+                          ["New / importable", ycPreview.data.filter(canImportYc).length],
+                          ["Hiring", ycPreview.summary.hiringCandidates ?? 0],
+                        ].map(([label, value]) => (
+                          <div key={String(label)} className="rounded-lg bg-slate-50 p-3">
+                            <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
+                            <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full min-w-212.5 text-left text-sm">
+                          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                            <tr><th className="w-10 px-4 py-3"></th><th className="px-3 py-3">Company</th><th className="px-3 py-3">Batch / location</th><th className="px-3 py-3">Industry</th><th className="px-3 py-3">Match</th><th className="px-3 py-3">Status</th></tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {ycPreview.data.map((candidate) => {
+                              const selectable = canImportYc(candidate);
+                              const selected = selectedYcIds.includes(candidate.ycId);
+                              const reason = !selectable
+                                ? candidate.match.status !== "new_candidate"
+                                  ? candidate.match.status.replaceAll("_", " ")
+                                  : candidate.validation.issues.join(", ") || "Needs review"
+                                : "Ready to import";
+                              return (
+                                <tr key={candidate.ycId} className="align-top hover:bg-slate-50/70">
+                                  <td className="px-4 py-4">
+                                    <input type="checkbox" aria-label={`Select ${candidate.name}`} checked={selected}
+                                      disabled={!selectable || (!selected && selectedYcIds.length >= 20)}
+                                      onChange={() => toggleYcCandidate(candidate.ycId)}
+                                      className="h-4 w-4 rounded border-slate-300" />
+                                  </td>
+                                  <td className="px-3 py-4">
+                                    <p className="font-medium text-slate-900">{candidate.name}</p>
+                                    <p className="mt-1 text-xs text-slate-500">YC ID {candidate.ycId} · {candidate.batch ?? "Batch unknown"} · {candidate.status ?? "Status unknown"} · {candidate.teamSize ?? "Unknown"} team members</p>
+                                    {candidate.websiteUrl && <a href={candidate.websiteUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-blue-700 hover:underline">{candidate.websiteUrl}<ExternalLink size={11} /></a>}
+                                    <p className="mt-1 max-w-md line-clamp-2 text-xs text-slate-500">{candidate.oneLiner ?? candidate.description}</p>
+                                    <a href={candidate.externalUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-blue-700 hover:underline">YC profile <ExternalLink size={10} /></a>
+                                  </td>
+                                  <td className="px-3 py-4 text-slate-700">
+                                    <p>{candidate.batch ?? "Batch unknown"}</p>
+                                    <p className="mt-1 text-xs text-slate-500">{candidate.locations.join("; ") || "Location not supplied"}</p>
+                                  </td>
+                                  <td className="px-3 py-4 text-slate-700">
+                                    <p>{candidate.industries.slice(0, 3).join(", ") || "Unspecified"}</p>
+                                    {candidate.tags.length > 0 && <p className="mt-1 text-xs text-slate-500">{candidate.tags.slice(0, 4).join(", ")}</p>}
+                                  </td>
+                                  <td className="px-3 py-4"><span className={`rounded-full px-2 py-1 text-xs font-medium ${statusClass(candidate.match.status)}`}>{candidate.match.status.replaceAll("_", " ")}</span></td>
+                                  <td className="px-3 py-4">
+                                    <p className={`text-xs font-medium ${selectable ? "text-emerald-700" : "text-amber-700"}`}>{reason}</p>
+                                    {candidate.isHiring && <p className="mt-1 text-xs text-blue-700">Hiring</p>}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4">
+                        <p className="text-xs text-slate-500">{selectedYcIds.length} selected · Maximum 20 per import. Missing websites and possible duplicates require review.</p>
+                        <button onClick={() => void importSelectedYc()} disabled={busy || selectedYcIds.length === 0} className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40">
+                          {busy && <LoaderCircle className="animate-spin" size={15} />} Import selected YC companies
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="p-8 text-center">
+                      <p className="font-medium">Y Combinator discovery has not been loaded</p>
+                      <p className="mt-1 text-sm text-slate-500">Load the upstream snapshot to inspect candidates and duplicate matches.</p>
+                    </div>
+                  )}
+                </section>
+
+                {lastYcImport && (
+                  <section className="rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 className="font-semibold">Latest Y Combinator import</h3>
+                    <p className="mt-1 text-sm text-slate-600">{lastYcImport.imported} imported · {lastYcImport.skipped} skipped · Run {lastYcImport.runId ?? "not recorded"}</p>
+                    {lastYcImport.data.skipped.length > 0 && (
+                      <ul className="mt-3 space-y-1 text-xs text-amber-700">
+                        {lastYcImport.data.skipped.map((item) => <li key={item.ycId}>{item.name} (YC {item.ycId}): {item.reason}</li>)}
+                      </ul>
+                    )}
+                  </section>
+                )}
 
                 {lastImport && (
                   <section className="rounded-xl border border-slate-200 bg-white p-4">
