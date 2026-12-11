@@ -69,6 +69,7 @@ type YcPreviewResponse = {
   writesPerformed: false;
   source: { key: string; enabled: boolean };
   fetched: number;
+  pagination: { total: number; offset: number; limit: number; nextOffset: number | null; fetchedAt: string };
   summary: Record<string, number>;
   data: YcCandidate[];
 };
@@ -207,16 +208,15 @@ export function AdminConsole() {
     setSelectedQids((previous) => previous.filter((qid) => result.data.some((item) => item.qid === qid && canImport(item))));
   }, [limit]);
 
-  const loadYcPreview = useCallback(async (adminToken: string, requestedLimit = limit) => {
+  const loadYcPreview = useCallback(async (adminToken: string, requestedLimit = 250, offset = 0) => {
     const result = await adminRequest<YcPreviewResponse>(
       "/api/admin/sources/ycombinator/preview",
       adminToken,
-      { method: "POST", body: JSON.stringify({ limit: requestedLimit }) },
+      { method: "POST", body: JSON.stringify({ limit: requestedLimit, offset }) },
     );
     setYcPreview(result);
-    setSelectedYcIds((previous) => previous.filter((id) =>
-      result.data.some((item) => item.ycId === id && canImportYc(item))));
-  }, [limit]);
+    setSelectedYcIds([]);
+  }, []);
 
 
   const loadCompanies = useCallback(async (adminToken: string) => {
@@ -226,6 +226,18 @@ export function AdminConsole() {
     );
     setCompanies(result.data);
   }, []);
+
+  const navigateYc = async (offset: number) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await loadYcPreview(token, 250, offset);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Y Combinator preview failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const importSelectedYc = async () => {
     if (!selectedYcIds.length) return;
@@ -240,7 +252,7 @@ export function AdminConsole() {
       );
       setLastYcImport(result);
       setSelectedYcIds([]);
-      await Promise.all([loadYcPreview(token), loadCompanies(token)]);
+      await Promise.all([loadYcPreview(token, 250, ycPreview?.pagination.offset ?? 0), loadCompanies(token)]);
       setNotice(`Y Combinator import finished: ${result.imported} imported, ${result.skipped} skipped.`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Y Combinator import failed.");
@@ -252,7 +264,7 @@ export function AdminConsole() {
   const toggleYcCandidate = (ycId: number) => {
     setSelectedYcIds((previous) => {
       if (previous.includes(ycId)) return previous.filter((item) => item !== ycId);
-      if (previous.length >= 20) return previous;
+      if (previous.length >= 100) return previous;
       return [...previous, ycId];
     });
   };
@@ -481,12 +493,12 @@ export function AdminConsole() {
                     <div>
                       <h2 className="font-semibold">Y Combinator company candidates</h2>
                       <p className="mt-1 text-xs text-slate-500">
-                        Community-maintained yc-oss dataset. Preview is read-only; selected imports are re-fetched and duplicate-checked.
+                        Community-maintained yc-oss dataset. Preview is read-only; selected imports use a server-owned cached snapshot and are duplicate-checked.
                       </p>
                       <p className="mt-1 text-xs text-slate-400">Upstream: yc-oss/api · Dataset attribution and redistribution terms require separate review.</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button onClick={() => void loadYcPreview(token, limit)} disabled={busy} className="rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50 disabled:opacity-50">
+                      <button onClick={() => void navigateYc(ycPreview?.pagination.offset ?? 0)} disabled={busy} className="rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50 disabled:opacity-50">
                         {ycPreview ? "Refresh YC preview" : "Load YC candidates"}
                       </button>
                     </div>
@@ -506,6 +518,13 @@ export function AdminConsole() {
                           </div>
                         ))}
                       </div>
+                      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-4 text-sm">
+                        <button disabled={busy || ycPreview.pagination.offset === 0} onClick={() => void navigateYc(Math.max(0, ycPreview.pagination.offset - ycPreview.pagination.limit))} className="rounded border px-3 py-2 disabled:opacity-40">Previous</button>
+                        <span>{ycPreview.fetched ? ycPreview.pagination.offset + 1 : 0}–{ycPreview.pagination.offset + ycPreview.fetched} of {ycPreview.pagination.total}</span>
+                        <button disabled={busy || ycPreview.pagination.nextOffset === null} onClick={() => { if (ycPreview.pagination.nextOffset !== null) void navigateYc(ycPreview.pagination.nextOffset); }} className="rounded border px-3 py-2 disabled:opacity-40">Next</button>
+                        <button disabled={busy || !ycPreview.data.some(canImportYc)} onClick={() => setSelectedYcIds(ycPreview.data.filter(canImportYc).slice(0, 100).map((item) => item.ycId))} className="rounded border px-3 py-2 disabled:opacity-40">Select up to 100 eligible</button>
+                        <button disabled={busy || !selectedYcIds.length} onClick={() => setSelectedYcIds([])} className="rounded border px-3 py-2 disabled:opacity-40">Clear selection</button>
+                      </div>
                       <div className="overflow-x-auto">
                         <table className="w-full min-w-212.5 text-left text-sm">
                           <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -524,7 +543,7 @@ export function AdminConsole() {
                                 <tr key={candidate.ycId} className="align-top hover:bg-slate-50/70">
                                   <td className="px-4 py-4">
                                     <input type="checkbox" aria-label={`Select ${candidate.name}`} checked={selected}
-                                      disabled={!selectable || (!selected && selectedYcIds.length >= 20)}
+                                      disabled={busy || !selectable || (!selected && selectedYcIds.length >= 100)}
                                       onChange={() => toggleYcCandidate(candidate.ycId)}
                                       className="h-4 w-4 rounded border-slate-300" />
                                   </td>
@@ -555,7 +574,7 @@ export function AdminConsole() {
                         </table>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4">
-                        <p className="text-xs text-slate-500">{selectedYcIds.length} selected · Maximum 20 per import. Missing websites and possible duplicates require review.</p>
+                        <p className="text-xs text-slate-500">{selectedYcIds.length} selected · Maximum 100 per import. Missing websites and possible duplicates require review.</p>
                         <button onClick={() => void importSelectedYc()} disabled={busy || selectedYcIds.length === 0} className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40">
                           {busy && <LoaderCircle className="animate-spin" size={15} />} Import selected YC companies
                         </button>

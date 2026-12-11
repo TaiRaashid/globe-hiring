@@ -2,7 +2,8 @@ const YC_ALL_URL = "https://yc-oss.github.io/api/companies/all.json";
 const YC_HIRING_URL = "https://yc-oss.github.io/api/companies/hiring.json";
 const YC_PROFILE_BASE = "https://www.ycombinator.com/companies/";
 const REQUEST_TIMEOUT_MS = 20_000;
-const MAX_PREVIEW_CANDIDATES = 100;
+const MAX_PREVIEW_CANDIDATES = 500;
+const SNAPSHOT_TTL_MS = 5 * 60_000;
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -184,18 +185,18 @@ function parseCompanyArray(payload: unknown, operation: string): UnknownRecord[]
   return payload.filter(isRecord);
 }
 
-export async function fetchYcCandidates(limit = 50): Promise<YcCandidate[]> {
-  const boundedLimit = Math.max(1, Math.min(MAX_PREVIEW_CANDIDATES, Math.floor(limit)));
+type YcSnapshot = { candidates: YcCandidate[]; fetchedAt: number };
+let cachedSnapshot: YcSnapshot | undefined;
+let pendingSnapshot: Promise<YcSnapshot> | undefined;
+
+async function downloadYcSnapshot(): Promise<YcSnapshot> {
   const [allPayload, hiringPayload] = await Promise.all([
     fetchJson(YC_ALL_URL, "company dataset"),
     fetchJson(YC_HIRING_URL, "hiring dataset"),
   ]);
   const allRows = parseCompanyArray(allPayload, "company dataset");
   const hiringRows = parseCompanyArray(hiringPayload, "hiring dataset");
-  const hiringIds = new Set(hiringRows
-    .filter((row) => typeof row.id === "number")
-    .map((row) => row.id as number));
-
+  const hiringIds = new Set(hiringRows.filter((row) => typeof row.id === "number").map((row) => row.id));
   const seen = new Set<number>();
   const candidates: YcCandidate[] = [];
   for (const row of allRows) {
@@ -204,34 +205,55 @@ export async function fetchYcCandidates(limit = 50): Promise<YcCandidate[]> {
     seen.add(candidate.ycId);
     candidate.isHiring = candidate.isHiring || hiringIds.has(candidate.ycId);
     candidates.push(candidate);
-    if (candidates.length >= boundedLimit) break;
   }
-  return candidates;
+  candidates.sort((a, b) => a.ycId - b.ycId);
+  return { candidates, fetchedAt: Date.now() };
+}
+
+async function getYcSnapshot(): Promise<YcSnapshot> {
+  if (cachedSnapshot && Date.now() - cachedSnapshot.fetchedAt < SNAPSHOT_TTL_MS) return cachedSnapshot;
+  if (!pendingSnapshot) {
+    pendingSnapshot = downloadYcSnapshot().then((snapshot) => {
+      cachedSnapshot = snapshot;
+      return snapshot;
+    }).finally(() => { pendingSnapshot = undefined; });
+  }
+  return pendingSnapshot;
+}
+
+// Isolate tests using mocked upstream responses. Call only when no fetch is pending.
+export function clearYcSnapshotCache(): void {
+  cachedSnapshot = undefined;
+}
+
+export async function fetchYcCandidatePage(limit = 100, offset = 0) {
+  const boundedLimit = Math.max(1, Math.min(MAX_PREVIEW_CANDIDATES, Math.floor(limit)));
+  const snapshot = await getYcSnapshot();
+  const candidates = snapshot.candidates.slice(offset, offset + boundedLimit);
+  return {
+    candidates,
+    total: snapshot.candidates.length,
+    offset,
+    limit: boundedLimit,
+    nextOffset: offset + candidates.length < snapshot.candidates.length ? offset + candidates.length : null,
+    fetchedAt: new Date(snapshot.fetchedAt).toISOString(),
+  };
+}
+
+export async function fetchYcCandidates(limit = 50): Promise<YcCandidate[]> {
+  return (await fetchYcCandidatePage(limit)).candidates;
 }
 
 export async function fetchYcCandidatesByIds(ids: number[]): Promise<YcCandidate[]> {
   const uniqueIds = [...new Set(ids)];
   if (!uniqueIds.length) return [];
-  // Selected imports are re-fetched from the complete upstream snapshot, not
-  // trusted from browser-submitted preview objects.
-  const [allPayload, hiringPayload] = await Promise.all([
-    fetchJson(YC_ALL_URL, "company dataset"),
-    fetchJson(YC_HIRING_URL, "hiring dataset"),
-  ]);
-  const allRows = parseCompanyArray(allPayload, "company dataset");
-  const hiringRows = parseCompanyArray(hiringPayload, "hiring dataset");
-  const hiringIds = new Set(hiringRows
-    .filter((row) => typeof row.id === "number")
-    .map((row) => row.id as number));
-  const wanted = new Set(uniqueIds);
-  const found = new Map<number, YcCandidate>();
-  for (const row of allRows) {
-    const candidate = normalizeYcCompany(row);
-    if (!candidate || !wanted.has(candidate.ycId) || found.has(candidate.ycId)) continue;
-    candidate.isHiring = candidate.isHiring || hiringIds.has(candidate.ycId);
-    found.set(candidate.ycId, candidate);
-  }
-  return uniqueIds.flatMap((id) => found.has(id) ? [found.get(id)!] : []);
+  // Resolve IDs against a bounded-age, server-owned snapshot, never browser metadata.
+  const snapshot = await getYcSnapshot();
+  const byId = new Map(snapshot.candidates.map((candidate) => [candidate.ycId, candidate]));
+  return uniqueIds.flatMap((id) => {
+    const candidate = byId.get(id);
+    return candidate ? [candidate] : [];
+  });
 }
 
 

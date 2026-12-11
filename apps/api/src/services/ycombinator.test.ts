@@ -5,6 +5,8 @@ import {
   normalizeYcDomain,
   normalizeYcWebsite,
   fetchYcCandidates,
+  fetchYcCandidatePage,
+  clearYcSnapshotCache,
   fetchYcCandidatesByIds,
   classifyYcMatch,
   getYcImportBlockReason,
@@ -66,6 +68,7 @@ test("marks missing website and description as validation issues", () => {
 });
 
 test("fetches the public all/hiring snapshots and merges hiring status", async () => {
+  clearYcSnapshotCache();
   const originalFetch = globalThis.fetch;
   const calls: string[] = [];
   globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
@@ -89,6 +92,7 @@ test("fetches the public all/hiring snapshots and merges hiring status", async (
     assert.equal(calls.length, 2);
   } finally {
     globalThis.fetch = originalFetch;
+    clearYcSnapshotCache();
   }
 });
 
@@ -141,6 +145,7 @@ test("import policy requires a valid website but does not require fabricated coo
 });
 
 test("selected candidate refresh returns only requested YC IDs", async () => {
+  clearYcSnapshotCache();
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
     const url = String(input);
@@ -159,6 +164,7 @@ test("selected candidate refresh returns only requested YC IDs", async () => {
     assert.deepEqual(candidates.map((candidate) => candidate.ycId), [3, 1]);
   } finally {
     globalThis.fetch = originalFetch;
+    clearYcSnapshotCache();
   }
 });
 
@@ -170,4 +176,45 @@ test("flags inactive or dead YC company records for manual review", () => {
   assert.ok(inactive);
   assert.ok(inactive.validationIssues.includes("company_status_requires_review"));
   assert.equal(getYcImportBlockReason(inactive), "company_status_requires_review");
+});
+
+
+test("paginates sorted unique YC IDs and reuses the snapshot for selected imports", async () => {
+  clearYcSnapshotCache();
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
+    calls++;
+    const rows = [3, 1, 2, 1].map((id) => ({ id, slug: `co-${id}`, name: `Company ${id}` }));
+    return new Response(JSON.stringify(String(input).includes("/hiring.json") ? [] : rows));
+  }) as typeof fetch;
+  try {
+    const [first, second] = await Promise.all([fetchYcCandidatePage(2, 0), fetchYcCandidatePage(2, 2)]);
+    assert.deepEqual(first.candidates.map((c) => c.ycId), [1, 2]);
+    assert.deepEqual(second.candidates.map((c) => c.ycId), [3]);
+    assert.equal(first.total, 3);
+    assert.equal(first.nextOffset, 2);
+    assert.equal(second.nextOffset, null);
+    assert.deepEqual((await fetchYcCandidatesByIds([3, 1])).map((c) => c.ycId), [3, 1]);
+    assert.equal(calls, 2);
+    assert.equal((await fetchYcCandidatePage(2, 99)).candidates.length, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    clearYcSnapshotCache();
+  }
+});
+
+test("failed snapshot download can be retried", async () => {
+  clearYcSnapshotCache();
+  const originalFetch = globalThis.fetch;
+  let fail = true;
+  globalThis.fetch = (async () => new Response(fail ? "unavailable" : "[]", { status: fail ? 503 : 200 })) as typeof fetch;
+  try {
+    await assert.rejects(fetchYcCandidatePage());
+    fail = false;
+    assert.equal((await fetchYcCandidatePage()).total, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    clearYcSnapshotCache();
+  }
 });

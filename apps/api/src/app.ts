@@ -21,7 +21,7 @@ import {
 } from "./services/wikidata.js";
 import { importWikidataCandidates } from "./services/wikidata-import.js";
 import {
-  fetchYcCandidates,
+  fetchYcCandidatePage,
   fetchYcCandidatesByIds,
   normalizeYcDomain,
   classifyYcMatch,
@@ -104,8 +104,8 @@ export async function buildApp(
 
 
   // Y Combinator company discovery uses the independent yc-oss static dataset.
-  // Preview is read-only; imports re-fetch selected numeric YC IDs server-side.
-  app.post<{ Body: { limit?: number } }>(
+  // Preview is read-only; imports resolve selected YC IDs against a server-owned snapshot.
+  app.post<{ Body: { limit?: number; offset?: number } }>(
     "/api/admin/sources/ycombinator/preview",
     async (request, reply) => {
       if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
@@ -114,9 +114,14 @@ export async function buildApp(
 
       const body: unknown = request.body;
       if (body !== undefined && !isRecord(body)) return reply.code(400).send({ error: "invalid_request_body" });
-      const requestedLimit = body && isRecord(body) && body.limit !== undefined ? body.limit : 50;
-      if (typeof requestedLimit !== "number" || !Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 100) {
-        return reply.code(400).send({ error: "invalid_limit", message: "limit must be an integer between 1 and 100." });
+      const requestedLimit = body && isRecord(body) && body.limit !== undefined ? body.limit : 100;
+      if (typeof requestedLimit !== "number" || !Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 500) {
+        return reply.code(400).send({ error: "invalid_limit", message: "limit must be an integer between 1 and 500." });
+      }
+
+      const requestedOffset = body && isRecord(body) && body.offset !== undefined ? body.offset : 0;
+      if (typeof requestedOffset !== "number" || !Number.isSafeInteger(requestedOffset) || requestedOffset < 0) {
+        return reply.code(400).send({ error: "invalid_offset", message: "offset must be a non-negative safe integer." });
       }
 
       try {
@@ -124,7 +129,8 @@ export async function buildApp(
           .from(dataSources).where(eq(dataSources.key, "ycombinator")).limit(1);
         if (!source) return reply.code(503).send({ error: "ycombinator_source_not_registered" });
 
-        const candidates = await fetchYcCandidates(requestedLimit);
+        const page = await fetchYcCandidatePage(requestedLimit, requestedOffset);
+        const candidates = page.candidates;
         const externalIds = candidates.map((candidate) => String(candidate.ycId));
         const domains = [...new Set(candidates.map((candidate) => candidate.normalizedDomain)
           .filter((domain): domain is string => domain !== null))];
@@ -208,6 +214,7 @@ export async function buildApp(
             attribution: "Unofficial community-maintained YC dataset (yc-oss/api). Review upstream terms before redistribution.",
           },
           fetched: data.length,
+          pagination: { total: page.total, offset: page.offset, limit: page.limit, nextOffset: page.nextOffset, fetchedAt: page.fetchedAt },
           summary: {
             eligibleCandidates: data.filter((item) => item.eligibility.status === "eligible").length,
             reviewCandidates: data.filter((item) => item.eligibility.status === "review").length,
@@ -244,11 +251,11 @@ export async function buildApp(
         return reply.code(400).send({ error: "invalid_yc_ids", message: "ycIds must be an array of numeric YC company IDs." });
       }
       const suppliedIds = body.ycIds;
-      if (suppliedIds.length < 1 || suppliedIds.length > 20 ||
+      if (suppliedIds.length < 1 || suppliedIds.length > 100 ||
           suppliedIds.some((id) => typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0)) {
         return reply.code(400).send({
           error: "invalid_yc_ids",
-          message: "Select between 1 and 20 positive integer YC company IDs.",
+          message: "Select between 1 and 100 positive integer YC company IDs.",
         });
       }
       const ycIds = [...new Set(suppliedIds as number[])];
