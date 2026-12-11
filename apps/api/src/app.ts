@@ -28,6 +28,11 @@ import {
   YcFetchError,
 } from "./services/ycombinator.js";
 import { importYcCandidates } from "./services/ycombinator-import.js";
+import {
+  getCompanyPublicationReadiness,
+  publicationRequirementsCondition,
+  publiclyVisibleCompanyCondition,
+} from "./services/company-publication.js";
 
 export interface BuildAppOptions {
   logger?: boolean;
@@ -359,8 +364,12 @@ export async function buildApp(
     }
 
     const conditions = [
-      // Only approved company profiles are visible publicly.
-      eq(companies.verificationStatus, "verified"),
+      // Publication policy (services/company-publication.ts): a company is
+      // public only if it is verified AND has a headquarters with real
+      // coordinates AND at least one source record. Enforced here
+      // independently of the approval endpoint, so companies approved before
+      // the policy existed are excluded until they meet it.
+      publiclyVisibleCompanyCondition(),
     ];
 
     if (search) {
@@ -486,7 +495,9 @@ export async function buildApp(
         .leftJoin(industries, eq(industries.id, companyIndustries.industryId))
         .where(whereClause)
         .groupBy(companies.id, companyLocations.id)
-        .orderBy(asc(companies.name))
+        // companies.id is the primary key, so it makes the order total and
+        // keeps offset pagination stable when several companies share a name.
+        .orderBy(asc(companies.name), asc(companies.id))
         .limit(requestedLimit + 1)
         .offset(requestedOffset);
 
@@ -979,23 +990,60 @@ export async function buildApp(
       });
     }
 
+    const verificationStatus = body.verificationStatus as
+      | "verified"
+      | "rejected"
+      | "unverified";
+
+    // Approval is conditional inside the UPDATE itself, so a company that does
+    // not meet the publication policy can never be set to "verified", even if
+    // its data changes between a check and the write. Rejecting or resetting
+    // a company is never blocked by the policy.
     const [updated] = await database
       .update(companies)
-      .set({
-        verificationStatus: body.verificationStatus as
-          | "verified"
-          | "rejected"
-          | "unverified",
-        updatedAt: new Date(),
-      })
-      .where(eq(companies.id, request.params.id))
+      .set({ verificationStatus, updatedAt: new Date() })
+      .where(
+        verificationStatus === "verified"
+          ? sql`${eq(companies.id, request.params.id)} and ${publicationRequirementsCondition()}`
+          : eq(companies.id, request.params.id),
+      )
       .returning();
 
-    if (!updated) {
+    if (updated) {
+      return { data: updated };
+    }
+
+    if (verificationStatus !== "verified") {
       return reply.code(404).send({ error: "company_not_found" });
     }
 
-    return { data: updated };
+    // The approval matched no row: explain why. Read-only; nothing is created.
+    const readiness = await getCompanyPublicationReadiness(
+      database,
+      request.params.id,
+    );
+
+    if (!readiness) {
+      return reply.code(404).send({ error: "company_not_found" });
+    }
+
+    if (!readiness.eligibleForPublication) {
+      return reply.code(422).send({
+        error: "company_not_publishable",
+        message: `Company cannot be approved: ${readiness.issues
+          .map((issue) => issue.message)
+          .join(" ")}`,
+        companyId: readiness.companyId,
+        issues: readiness.issues,
+      });
+    }
+
+    // Requirements held when re-read but not at the moment of the write.
+    return reply.code(409).send({
+      error: "company_publication_state_changed",
+      message: "The company changed while the approval was processed. Retry the approval.",
+      companyId: readiness.companyId,
+    });
   });
 
   app.get<{

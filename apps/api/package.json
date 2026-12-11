@@ -11,7 +11,7 @@
     "pretypecheck": "pnpm --filter @globe-hiring/database build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/server.js",
-    "test": "tsx --test src/services/ycombinator.test.ts"
+    "test": "tsx --test src/services/ycombinator.test.ts src/services/company-publication.test.ts src/app.publication.test.ts src/app.publication.integration.test.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.1",
