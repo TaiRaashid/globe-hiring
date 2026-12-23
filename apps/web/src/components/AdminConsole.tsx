@@ -1,3 +1,4 @@
+import { CompanyManagement } from "./CompanyManagement";
 import { useCallback, useState } from "react";
 import { ArrowLeft, Check, ExternalLink, LoaderCircle, RefreshCw, ShieldCheck, X } from "lucide-react";
 
@@ -185,7 +186,7 @@ function statusClass(status: string): string {
 export function AdminConsole() {
   const [token, setToken] = useState("");
   const [connected, setConnected] = useState(false);
-  const [activeTab, setActiveTab] = useState<"discover" | "review">("discover");
+  const [activeTab, setActiveTab] = useState<"discover" | "review" | "manage">("discover");
   const [limit, setLimit] = useState(20);
   const [preview, setPreview] = useState<PreviewResponse | null>(null);
   const [companies, setCompanies] = useState<AdminCompany[]>([]);
@@ -410,9 +411,10 @@ export function AdminConsole() {
             <nav className="flex gap-2 border-b border-slate-200">
               <button onClick={() => setActiveTab("discover")} className={`border-b-2 px-4 py-3 text-sm font-medium ${activeTab === "discover" ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>Discover companies</button>
               <button onClick={() => setActiveTab("review")} className={`border-b-2 px-4 py-3 text-sm font-medium ${activeTab === "review" ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>Review queue <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs">{companies.length}</span></button>
+              <button onClick={() => setActiveTab("manage")} className={`border-b-2 px-4 py-3 text-sm font-medium ${activeTab === "manage" ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>Manage companies &amp; jobs</button>
             </nav>
 
-            {activeTab === "discover" ? (
+            {activeTab === "manage" ? <CompanyManagement token={token} request={adminRequest}/> : activeTab === "discover" ? (
               <>
                 <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {[
