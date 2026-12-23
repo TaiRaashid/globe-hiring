@@ -20,6 +20,21 @@ import {
   WikidataFetchError,
 } from "./services/wikidata.js";
 import { importWikidataCandidates } from "./services/wikidata-import.js";
+import {
+  fetchYcCandidatePage,
+  fetchYcCandidatesByIds,
+  normalizeYcDomain,
+  classifyYcMatch,
+  YcFetchError,
+} from "./services/ycombinator.js";
+import { importYcCandidates } from "./services/ycombinator-import.js";
+import {
+  getCompanyPublicationReadiness,
+  publicationRequirementsCondition,
+  publiclyVisibleCompanyCondition,
+} from "./services/company-publication.js";
+
+import { parseCompanyEdit } from "./services/company-management.js";
 
 export interface BuildAppOptions {
   logger?: boolean;
@@ -88,6 +103,204 @@ export async function buildApp(
 
   // Public company discovery only. Job records/details are intentionally not
   // returned by this endpoint.
+
+
+  // Y Combinator company discovery uses the independent yc-oss static dataset.
+  // Preview is read-only; imports resolve selected YC IDs against a server-owned snapshot.
+  app.post<{ Body: { limit?: number; offset?: number } }>(
+    "/api/admin/sources/ycombinator/preview",
+    async (request, reply) => {
+      if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
+      if (!isAdminTokenValid(request.headers["x-admin-token"])) return reply.code(401).send({ error: "unauthorized" });
+      if (!database) return reply.code(503).send({ error: "database_unavailable" });
+
+      const body: unknown = request.body;
+      if (body !== undefined && !isRecord(body)) return reply.code(400).send({ error: "invalid_request_body" });
+      const requestedLimit = body && isRecord(body) && body.limit !== undefined ? body.limit : 100;
+      if (typeof requestedLimit !== "number" || !Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 500) {
+        return reply.code(400).send({ error: "invalid_limit", message: "limit must be an integer between 1 and 500." });
+      }
+
+      const requestedOffset = body && isRecord(body) && body.offset !== undefined ? body.offset : 0;
+      if (typeof requestedOffset !== "number" || !Number.isSafeInteger(requestedOffset) || requestedOffset < 0) {
+        return reply.code(400).send({ error: "invalid_offset", message: "offset must be a non-negative safe integer." });
+      }
+
+      try {
+        const [source] = await database.select({ id: dataSources.id, enabled: dataSources.enabled })
+          .from(dataSources).where(eq(dataSources.key, "ycombinator")).limit(1);
+        if (!source) return reply.code(503).send({ error: "ycombinator_source_not_registered" });
+
+        const page = await fetchYcCandidatePage(requestedLimit, requestedOffset);
+        const candidates = page.candidates;
+        const externalIds = candidates.map((candidate) => String(candidate.ycId));
+        const domains = [...new Set(candidates.map((candidate) => candidate.normalizedDomain)
+          .filter((domain): domain is string => domain !== null))];
+
+        const [sourceMatches, domainMatches, companyRows] = await Promise.all([
+          externalIds.length ? database.select({
+            externalId: companySourceRecords.externalId, companyId: companySourceRecords.companyId,
+          }).from(companySourceRecords).where(and(
+            eq(companySourceRecords.sourceId, source.id),
+            inArray(companySourceRecords.externalId, externalIds),
+          )) : Promise.resolve([]),
+          domains.length ? database.select({
+            normalizedDomain: companySourceRecords.normalizedDomain, companyId: companySourceRecords.companyId,
+          }).from(companySourceRecords).where(inArray(companySourceRecords.normalizedDomain, domains)) : Promise.resolve([]),
+          database.select({ id: companies.id, name: companies.name, websiteUrl: companies.websiteUrl }).from(companies),
+        ]);
+
+        const sourceCompanyById = new Map<string, string>();
+        for (const row of sourceMatches) if (row.externalId) sourceCompanyById.set(row.externalId, row.companyId);
+
+        const companyIdsByDomain = new Map<string, Set<string>>();
+        const addDomain = (domain: string | null, companyId: string) => {
+          if (!domain) return;
+          const ids = companyIdsByDomain.get(domain) ?? new Set<string>();
+          ids.add(companyId);
+          companyIdsByDomain.set(domain, ids);
+        };
+        for (const row of domainMatches) addDomain(row.normalizedDomain, row.companyId);
+        for (const row of companyRows) addDomain(normalizeWebsiteDomain(row.websiteUrl), row.id);
+
+        const companyIdsByName = new Map<string, Set<string>>();
+        for (const row of companyRows) {
+          const normalized = normalizeCompanyName(row.name);
+          if (!normalized) continue;
+          const ids = companyIdsByName.get(normalized) ?? new Set<string>();
+          ids.add(row.id);
+          companyIdsByName.set(normalized, ids);
+        }
+
+        const data = candidates.map((candidate) => {
+          const externalId = String(candidate.ycId);
+          const existingSourceCompanyId = sourceCompanyById.get(externalId) ?? null;
+          const domainIds = candidate.normalizedDomain
+            ? companyIdsByDomain.get(candidate.normalizedDomain) ?? new Set<string>() : new Set<string>();
+          const nameIds = companyIdsByName.get(normalizeCompanyName(candidate.name)) ?? new Set<string>();
+          const matchStatus = classifyYcMatch({
+            existingSourceCompanyId,
+            domainCompanyIds: [...domainIds],
+            nameCompanyIds: [...nameIds],
+          });
+
+          const isValid = Boolean(candidate.name && candidate.websiteUrl) &&
+            !candidate.validationIssues.includes("company_status_requires_review");
+          const eligibilityStatus = isValid ? "eligible" : "review";
+          return {
+            ...candidate,
+            validation: {
+              isValid,
+              metadataComplete: Boolean(candidate.websiteUrl),
+              issues: candidate.validationIssues,
+              missingFields: candidate.websiteUrl ? [] : ["websiteUrl"],
+            },
+            eligibility: { status: eligibilityStatus, reasons: candidate.validationIssues },
+            match: {
+              status: matchStatus,
+              existingSourceCompanyId,
+              domainCompanyIds: [...domainIds],
+              nameCompanyIds: [...nameIds],
+            },
+          };
+        });
+
+        const count = (status: string) => data.filter((item) => item.match.status === status).length;
+        return {
+          mode: "dry_run",
+          writesPerformed: false,
+          source: { key: "ycombinator", enabled: source.enabled },
+          dataset: {
+            companiesUrl: "https://yc-oss.github.io/api/companies/all.json",
+            hiringUrl: "https://yc-oss.github.io/api/companies/hiring.json",
+            attribution: "Unofficial community-maintained YC dataset (yc-oss/api). Review upstream terms before redistribution.",
+          },
+          fetched: data.length,
+          pagination: { total: page.total, offset: page.offset, limit: page.limit, nextOffset: page.nextOffset, fetchedAt: page.fetchedAt },
+          summary: {
+            eligibleCandidates: data.filter((item) => item.eligibility.status === "eligible").length,
+            reviewCandidates: data.filter((item) => item.eligibility.status === "review").length,
+            hiringCandidates: data.filter((item) => item.isHiring).length,
+            newCandidates: count("new_candidate"),
+            alreadyImported: count("already_imported"),
+            domainMatches: count("domain_match"),
+            ambiguousDomainMatches: count("ambiguous_domain_match"),
+            nameMatchesRequiringReview: count("name_match_review"),
+            conflictingMatches: count("conflicting_matches"),
+          },
+          data,
+        };
+      } catch (error) {
+        if (error instanceof YcFetchError) {
+          app.log.warn({ upstreamStatus: error.upstreamStatus, cause: error.cause }, "YC preview request failed");
+          return reply.code(502).send({ error: "ycombinator_unavailable", message: error.message });
+        }
+        app.log.error({ err: error }, "YC preview failed");
+        return reply.code(500).send({ error: "ycombinator_preview_failed" });
+      }
+    },
+  );
+
+  app.post<{ Body: { ycIds?: number[] } }>(
+    "/api/admin/sources/ycombinator/import",
+    async (request, reply) => {
+      if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
+      if (!isAdminTokenValid(request.headers["x-admin-token"])) return reply.code(401).send({ error: "unauthorized" });
+      if (!database) return reply.code(503).send({ error: "database_unavailable" });
+
+      const body: unknown = request.body;
+      if (!isRecord(body) || !Array.isArray(body.ycIds)) {
+        return reply.code(400).send({ error: "invalid_yc_ids", message: "ycIds must be an array of numeric YC company IDs." });
+      }
+      const suppliedIds = body.ycIds;
+      if (suppliedIds.length < 1 || suppliedIds.length > 100 ||
+          suppliedIds.some((id) => typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0)) {
+        return reply.code(400).send({
+          error: "invalid_yc_ids",
+          message: "Select between 1 and 100 positive integer YC company IDs.",
+        });
+      }
+      const ycIds = [...new Set(suppliedIds as number[])];
+
+      try {
+        const [source] = await database.select({ id: dataSources.id, enabled: dataSources.enabled })
+          .from(dataSources).where(eq(dataSources.key, "ycombinator")).limit(1);
+        if (!source) return reply.code(503).send({ error: "ycombinator_source_not_registered" });
+
+        const candidates = await fetchYcCandidatesByIds(ycIds);
+        const foundIds = new Set(candidates.map((candidate) => candidate.ycId));
+        const missingIds = ycIds.filter((id) => !foundIds.has(id));
+        if (missingIds.length) {
+          return reply.code(422).send({
+            error: "candidate_not_available",
+            message: "One or more selected YC IDs are no longer present in the upstream company dataset.",
+            ycIds: missingIds,
+          });
+        }
+
+        const result = await importYcCandidates(database, source.id, candidates);
+        return reply.code(200).send({
+          mode: "manual_import",
+          writesPerformed: true,
+          source: { key: "ycombinator", enabled: source.enabled },
+          requested: ycIds.length,
+          imported: result.imported.length,
+          skipped: result.skipped.length,
+          runId: result.runId,
+          data: { imported: result.imported, skipped: result.skipped },
+        });
+      } catch (error) {
+        if (error instanceof YcFetchError) {
+          app.log.warn({ upstreamStatus: error.upstreamStatus, cause: error.cause }, "YC import refresh failed");
+          return reply.code(502).send({ error: "ycombinator_unavailable", message: error.message });
+        }
+        app.log.error({ err: error }, "YC import failed");
+        return reply.code(500).send({ error: "ycombinator_import_failed" });
+      }
+    },
+  );
+
+
   app.get<{
     Querystring: {
       limit?: string;
@@ -160,8 +373,12 @@ export async function buildApp(
     }
 
     const conditions = [
-      // Only approved company profiles are visible publicly.
-      eq(companies.verificationStatus, "verified"),
+      // Publication policy (services/company-publication.ts): a company is
+      // public only if it is verified AND has a headquarters with real
+      // coordinates AND at least one source record. Enforced here
+      // independently of the approval endpoint, so companies approved before
+      // the policy existed are excluded until they meet it.
+      publiclyVisibleCompanyCondition(),
     ];
 
     if (search) {
@@ -287,7 +504,9 @@ export async function buildApp(
         .leftJoin(industries, eq(industries.id, companyIndustries.industryId))
         .where(whereClause)
         .groupBy(companies.id, companyLocations.id)
-        .orderBy(asc(companies.name))
+        // companies.id is the primary key, so it makes the order total and
+        // keeps offset pagination stable when several companies share a name.
+        .orderBy(asc(companies.name), asc(companies.id))
         .limit(requestedLimit + 1)
         .offset(requestedOffset);
 
@@ -659,6 +878,8 @@ export async function buildApp(
       limit?: string;
       offset?: string;
       status?: string;
+      q?: string;
+      missing?: string;
     };
   }>("/api/admin/companies", async (request, reply) => {
     if (!adminApiToken) {
@@ -691,19 +912,21 @@ export async function buildApp(
       return reply.code(400).send({ error: "invalid_verification_status" });
     }
 
-    const whereClause =
-      status === "all"
-        ? undefined
-        : eq(
-            companies.verificationStatus,
-            status as "unverified" | "verified" | "rejected",
-          );
-
+    const q = request.query.q?.trim() ?? "";
+    const missing = request.query.missing ?? "all";
+    if (q.length > 200 || !["all", "headquarters", "careers"].includes(missing)) return reply.code(400).send({ error: "invalid_filter" });
+    const whereClause = and(
+      status === "all" ? undefined : eq(companies.verificationStatus, status as "unverified" | "verified" | "rejected"),
+      q ? or(ilike(companies.name, `%${q}%`), ilike(companies.websiteUrl, `%${q}%`)) : undefined,
+      missing === "headquarters" ? sql`not exists (select 1 from ${companyLocations} where ${companyLocations.companyId} = ${companies.id} and ${companyLocations.isHeadquarters} = true)` : undefined,
+      missing === "careers" ? sql`nullif(btrim(${companies.careersUrl}), '') is null` : undefined,
+    );
+    const [countRow] = await database.select({ total: sql<number>`count(*)::int` }).from(companies).where(whereClause);
     const rows = await database
       .select()
       .from(companies)
       .where(whereClause)
-      .orderBy(asc(companies.name))
+      .orderBy(asc(companies.name), asc(companies.id))
       .limit(limit + 1)
       .offset(offset);
 
@@ -747,7 +970,7 @@ export async function buildApp(
         ),
         sources: sourceRows.filter((source) => source.companyId === company.id),
       })),
-      pagination: { limit, offset, hasMore },
+      pagination: { limit, offset, hasMore, total: countRow?.total ?? 0 },
       filters: { status },
     };
   });
@@ -780,23 +1003,60 @@ export async function buildApp(
       });
     }
 
+    const verificationStatus = body.verificationStatus as
+      | "verified"
+      | "rejected"
+      | "unverified";
+
+    // Approval is conditional inside the UPDATE itself, so a company that does
+    // not meet the publication policy can never be set to "verified", even if
+    // its data changes between a check and the write. Rejecting or resetting
+    // a company is never blocked by the policy.
     const [updated] = await database
       .update(companies)
-      .set({
-        verificationStatus: body.verificationStatus as
-          | "verified"
-          | "rejected"
-          | "unverified",
-        updatedAt: new Date(),
-      })
-      .where(eq(companies.id, request.params.id))
+      .set({ verificationStatus, updatedAt: new Date() })
+      .where(
+        verificationStatus === "verified"
+          ? sql`${eq(companies.id, request.params.id)} and ${publicationRequirementsCondition()}`
+          : eq(companies.id, request.params.id),
+      )
       .returning();
 
-    if (!updated) {
+    if (updated) {
+      return { data: updated };
+    }
+
+    if (verificationStatus !== "verified") {
       return reply.code(404).send({ error: "company_not_found" });
     }
 
-    return { data: updated };
+    // The approval matched no row: explain why. Read-only; nothing is created.
+    const readiness = await getCompanyPublicationReadiness(
+      database,
+      request.params.id,
+    );
+
+    if (!readiness) {
+      return reply.code(404).send({ error: "company_not_found" });
+    }
+
+    if (!readiness.eligibleForPublication) {
+      return reply.code(422).send({
+        error: "company_not_publishable",
+        message: `Company cannot be approved: ${readiness.issues
+          .map((issue) => issue.message)
+          .join(" ")}`,
+        companyId: readiness.companyId,
+        issues: readiness.issues,
+      });
+    }
+
+    // Requirements held when re-read but not at the moment of the write.
+    return reply.code(409).send({
+      error: "company_publication_state_changed",
+      message: "The company changed while the approval was processed. Retry the approval.",
+      companyId: readiness.companyId,
+    });
   });
 
   app.get<{
@@ -842,7 +1102,7 @@ export async function buildApp(
     return { data: sources };
   });
 
-  app.get<{ Querystring: { limit?: string; offset?: string } }>(
+  app.get<{ Querystring: { limit?: string; offset?: string; companyId?: string } }>(
     "/api/admin/jobs",
     async (request, reply) => {
       if (!adminApiToken)
@@ -865,10 +1125,11 @@ export async function buildApp(
       const rows = await database
         .select()
         .from(jobs)
-        .orderBy(asc(jobs.createdAt))
-        .limit(limit)
+        .where(request.query.companyId ? eq(jobs.companyId, request.query.companyId) : undefined)
+        .orderBy(asc(jobs.createdAt), asc(jobs.id))
+        .limit(limit + 1)
         .offset(offset);
-      return { data: rows, pagination: { limit, offset } };
+      return { data: rows.slice(0, limit), pagination: { limit, offset, hasMore: rows.length > limit } };
     },
   );
 
@@ -927,6 +1188,8 @@ export async function buildApp(
     ) {
       return reply.code(400).send({ error: "salary_min_exceeds_max" });
     }
+    const expiresAt = body.expiresAt ? new Date(String(body.expiresAt)) : null;
+    if (expiresAt && Number.isNaN(expiresAt.getTime())) return reply.code(400).send({ error: "invalid_expires_at" });
     const created = await database.transaction(async (tx) => {
       const [job] = await tx
         .insert(jobs)
@@ -962,6 +1225,7 @@ export async function buildApp(
               ? body.status
               : "draft",
           postedAt,
+          expiresAt,
           lastVerifiedAt: body.status === "published" ? now : null,
           updatedAt: now,
         })
@@ -1022,7 +1286,7 @@ export async function buildApp(
         "salaryCurrency",
       ] as const) {
         if (body[key] !== undefined) {
-          if (body[key] !== null && typeof body[key] !== "string")
+          if ((body[key] === null && key === "description") || (body[key] !== null && typeof body[key] !== "string"))
             return reply.code(400).send({ error: `invalid_${key}` });
           updates[key] = typeof body[key] === "string" ? body[key] : null;
         }
@@ -1090,6 +1354,11 @@ export async function buildApp(
           return reply.code(400).send({ error: "invalid_posted_at" });
         updates.postedAt = parsed;
       }
+      if (body.expiresAt !== undefined) {
+        const parsed = body.expiresAt === null ? null : new Date(String(body.expiresAt));
+        if (parsed && Number.isNaN(parsed.getTime())) return reply.code(400).send({ error: "invalid_expires_at" });
+        updates.expiresAt = parsed;
+      }
       const [updated] = await database
         .update(jobs)
         .set(updates as Partial<typeof jobs.$inferInsert>)
@@ -1099,6 +1368,53 @@ export async function buildApp(
       return { data: updated };
     },
   );
+
+  app.patch<{ Params: { id: string } }>("/api/admin/companies/:id", async (request, reply) => {
+    if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
+    if (!isAdminTokenValid(request.headers["x-admin-token"])) return reply.code(401).send({ error: "unauthorized" });
+    if (!database) return reply.code(503).send({ error: "database_unavailable" });
+    let edit;
+    try { edit = parseCompanyEdit(request.body); }
+    catch (error) { return reply.code(400).send({ error: "invalid_company_edit", message: error instanceof Error ? error.message : "Invalid company edit" }); }
+    const company = await database.transaction(async (tx) => {
+      const [updated] = await tx.update(companies).set({ ...edit.changes, updatedAt: new Date() }).where(eq(companies.id, request.params.id)).returning();
+      if (!updated) return null;
+      if (edit.headquarters !== undefined) {
+        const condition = and(eq(companyLocations.companyId, updated.id), eq(companyLocations.isHeadquarters, true));
+        if (edit.headquarters === null) {
+          await tx.delete(companyLocations).where(condition);
+          if (updated.verificationStatus === "verified") await tx.update(companies).set({ verificationStatus: "unverified" }).where(eq(companies.id, updated.id));
+        } else {
+          const existing = await tx.update(companyLocations).set(edit.headquarters).where(condition).returning({ id: companyLocations.id });
+          if (!existing.length) await tx.insert(companyLocations).values({ ...edit.headquarters, companyId: updated.id, isHeadquarters: true });
+        }
+      }
+      return updated.id;
+    });
+    if (!company) return reply.code(404).send({ error: "company_not_found" });
+    return { data: { id: company }, readiness: await getCompanyPublicationReadiness(database, company) };
+  });
+
+  app.delete<{ Params: { id: string } }>("/api/admin/companies/:id", async (request, reply) => {
+    if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
+    if (!isAdminTokenValid(request.headers["x-admin-token"])) return reply.code(401).send({ error: "unauthorized" });
+    if (!database) return reply.code(503).send({ error: "database_unavailable" });
+    if (!isRecord(request.body) || request.body.confirmId !== request.params.id) return reply.code(400).send({ error: "confirmation_required" });
+    const [deleted] = await database.delete(companies).where(eq(companies.id, request.params.id)).returning({ id: companies.id });
+    if (!deleted) return reply.code(404).send({ error: "company_not_found" });
+    return { data: deleted };
+  });
+
+  app.delete<{ Params: { id: string } }>("/api/admin/jobs/:id", async (request, reply) => {
+    if (!adminApiToken) return reply.code(503).send({ error: "admin_api_not_configured" });
+    if (!isAdminTokenValid(request.headers["x-admin-token"])) return reply.code(401).send({ error: "unauthorized" });
+    if (!database) return reply.code(503).send({ error: "database_unavailable" });
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(request.params.id)) return reply.code(400).send({ error: "invalid_job_id" });
+    if (!isRecord(request.body) || request.body.confirmId !== request.params.id) return reply.code(400).send({ error: "confirmation_required" });
+    const [deleted] = await database.delete(jobs).where(eq(jobs.id, request.params.id)).returning({ id: jobs.id });
+    if (!deleted) return reply.code(404).send({ error: "job_not_found" });
+    return { data: deleted };
+  });
 
   return app;
 }
