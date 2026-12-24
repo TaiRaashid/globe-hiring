@@ -1,22 +1,49 @@
 {
-  "name": "globe-hiring",
+  "name": "startup-orbit",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "pnpm --parallel --filter @globe-hiring/web --filter @globe-hiring/api dev",
-    "dev:web": "pnpm --filter @globe-hiring/web dev",
-    "dev:api": "pnpm --filter @globe-hiring/api dev",
-    "db:generate": "pnpm --filter @globe-hiring/database db:generate",
-    "db:migrate": "pnpm --filter @globe-hiring/database db:migrate",
-    "db:seed": "pnpm --filter @globe-hiring/database db:seed",
-    "db:studio": "pnpm --filter @globe-hiring/database db:studio",
-    "build": "pnpm -r --if-present build",
-    "lint": "pnpm -r --if-present lint",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "tsc -b --pretty",
+    "test": "node --test scripts/data.test.mjs scripts/startup.test.mjs",
+    "prebuild": "node scripts/collect.mjs check"
   },
-  "engines": {
-    "node": ">=22.0.0"
+  "dependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/leaflet": "^1.9.23",
+    "@types/topojson-client": "^3.1.5",
+    "clsx": "^2.1.1",
+    "d3-geo": "^3.1.2",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.562.0",
+    "maplibre-gl": "^6.18.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwind-merge": "^3.4.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
-  "packageManager": "pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32"
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^24.10.4",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "parse5": "^8.1.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.1.18",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.36.0",
+    "vite": "^7.2.4"
+  }
 }
