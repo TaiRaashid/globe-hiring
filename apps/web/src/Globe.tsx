@@ -128,8 +128,8 @@ const Globe = forwardRef<MapRef, GlobeProps>(function Globe(
     <Map
       ref={setMapRef}
       projection={{ type: "globe" }}
-      center={[72.95, 21.69]}
-      zoom={8}
+      center={[78, 21]}
+      zoom={1.5}
       minZoom={1.2}
       maxZoom={20}
     >
@@ -170,7 +170,7 @@ const Globe = forwardRef<MapRef, GlobeProps>(function Globe(
               {hoveredCompany.company.name}
             </p>
             <p className="line-clamp-2 text-xs text-slate-400 dark:text-slate-500">
-              {hoveredCompany.company.industries.join(", ")}
+              {hoveredCompany.company.startup ? "Startup · " : ""}{hoveredCompany.company.industries.join(", ")}
             </p>
             <div className="h-px w-full bg-white/10 dark:bg-black/10" />
             <div className="flex justify-between text-[11px] font-medium text-slate-400 dark:text-slate-500">

@@ -491,14 +491,19 @@ function DiscoveryApp() {
                     label="Total funding"
                     value={
                       selected.fundingTotal > 0
-                        ? `$${(selected.fundingTotal / 1_000_000).toFixed(0)}M`
+                        ? `$${(selected.fundingTotal / 1_000_000).toLocaleString(undefined, { maximumFractionDigits: 6 })}M`
                         : "Not disclosed"
                     }
                   />
                 </Section>
 
                 <p className="text-xs text-muted-foreground">
-                  Profile status: {selected.verificationStatus}
+                  {selected.startup ? "Verified startup" : "Verified company"}
+                  {selected.startup?.businessModel && <span className="block">Business model · {selected.startup.businessModel}</span>}
+                  {selected.startup?.founders && <span className="block">Founders · {selected.startup.founders}</span>}
+                  {selected.fundingValuation != null && <span className="block">Valuation · USD {selected.fundingValuation.toLocaleString()}</span>}
+                  {selected.websiteUrl && /^https?:\/\//i.test(selected.websiteUrl) && <a className="mr-4 underline" href={selected.websiteUrl} target="_blank" rel="noreferrer">Website</a>}
+                  {selected.startup?.linkedin && /^https:\/\/(www\.)?linkedin\.com\//i.test(selected.startup.linkedin) && <a className="underline" href={selected.startup.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
                 </p>
 
                 <Suggestions
