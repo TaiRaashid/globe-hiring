@@ -1,118 +1,78 @@
-# Globe Hiring
+# Startup Orbit
 
-Globe Hiring is a global company and job discovery platform. Its initial product focuses on reliable company discovery, verified job listings, and geographic exploration.
+[Explore the live globe](https://startup-atlas-raashid.lunarchair4096.chatgpt.site)
+
+Explore 156 private technology companies in 59 cities across 27 countries. Rotate the globe, zoom into regional clusters, open a city list, or search the directory by name, location or industry. Each profile shows its evidence and review date.
+
+## Run on Windows
+
+Use Node.js 22.14.0 or 24 and npm. Run from the project root in PowerShell.
+
+```powershell
+npm ci
+npm run dev
+```
+
+Open the local URL Vite prints. Build and serve the production bundle locally with the following commands.
+
+```powershell
+npm test
+npm run lint
+npm run typecheck
+npm run build
+npm run preview
+```
 
 ## Architecture
 
-This repository is a pnpm workspace monorepo:
+A single Vite application serves static assets. React filters the same local records for both views. MapLibre renders a globe from bundled Natural Earth boundaries. The overview stays underneath network-loaded OpenStreetMap tiles at higher zoom. If WebGL2 is unavailable, the app draws the same geography with D3 and Canvas and uses Leaflet for streets. Street detail needs network access. The map stays bright in both interface themes. A city cluster opens the matching directory. Markers indicate approximate centers even when the profile lists a full address.
 
-```text
-apps/
-  web/       React + TypeScript + Vite frontend
-  api/       Fastify REST API
-packages/
-  shared/    Shared domain types and validation schemas
-  database/  PostgreSQL + PostGIS schema, Drizzle ORM and migrations
+- `src/App.tsx` owns search, filters, the directory and details.
+- `src/Globe.tsx` and `src/components/map/index.tsx` retain the camera, controls, points, clustering and hover interactions.
+- `src/VectorGlobe.tsx` implements the fallback. `src/Pins.tsx` groups markers and displays company logos or initials in both views.
+- `src/company.ts` describes display fields. `src/companies.json` is the published snapshot.
+- `scripts/collect.mjs` handles candidate collection, geocoding and publication. `scripts/data.mjs` implements extraction, matching and validation.
+
+At this scale local search is sufficient. No API server, database, authentication, job pipeline, service worker or monorepo is required. The migration does not run SQL or touch backups. Keep the original Git branch for historical code.
+
+## Data and attribution
+
+Reviewed 24 December 2026. The workbook's real-company sheet supplied 40 candidates. See [rows 1–20](data/india-review.md) and [rows 21–40](data/india2-review.md) for the decisions. All fictional rows, hiring claims, demo jobs and approximate financial metrics were discarded.
+
+The 134 additional records match private entries in [Dealroom country tables](https://dealroom.co/unicorns/united-states/) and the [Crunchbase Unicorn Board](https://news.crunchbase.com/unicorn-company-list/). These sources favor later-stage companies. Private listings can lag acquisitions or IPOs. They are evidence of status, not a guarantee of independent ownership. City-only HQ entries are deliberate. Headquarters can differ from registered or founding locations. Profile sources identify each record's evidence. Recheck status before updates, especially pending IPOs. Do not infer an exact office from a pin.
+
+International city coordinates adapted from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Globe boundaries from [Natural Earth](https://www.naturalearthdata.com/) via world-atlas. Company logos belong to their respective owners. Confirm provider terms before changing distribution or scaling traffic.
+
+## Add or refresh companies
+
+1. Edit `data/seeds.json` with trusted public HTTPS sites. Example input for refreshing a published record follows. Omit refresh for new companies. Supply known city and country if available.
+
+   ```json
+   [{"name":"Postman","website":"https://www.postman.com","refresh":true}]
+   ```
+
+2. Run `node scripts/collect.mjs collect`. The collector reads organization JSON-LD, description metadata and address tags, then follows at most one same-origin contact link. Review the local, Git-ignored `data/review.json`. Progress is saved per candidate. Remove a queue entry to retry it. Skip challenges and restricted pages. A contact or legal address is only a candidate. Confirm headquarters and active, independent, unlisted status using current sources. Add the URLs to sources.
+3. Fill missing city, country and address. City plus country is sufficient for city precision. Run `node scripts/collect.mjs geocode`. Matching cities reuse existing coordinates. For new cities or a street lookup, optionally set GEOAPIFY_KEY in your shell using a private environment variable. Set streetLookup to true before geocoding a fresh record to bypass city reuse. The script sends the public address to [Geoapify](https://www.geoapify.com/), rejects conflicting or ambiguous matches and stores results for review. Never put the key in Vite variables, Git or source URLs. Without a key, enter sourced coordinates manually for unfamiliar places.
+4. Compare the candidate against an existing record. Check longitude and latitude, address, precision, description, industry and all links. Remove unsupported optional fields. Set status to active-private, verified to the actual review date in YYYY-MM-DD format, and decision outside record to approve. Leave uncertain records in review. A refresh replaces the complete matching record, so preserve supported previous fields.
+5. Run the following before deploying. Publish only changes the local JSON file. Archive approved queue entries locally after checking the diff. To retire a listed, closed or acquired company, remove its record and any queued approval, then rerun checks.
+
+```powershell
+node scripts/collect.mjs publish
+git diff -- src/companies.json
+npm test
+npm run lint
+npm run build
 ```
 
-The existing React/MapLibre prototype is preserved in `apps/web`. The Fastify API exposes liveness/readiness endpoints and a public company-list endpoint. Database access is isolated in `packages/database`.
+## Deployment
 
-## Requirements
+Publish only `dist/` to static hosting. On Cloudflare Pages select the repository root, Node 24, build command `npm ci && npm run build` and output folder `dist`. No production secrets are needed. Preview the build, test both themes and a shared city, then promote it. Revert to a previous deployment or revert the corresponding Git commit to roll back.
 
-- Node.js 22 or newer
-- pnpm 10 or newer
-- PostgreSQL 18
-- PostGIS 3.7 (enabled in the `globe_hiring` database)
-
-The local development setup uses PostgreSQL installed directly on Windows; Docker is not required.
-
-Enable pnpm using Corepack:
-
-```bash
-corepack enable
-corepack prepare pnpm@10.34.9 --activate
-```
-
-## Install
-
-Run from the repository root:
-
-```bash
-pnpm install
-```
-
-## Database setup
-
-Create `apps/api/.env` by copying `apps/api/.env.example`, then set `DATABASE_URL` to your local PostgreSQL connection string. Ensure PostGIS is enabled in the target database before applying migrations:
-
-```sql
-CREATE EXTENSION IF NOT EXISTS postgis;
-```
+Test normal WebGL2 rendering in Chrome or Edge and touch interaction on a phone before release. Verify the globe survives a theme change, a city cluster lists all members, a single point opens a profile, reset clears filters, and the map credits remain visible.
 
 
-Do not commit the `.env` file or share its password. URL-encode reserved characters in the password (for example, `@` becomes `%40`).
+## Troubleshooting
 
-Generate and apply the initial migration:
+After applying a release patch, stop the running Vite process, run `npm ci` from the repository root, then start `npm run dev`. This reinstalls the locked dependencies and refreshes Vite’s dependency cache. Leaflet is required for the non-WebGL fallback, even when the main renderer runs without it. Check the installation with `npm ls leaflet @types/leaflet`.
 
-```bash
-pnpm db:generate
-pnpm db:migrate
-```
-
-Import the existing prototype company dataset:
-
-```bash
-pnpm db:seed
-```
-
-The seed script imports company profiles, headquarters coordinates, industries, founders, investors, benefits, and careers-page URLs. It deliberately does **not** import the prototype job counts or sample job positions as live vacancies. Seeded companies start with `verification_status = 'unverified'`.
-
-Useful database commands:
-
-```bash
-pnpm db:generate
-pnpm db:migrate
-pnpm db:seed
-pnpm db:studio
-```
-
-Migrations are generated and applied through Drizzle Kit. Do not use `drizzle-kit push` as a substitute for committed migrations.
-
-## Development
-
-Run frontend and API together:
-
-```bash
-pnpm dev
-```
-
-Or separately:
-
-```bash
-pnpm dev:web
-pnpm dev:api
-```
-
-- Frontend: http://localhost:5173
-- API liveness: http://localhost:4000/health
-- API database readiness: http://localhost:4000/health/ready
-- Public company list: http://localhost:4000/api/companies
-
-The company-list endpoint returns public company profile fields only. It does not return job records or protected job details.
-
-## Quality checks
-
-```bash
-pnpm lint
-pnpm typecheck
-pnpm build
-```
-
-## Engineering principles
-
-- The API owns business rules and access control.
-- Public API responses must not contain protected job details.
-- External job data must retain source attribution and freshness metadata.
-- Failed ingestion runs must never be interpreted as proof that every job has expired.
-- Database changes are made through versioned migrations.
-- Tests are added alongside each feature, not postponed until the end.
+MapLibre applies the globe projection and vector colors before its first frame. The initial style omits the shaded raster layer. Slow tile requests never cause a timed renderer change.

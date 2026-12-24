@@ -29,3 +29,14 @@ pnpm-debug.log*
 **/dev-dist/
 
 backups/
+data/review.json
+*.tmp
+
+# Local review files from earlier Globe Hiring checkouts
+apps/api/startups/queue.json
+apps/api/startups/review.html
+apps/api/startups/reviewed*.json
+
+# Local database exports
+*.dump
+*.backup
