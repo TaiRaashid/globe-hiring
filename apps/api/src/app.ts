@@ -379,6 +379,12 @@ export async function buildApp(
       // independently of the approval endpoint, so companies approved before
       // the policy existed are excluded until they meet it.
       publiclyVisibleCompanyCondition(),
+      ...(process.env.STARTUP_MAP_ONLY === "true" ? [sql`exists (
+        select 1 from company_source_records sr join data_sources ds on ds.id=sr.source_id
+        where sr.company_id=${companies.id} and ds.key='startup-map-v1'
+          and sr.raw_data->'profile'->>'startup'='true'
+          and sr.raw_data->'profile'->>'reviewed'='true'
+      )`] : []),
     ];
 
     if (search) {
@@ -462,6 +468,15 @@ export async function buildApp(
           teamSizeLabel: companies.teamSizeLabel,
           fundingStage: companies.fundingStage,
           fundingTotal: companies.fundingTotal,
+          fundingValuation: companies.fundingValuation,
+          startup: sql`(select jsonb_build_object(
+            'businessModel',sr.raw_data->'profile'->>'businessModel',
+            'founders',sr.raw_data->'profile'->>'founders',
+            'linkedin',sr.raw_data->'profile'->>'linkedin',
+            'tagline',sr.raw_data->'profile'->>'tagline'
+          ) from company_source_records sr join data_sources ds on ds.id=sr.source_id
+          where sr.company_id=${companies.id} and ds.key='startup-map-v1'
+          order by sr.created_at desc limit 1)`,
           verificationStatus: companies.verificationStatus,
           location: sql<{
             city: string;

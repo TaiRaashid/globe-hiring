@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Globe Hiring • Startup review</title>
+<style>
+*{box-sizing:border-box}body{font:15px system-ui;color:#142a37;background:#f1f5f6;margin:0}main{max-width:1040px;margin:auto;padding:24px}header,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:24px}article{background:white;border:1px solid #d6e1e4;border-radius:14px;padding:22px;margin:15px 0}input,button,select,textarea{font:inherit;padding:9px;border-radius:7px;border:1px solid #bbccd2;background:white;max-width:100%}button{cursor:pointer}#download{background:#006854;color:white}#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:13px}label{font-size:13px;font-weight:600}#fields input,textarea{width:100%;margin-top:5px}p,pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}pre{background:#eef6f3;padding:12px;font:14px/1.5 system-ui}a{color:#006854}footer{position:sticky;bottom:0;padding:16px;background:#142a37;color:white;border-radius:10px;display:flex;flex-wrap:wrap;gap:15px;align-items:center}#msg{color:#b44013}</style>
+<main><header><h1>Globe Hiring / Startup review</h1><button id="download">Export progress</button></header>
+<p>Use current sources to check the company and its HQ. Clear unsupported estimates. Export before closing this page. Import your previous JSON to resume.</p>
+<input type="file" id="restore" accept=".json"><p id="msg" role="alert"></p>
+<nav><button id="prev">Previous</button><select id="pick"></select><button id="next">Next</button><span id="progress"></span></nav>
+<article><a target="_blank" rel="noreferrer" id="site">Company website ↗</a><pre id="hint"></pre><div id="fields"></div></article>
+<footer><label><input type="checkbox" id="startup"> Independent startup</label><label><input type="checkbox" id="reviewed"> Checked fields and HQ evidence</label><span id="count"></span></footer></main>
+<script>
+const rows=/*QUEUE*/, $=id=>document.getElementById(id)
+let i=0
+const labels={name:'Company',website:'Website',tagline:'Tagline',industries:'Industries, comma separated',businessModel:'Business model',founded:'Founded',employees:'Employees',stage:'Funding stage',fundingMn:'Total funding • USD millions',valuationMn:'Valuation • USD millions',founders:'Founders',linkedin:'Company LinkedIn URL',city:'HQ city',country:'HQ country',lat:'HQ latitude',lon:'HQ longitude',evidence:'HQ evidence URL'}
+const nums=['founded','employees','fundingMn','valuationMn','lat','lon']
+function tally(){$('count').textContent=rows.filter(x=>x.reviewed).length+' selected / 150 target'}
+function render(){
+ const r=rows[i];$('pick').replaceChildren(...rows.map((x,n)=>new Option((n+1)+' · '+x.name,n)));$('pick').selectedIndex=i
+ $('progress').textContent=(i+1)+' / '+rows.length
+ $('hint').textContent=r.source+'\nReported location • '+(r.hq||'Unknown')+'\nHiring signal (unverified) • '+(r.hiring||'Unknown')+'\n'+(r.suggestion?JSON.stringify(r.suggestion,null,2):'')+'\nPlace centers are not office coordinates. Public companies are excluded.'
+ $('site').href=/^https?:\/\//i.test(r.website)?r.website:'#'
+ $('fields').replaceChildren()
+ for(const [key,name] of Object.entries(labels)){
+ const l=document.createElement('label'),f=document.createElement(key==='tagline'||key==='founders'?'textarea':'input')
+ l.textContent=name;f.name=key;f.value=r[key]??''
+ if(nums.includes(key)){f.type='number';f.step='any'}
+ f.oninput=()=>{r[key]=nums.includes(key)?(f.value===''?null:Number(f.value)):f.value.trim();r.reviewed=false;$('reviewed').checked=false;tally()}
+ l.append(f);$('fields').append(l)
+ }
+ for(const k of ['startup','reviewed']){$(k).checked=!!r[k];$(k).onchange=()=>{r[k]=$(k).checked;if(!r.startup)r.reviewed=$('reviewed').checked=false;tally()}}
+ tally()
+}
+$('prev').onclick=()=>{i=Math.max(0,i-1);render()};$('next').onclick=()=>{i=Math.min(rows.length-1,i+1);render()};$('pick').onchange=e=>{i=+e.target.value;render()}
+$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.download='reviewed.json';a.click()}
+$('restore').onchange=async e=>{try{const old=JSON.parse(await e.target.files[0].text());for(const r of rows){const saved=old.find(x=>x.key===r.key);if(saved)Object.assign(r,saved,{suggestion:r.suggestion||saved.suggestion})}render()}catch{$('msg').textContent='Choose the JSON exported from this review page.'}}
+render()
+</script></html>

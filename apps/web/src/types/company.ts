@@ -11,6 +11,9 @@ export interface Company {
   teamSizeLabel: string | null;
   fundingStage: string | null;
   fundingTotal: number;
+  fundingValuation?: number | null;
+  websiteUrl?: string | null;
+  startup?: { founders?: string; businessModel?: string; linkedin?: string; tagline?: string } | null;
   verificationStatus: "unverified" | "verified" | "rejected";
   location: {
     city: string;
