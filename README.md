@@ -1,6 +1,6 @@
 # Startup Orbit
 
-[Explore the live globe](https://startup-atlas-raashid.lunarchair4096.chatgpt.site)
+[Explore the live globe](https://startup-orbit.pages.dev/)
 
 Explore 156 private technology companies in 59 cities across 27 countries. Rotate the globe, zoom into regional clusters, open a city list, or search the directory by name, location or industry. Each profile shows its evidence and review date.
 
@@ -66,7 +66,7 @@ npm run build
 
 ## Deployment
 
-Publish only `dist/` to static hosting. On Cloudflare Pages select the repository root, Node 24, build command `npm ci && npm run build` and output folder `dist`. No production secrets are needed. Preview the build, test both themes and a shared city, then promote it. Revert to a previous deployment or revert the corresponding Git commit to roll back.
+Publish only `dist/` to static hosting. Cloudflare Pages automatically deploys `main` from the repository root with `NODE_VERSION=24`, build command `npm run build` and output directory `dist`. No production secrets are needed. Before merging, test both themes and a shared city in the branch preview. Revert to a previous deployment or revert the corresponding Git commit to roll back.
 
 Test normal WebGL2 rendering in Chrome or Edge and touch interaction on a phone before release. Verify the globe survives a theme change, a city cluster lists all members, a single point opens a profile, reset clears filters, and the map credits remain visible.
 
