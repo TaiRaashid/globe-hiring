@@ -1,13 +1,7 @@
-import type { MapRef } from "./components/map";
+import type { GlobeProps } from "./types";
+import type { Map as MapRef } from "maplibre-gl";
 import { useState, useLayoutEffect, useMemo, useRef } from "react";
-import type { Company } from "./company";
-export type AtlasProps = {
-  companies: Company[];
-  active: Company | null;
-  place: string;
-  revision: number;
-  onPick: (id: string) => void;
-};
+import type { Company } from "../../company";
 type Point = { x: number; y: number };
 function Tile({ c }: { c: Company }) {
   const [broken, fail] = useState(false);
@@ -56,7 +50,7 @@ function cluster(
 function position({ x, y }: Point) {
   return "translate3d(" + x + "px," + y + "px,0) translate(-50%,-50%)";
 }
-export default function Pins({
+export default function GlobeMarkers({
   companies,
   project,
   onPick,
@@ -67,7 +61,7 @@ export default function Pins({
 }: {
   companies: Company[];
   project?: (c: Company) => Point | null;
-  onPick: AtlasProps["onPick"];
+  onPick: GlobeProps["onPick"];
   zoomTo: (items: Company[]) => void;
   active: Company | null;
   detail?: boolean;

@@ -28,8 +28,8 @@ npm run preview
 A single Vite application serves static assets. React filters the same local records for both views. MapLibre renders a globe from bundled Natural Earth boundaries. The overview stays underneath network-loaded OpenStreetMap tiles at higher zoom. If WebGL2 is unavailable, the app draws the same geography with D3 and Canvas and uses Leaflet for streets. Street detail needs network access. The map stays bright in both interface themes. A city cluster opens the matching directory. Markers indicate approximate centers even when the profile lists a full address.
 
 - `src/App.tsx` owns search, filters, the directory and details.
-- `src/Globe.tsx` and `src/components/map/index.tsx` retain the camera, controls, points, clustering and hover interactions.
-- `src/VectorGlobe.tsx` implements the fallback. `src/Pins.tsx` groups markers and displays company logos or initials in both views.
+- `src/components/globe/Globe.tsx` is the reusable map entry point. Pass filtered companies, the selected company, city, reset revision and a selection callback as defined in `types.ts`.
+- `MapLibreGlobe.tsx` loads a bundled worker and reveals the globe once the local country data is ready. If WebGL fails, the context is lost, or startup stalls for 6.5 seconds, `CanvasGlobe.tsx` handles the session. Both renderers use the same marker, control and geography modules.
 - `src/company.ts` describes display fields. `src/companies.json` is the published snapshot.
 - `scripts/collect.mjs` handles candidate collection, geocoding and publication. `scripts/data.mjs` implements extraction, matching and validation.
 
@@ -75,4 +75,6 @@ Test normal WebGL2 rendering in Chrome or Edge and touch interaction on a phone 
 
 After applying a release patch, stop the running Vite process, run `npm ci` from the repository root, then start `npm run dev`. This reinstalls the locked dependencies and refreshes Vite’s dependency cache. Leaflet is required for the non-WebGL fallback, even when the main renderer runs without it. Check the installation with `npm ls leaflet @types/leaflet`.
 
-MapLibre applies the globe projection and vector colors before its first frame. The initial style omits the shaded raster layer. Slow tile requests never cause a timed renderer change.
+The build checks that the MapLibre worker is emitted and referenced. Deploy the complete `dist` folder together. Serve hashed assets as files and revalidate `index.html` on each visit. A missing worker must not return the app HTML. If the site falls back, check the Network panel for a JavaScript response to the hashed worker URL.
+
+For a smoke test, run `npm run build` and `npm run preview`. Open the preview in a fresh browser profile, reload twice and verify both land and markers. Test zoom out, a city cluster, a profile, reset and a narrow screen. Block the worker request in browser developer tools and reload to verify the Canvas fallback. Unblock and reload to restore WebGL.

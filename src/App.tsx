@@ -1,11 +1,5 @@
-import {
-  Component,
-  type ReactNode,
-  lazy,
-  Suspense,
-  useMemo,
-  useState,
-} from "react";
+import { useMemo, useState } from "react";
+import Globe from "./components/globe/Globe";
 import {
   Globe2,
   Search,
@@ -22,22 +16,10 @@ import {
 import type { Company } from "./company";
 import records from "./companies.json";
 
-const VectorGlobe = lazy(() => import("./VectorGlobe"));
-const webgl = !!document.createElement("canvas").getContext("webgl2");
-const Globe = lazy(() => import("./Globe"));
 const all = records as Company[];
 const unique = (items: string[]) => [...new Set(items)].sort();
 const countries = unique(all.map((c) => c.country));
 const industries = unique(all.map((c) => c.industry));
-class Guard extends Component<{ children: ReactNode; fallback: ReactNode }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
 function Badge({ c }: { c: Company }) {
   const [broken, setBroken] = useState(false);
   return (
@@ -126,9 +108,13 @@ function Details({ c, close }: { c: Company; close: () => void }) {
   );
 }
 export default function App() {
-  const [dark, setDark] = useState(
-    localStorage.getItem("atlas-theme") !== "light",
-  );
+  const [dark, setDark] = useState(() => {
+    try {
+      return localStorage.getItem("atlas-theme") !== "light";
+    } catch {
+      return true;
+    }
+  });
   const [query, search] = useState(""),
     [country, chooseCountry] = useState(""),
     [industry, chooseIndustry] = useState("");
@@ -136,8 +122,6 @@ export default function App() {
     [place, group] = useState("");
   const [expanded, expand] = useState(false);
   const [revision, restart] = useState(0);
-  const [useVector, fallback] = useState(!webgl);
-
   const results = useMemo(
     () =>
       all.filter(
@@ -184,7 +168,6 @@ export default function App() {
     } else open(c);
   }
   const props = { companies: results, active, place, revision, onPick: marker };
-  const vector = <VectorGlobe {...props} />;
   return (
     <main
       className={dark ? "dark" : ""}
@@ -204,7 +187,11 @@ export default function App() {
         <button
           aria-label="Toggle theme"
           onClick={() => {
-            localStorage.setItem("atlas-theme", dark ? "light" : "dark");
+            try {
+              localStorage.setItem("atlas-theme", dark ? "light" : "dark");
+            } catch {
+              /* Storage may be blocked in embedded views. */
+            }
             setDark(!dark);
           }}
         >
@@ -212,15 +199,7 @@ export default function App() {
         </button>
       </header>
       <section aria-label="Startup globe">
-        <Suspense fallback={<p className="error">Loading globe…</p>}>
-          {!useVector ? (
-            <Guard fallback={vector}>
-              <Globe onUnavailable={() => fallback(true)} {...props} />
-            </Guard>
-          ) : (
-            vector
-          )}
-        </Suspense>
+        <Globe {...props} />
         <button
           className="home"
           title="Reset globe and filters"
