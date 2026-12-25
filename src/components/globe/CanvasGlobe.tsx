@@ -1,14 +1,12 @@
 import { geoOrthographic, geoPath, geoDistance, geoInterpolate } from "d3-geo";
-import { feature } from "topojson-client";
-import type { Topology } from "topojson-specification";
-import atlas from "world-atlas/countries-110m.json";
+import { land } from "./geography";
+import GlobeControls from "./GlobeControls";
+import GlobeMarkers from "./GlobeMarkers";
+import type { GlobeProps } from "./types";
 import { useState, useRef, useEffect, useMemo, useLayoutEffect } from "react";
-import { Plus, Minus } from "lucide-react";
+
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import Pins, { type AtlasProps } from "./Pins";
-const topology = atlas as unknown as Topology;
-const land = feature(topology, topology.objects.countries);
 type Point = [number, number];
 const origin: Point = [43, 29];
 const labels: [string, number, number][] = [
@@ -23,13 +21,13 @@ const labels: [string, number, number][] = [
   ["Atlantic Ocean", -34, 17],
 ];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-export default function VectorGlobe({
+export default function CanvasGlobe({
   companies,
   active,
   place,
   revision,
   onPick,
-}: AtlasProps) {
+}: GlobeProps) {
   const root = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const [size, resize] = useState([1, 1]);
@@ -307,7 +305,7 @@ export default function VectorGlobe({
         })}
       </svg>
       <div ref={host} className="streets" />
-      <Pins
+      <GlobeMarkers
         companies={companies}
         active={active}
         onPick={onPick}
@@ -329,14 +327,7 @@ export default function VectorGlobe({
           else travel(pt, Math.min(3.8, zoom * 2.5), zoom >= 2 ? 6 : undefined);
         }}
       />
-      <div className="zoom">
-        <button aria-label="Zoom in" onClick={() => change(1.6)}>
-          <Plus size={18} />
-        </button>
-        <button aria-label="Zoom out" onClick={() => change(0.625)}>
-          <Minus size={18} />
-        </button>
-      </div>
+      <GlobeControls zoom={(d) => change(d === 1 ? 1.6 : 0.625)} />
       <span className="credit">
         {street ? (
           <>

@@ -1,12 +1,7 @@
 import type { StyleSpecification } from "maplibre-gl";
-import { feature } from "topojson-client";
-import type { Topology } from "topojson-specification";
-import countries from "world-atlas/countries-110m.json";
-
+import { tiledLand } from "./geography";
 // Keep the overview underneath street tiles at every zoom. There is no remote
 // stylesheet, sprite sheet or tile request on the path to the first globe.
-const topology = countries as unknown as Topology;
-const land = feature(topology, topology.objects.countries);
 export const globeStyle: StyleSpecification = {
   version: 8,
   projection: { type: "globe" },
@@ -20,7 +15,7 @@ export const globeStyle: StyleSpecification = {
   sources: {
     world: {
       type: "geojson",
-      data: land,
+      data: tiledLand,
       maxzoom: 3,
       tolerance: 0.25,
       attribution: "Natural Earth",
