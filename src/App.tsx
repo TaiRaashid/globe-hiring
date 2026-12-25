@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import Globe from "./components/globe/Globe";
 import {
+  Github,
   Globe2,
   Search,
   Moon,
@@ -184,6 +185,16 @@ export default function App() {
         <span>
           {all.length} companies &nbsp; / &nbsp; {countries.length} countries
         </span>
+        <a
+          className="source-link"
+          href="https://github.com/TaiRaashid/globe-hiring"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View source on GitHub"
+          title="View source on GitHub"
+        >
+          <Github size={20} />
+        </a>
         <button
           aria-label="Toggle theme"
           onClick={() => {

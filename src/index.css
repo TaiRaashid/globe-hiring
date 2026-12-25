@@ -84,10 +84,11 @@ em {
   font-style: normal;
   display: block;
 }
+header .source-link:hover { background: var(--hover); }
+header .source-link,
 header button {
   color: var(--ink);
   padding: 9px;
-  margin-left: 14px;
   border-radius: 50%;
 }
 section {
