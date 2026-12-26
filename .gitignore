@@ -40,3 +40,18 @@ apps/api/startups/reviewed*.json
 # Local database exports
 *.dump
 *.backup
+
+# Keep the independent jobs workspace outside the web repository.
+startup-orbit-jobs/
+Startup-Orbit-Jobs-*
+orbit_jobs/
+state/
+evidence/
+.cache/
+.venv/
+jobs.json
+review.json
+coverage.json
+changes.json
+companies.new.json
+validation-report.json
