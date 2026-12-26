@@ -2,6 +2,7 @@ import type { GlobeProps } from "./types";
 import type { Map as MapRef } from "maplibre-gl";
 import { useState, useLayoutEffect, useMemo, useRef } from "react";
 import type { Company } from "../../company";
+import { sameLocation } from "./visibility";
 type Point = { x: number; y: number };
 function Tile({ c }: { c: Company }) {
   const [broken, fail] = useState(false);
@@ -87,16 +88,24 @@ export default function GlobeMarkers({
   useLayoutEffect(() => {
     if (!map) return;
     const el = map.getContainer();
-    let previous = "";
+    let previous: Group[] = [];
+    let previousDetail = false;
+    let dirty = true;
+    const invalidate = () => { dirty = true; };
     function sync() {
-      if (!map) return;
+      if (!map || !dirty) return;
+      dirty = false;
       const w = el.clientWidth,
         h = el.clientHeight;
       const near = map.getZoom() > 6;
+      // Reject distant cities before projecting at street scale.
+      const bounds = near ? map.getBounds() : null;
       const groups = cluster(
         cities,
         (c) => {
-          const p = map.project([c.longitude, c.latitude]);
+          const location: [number, number] = [c.longitude, c.latitude];
+          if (bounds && !bounds.contains(location)) return null;
+          const p = map.project(location);
           if (
             !Number.isFinite(p.x + p.y) ||
             p.x < 0 ||
@@ -105,26 +114,22 @@ export default function GlobeMarkers({
             p.y > h
           )
             return null;
-          if (!near) {
-            const check = map.unproject(p);
-            if (
-              !check ||
-              Math.abs(check.lat - c.latitude) > 0.1 ||
-              Math.abs(((check.lng - c.longitude + 540) % 360) - 180) > 0.1
-            )
-              return null;
-          }
+          // A point behind the globe or pitched camera may project inside
+          // the viewport. Check the visible surface at every zoom.
+          const check = map.unproject(p);
+          if (!check || !sameLocation(check, c)) return null;
           return { x: p.x, y: p.y };
         },
         near,
       );
-      const signature =
-        Number(near) +
-        groups.map((g) => g.items.map((c) => c.id).join(",")).join("|");
-      // Sync marker transforms in the same frame as WebGL. React only needs
-      // to rebuild the mosaics when their membership or detail changes.
-      if (signature !== previous) {
-        previous = signature;
+      // Avoid allocating ID strings on every animation frame.
+      if (near !== previousDetail || groups.length !== previous.length ||
+          groups.some(({ items }, i) => {
+            const old = previous[i].items;
+            return old.length !== items.length || items.some((item, j) => item !== old[j]);
+          })) {
+        previous = groups;
+        previousDetail = near;
         setLayout({ groups, detail: near });
       }
       const buttons = root.current?.children;
@@ -135,9 +140,13 @@ export default function GlobeMarkers({
             button.style.transform = position(groups[i]);
         }
     }
+    map.on("move", invalidate);
+    map.on("resize", invalidate);
     map.on("render", sync);
     sync();
     return () => {
+      map.off("move", invalidate);
+      map.off("resize", invalidate);
       map.off("render", sync);
     };
   }, [map, cities]);
