@@ -1,3 +1,4 @@
+import CompanyJobs from "./CompanyJobs";
 import { useMemo, useState } from "react";
 import Globe from "./components/globe/Globe";
 import {
@@ -92,6 +93,7 @@ function Details({ c, close }: { c: Company; close: () => void }) {
             ),
         )}
       </dl>
+      <CompanyJobs key={c.id} employer={c.id} />
       <h3>Sources</h3>
       <small>Reviewed {c.verified}</small>
       {c.sources.map((url) => (
