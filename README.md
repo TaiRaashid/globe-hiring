@@ -2,7 +2,7 @@
 
 [Explore the live globe](https://startup-orbit.pages.dev/)
 
-Explore 156 private technology companies in 59 cities across 27 countries. Rotate the globe, zoom into regional clusters, open a city list, or search the directory by name, location or industry. Each profile shows its evidence and review date.
+Explore 315 technology companies across 66 countries. Rotate the globe, zoom into regional clusters, open a city list, or search the directory by name, location or industry. Each profile shows its evidence and review date.
 
 ## Run on Windows
 
@@ -39,7 +39,9 @@ At this scale local search is sufficient. No API server, database, authenticatio
 
 Reviewed 24 December 2026. The workbook's real-company sheet supplied 40 candidates. See [rows 1–20](data/india-review.md) and [rows 21–40](data/india2-review.md) for the decisions. All fictional rows, hiring claims, demo jobs and approximate financial metrics were discarded.
 
-The 134 additional records match private entries in [Dealroom country tables](https://dealroom.co/unicorns/united-states/) and the [Crunchbase Unicorn Board](https://news.crunchbase.com/unicorn-company-list/). These sources favor later-stage companies. Private listings can lag acquisitions or IPOs. They are evidence of status, not a guarantee of independent ownership. City-only HQ entries are deliberate. Headquarters can differ from registered or founding locations. Profile sources identify each record's evidence. Recheck status before updates, especially pending IPOs. Do not infer an exact office from a pin.
+Of the original 156 companies, 134 records match private entries in [Dealroom country tables](https://dealroom.co/unicorns/united-states/) and the [Crunchbase Unicorn Board](https://news.crunchbase.com/unicorn-company-list/). These sources favor later-stage companies. Private listings can lag acquisitions or IPOs. They are evidence of status, not a guarantee of independent ownership. City-only HQ entries are deliberate. Headquarters can differ from registered or founding locations. Profile sources identify each record's evidence. Recheck status before updates, especially pending IPOs. Do not infer an exact office from a pin.
+
+The December 26, 2026 expansion adds 159 company profiles from a separately supplied jobs collection. All 159 use approximate city coordinates. The collector reports private status. The structural checks do not independently confirm current ownership. Job postings and collector state stay outside the frontend.
 
 International city coordinates adapted from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Globe boundaries from [Natural Earth](https://www.naturalearthdata.com/) via world-atlas. Company logos belong to their respective owners. Confirm provider terms before changing distribution or scaling traffic.
 

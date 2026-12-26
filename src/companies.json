@@ -44,6 +44,29 @@
     "precision": "city"
   },
   {
+    "id": "aegro.com.br",
+    "name": "Aegro",
+    "website": "https://aegro.com.br",
+    "description": "Farm management software covering field operations, finances and tax invoices.",
+    "industry": "Agtech",
+    "city": "Porto Alegre",
+    "region": "Rio Grande do Sul",
+    "country": "Brazil",
+    "address": "Porto Alegre, Rio Grande do Sul, Brazil",
+    "latitude": -30.03283,
+    "longitude": -51.23019,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://aegro.com.br/",
+      "https://agfeed.com.br/agtech/indo-alem-do-software-aegro-cresce-mais-de-30-no-trimestre-e-espera-faturar-r-42-milhoes-em-2026/",
+      "https://aegro.com.br/sobre-nos/",
+      "https://www.geonames.org/3452925/"
+    ],
+    "founded": 2014
+  },
+  {
     "name": "Aikido Security",
     "website": "https://aikido.dev",
     "description": "Scans software projects for security issues.",
@@ -64,6 +87,49 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "airbound.com",
+    "name": "Airbound",
+    "website": "https://www.airbound.com",
+    "description": "Lightweight vertical take-off drones that fly small deliveries autonomously.",
+    "industry": "Robotics",
+    "city": "Bengaluru",
+    "region": "Karnataka",
+    "country": "India",
+    "address": "Bengaluru, Karnataka, India",
+    "latitude": 12.97194,
+    "longitude": 77.59369,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://jobs.ashbyhq.com/airbound/25b390f1-6cf8-4ea1-891b-75b9d3eb01dc",
+      "https://techcrunch.com/2026/08/24/indias-airbound-bags-37m-to-take-on-trucks-with-rocket-like-drones/",
+      "https://www.geonames.org/1277333/"
+    ],
+    "founded": 2023
+  },
+  {
+    "id": "aivar.tech",
+    "name": "Aivar Innovations",
+    "website": "https://www.aivar.tech",
+    "description": "Builds and operates AI agents and generative AI systems for businesses.",
+    "industry": "AI",
+    "city": "Coimbatore",
+    "region": "Tamil Nadu",
+    "country": "India",
+    "address": "Coimbatore, Tamil Nadu, India",
+    "latitude": 11.00555,
+    "longitude": 76.96612,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.aivar.tech/contact",
+      "https://india.entrepreneur.com/news-and-trends/ai-services-firm-aivar-bags-usd-46-mn-funding-led-by-sorin/501692",
+      "https://www.geonames.org/1273865/"
+    ]
   },
   {
     "name": "Aiven",
@@ -134,6 +200,208 @@
     "precision": "city"
   },
   {
+    "id": "altris.se",
+    "name": "Altris",
+    "website": "https://altris.se",
+    "description": "Develops sodium-ion battery cells and iron-based cathode material.",
+    "industry": "Energy",
+    "city": "Uppsala",
+    "region": "Uppsala",
+    "country": "Sweden",
+    "address": "Uppsala, Sweden",
+    "latitude": 59.85882,
+    "longitude": 17.63889,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://altris.se/contact/",
+      "https://news.cision.com/se/altris-ab/r/altris-selected-for-eic-accelerator-to-industrialize-european-sodium-ion-battery-technology,c4309798",
+      "https://altris.se/company/",
+      "https://www.geonames.org/2666199/"
+    ],
+    "founded": 2017
+  },
+  {
+    "id": "amanotes.com",
+    "name": "Amanotes",
+    "website": "https://www.amanotes.com",
+    "description": "Makes rhythm games for phones, including Magic Tiles 3 and Tiles Hop.",
+    "industry": "Gaming",
+    "city": "Ho Chi Minh City",
+    "region": "Ho Chi Minh City",
+    "country": "Vietnam",
+    "address": "Ho Chi Minh City, Vietnam",
+    "latitude": 10.82302,
+    "longitude": 106.62965,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://aws.amazon.com/solutions/case-studies/amanotes-case-study/",
+      "https://vietnambestplacestowork.com/company/amanotes",
+      "https://www.careers.amanotes.com/about-amanotes",
+      "https://www.geonames.org/1566083/"
+    ],
+    "founded": 2014
+  },
+  {
+    "id": "amartha.com",
+    "name": "Amartha",
+    "website": "https://amartha.com",
+    "description": "Gives loans and digital payment tools to small rural businesses in Indonesia.",
+    "industry": "Fintech",
+    "city": "Jakarta",
+    "region": "Jakarta",
+    "country": "Indonesia",
+    "address": "Jakarta, Indonesia",
+    "latitude": -6.21462,
+    "longitude": 106.84513,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://amartha.com/tentang-kami",
+      "https://keuangan.kontan.co.id/news/fintech-amartha-angkat-bicara-soal-potensi-melakukan-ipo",
+      "https://amartha.com/en/about-us",
+      "https://www.geonames.org/1642911/"
+    ],
+    "founded": 2010
+  },
+  {
+    "id": "amity.co",
+    "name": "Amity",
+    "website": "https://www.amity.co",
+    "description": "Builds AI agents and business software for retail, telecom and other enterprises.",
+    "industry": "AI",
+    "city": "Bangkok",
+    "region": "Bangkok",
+    "country": "Thailand",
+    "address": "Bangkok, Thailand",
+    "latitude": 13.75398,
+    "longitude": 100.50144,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.amitysolutions.com/about",
+      "https://www.amitysolutions.com/press-release/krungsri-finnovate-joins-amitys-100m-series-d-round",
+      "https://www.amitysolutions.com/press-release/thai-tech-company-amity-announces-us-100-million-series-d",
+      "https://www.geonames.org/1609350/"
+    ],
+    "founded": 2012
+  },
+  {
+    "id": "ampeco.com",
+    "name": "AMPECO",
+    "website": "https://www.ampeco.com",
+    "description": "Supplies white-label software for running electric vehicle charging networks.",
+    "industry": "Energy",
+    "city": "Sofia",
+    "region": "Sofia-Capital",
+    "country": "Bulgaria",
+    "address": "Sofia, Sofia-Capital, Bulgaria",
+    "latitude": 42.69751,
+    "longitude": 23.32415,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.ampeco.com/about/",
+      "https://www.geonames.org/727011/"
+    ],
+    "founded": 2018
+  },
+  {
+    "id": "ampersand.energy",
+    "name": "Ampersand",
+    "website": "https://www.ampersand.energy",
+    "description": "Runs battery-swap stations and supplies batteries for electric motorcycle taxis in East Africa.",
+    "industry": "Mobility",
+    "city": "Kigali",
+    "region": "Kigali",
+    "country": "Rwanda",
+    "address": "Kigali, Rwanda",
+    "latitude": -1.94995,
+    "longitude": 30.05885,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.ampersand.energy/who-we-are",
+      "https://www.semafor.com/article/12/09/2025/african-e-mobility-startup-shifts-strategy-amid-china-competition",
+      "https://www.geonames.org/202061/"
+    ],
+    "founded": 2016
+  },
+  {
+    "id": "animocabrands.com",
+    "name": "Animoca Brands",
+    "website": "https://www.animocabrands.com",
+    "description": "Blockchain games, digital identity networks and AI agents, plus web3 investments.",
+    "industry": "Gaming",
+    "city": "Hong Kong",
+    "region": "",
+    "country": "Hong Kong",
+    "address": "Hong Kong",
+    "latitude": 22.27832,
+    "longitude": 114.17469,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.animocabrands.com/press-kit",
+      "https://www.animocabrands.com/announcement/animoca-brands-and-currenc-group-suspend-merger-discussions",
+      "https://www.geonames.org/1819729/"
+    ],
+    "founded": 2014
+  },
+  {
+    "id": "apify.com",
+    "name": "Apify",
+    "website": "https://apify.com",
+    "description": "Runs a cloud platform and marketplace for web scraping and automation tools.",
+    "industry": "Developer tools",
+    "city": "Prague",
+    "region": "Prague",
+    "country": "Czechia",
+    "address": "Prague, Czechia",
+    "latitude": 50.08804,
+    "longitude": 14.42076,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://apify.com/contact",
+      "https://cc.cz/pred-lety-prosel-cesky-startup-odtucnovaci-kurou-ted-ho-o-to-vic-nakopl-boom-umele-inteligence/",
+      "https://apify.com/about",
+      "https://www.geonames.org/3067696/"
+    ],
+    "founded": 2015
+  },
+  {
+    "id": "aplazo.mx",
+    "name": "Aplazo",
+    "website": "https://aplazo.mx",
+    "description": "Splits online and in-store purchases into fortnightly payments without a credit card.",
+    "industry": "Fintech",
+    "city": "Mexico City",
+    "region": "Mexico City",
+    "country": "Mexico",
+    "address": "Mexico City, Mexico",
+    "latitude": 19.42847,
+    "longitude": -99.12766,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://dplnews.com/aplazo-proyecta-rentabilidad-en-2026-alexander-wieland/",
+      "https://thepaypers.com/payments/news/aplazo-highlights-bnpls-role-in-opening-formal-credit-in-mexico",
+      "https://www.geonames.org/3530597/"
+    ],
+    "founded": 2020
+  },
+  {
     "name": "Apptronik",
     "website": "https://apptronik.com",
     "description": "Designs humanoid robots for industrial settings.",
@@ -154,6 +422,120 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "asaas.com",
+    "name": "Asaas",
+    "website": "https://www.asaas.com",
+    "description": "Payments, billing and digital account platform for small and medium-sized businesses.",
+    "industry": "Fintech",
+    "city": "Joinville",
+    "region": "Santa Catarina",
+    "country": "Brazil",
+    "address": "Joinville, Santa Catarina, Brazil",
+    "latitude": -26.30444,
+    "longitude": -48.84556,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://portalerp.com/br/noticia/naamisis-campos-e-a-nova-chro-do-asaas",
+      "https://latamlist.com/asaas-acquires-helena-crm-for-29m/",
+      "https://www.asaas.com/sobre-nos",
+      "https://www.geonames.org/3459712/"
+    ],
+    "founded": 2010
+  },
+  {
+    "id": "asksuite.com",
+    "name": "Asksuite",
+    "website": "https://asksuite.com",
+    "description": "AI messaging and reservation software that helps hotels win direct bookings.",
+    "industry": "AI",
+    "city": "Florianópolis",
+    "region": "Santa Catarina",
+    "country": "Brazil",
+    "address": "Florianópolis, Santa Catarina, Brazil",
+    "latitude": -27.59667,
+    "longitude": -48.54917,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://asksuite.recruitee.com/",
+      "https://centraldebalancos.estaleiro.serpro.gov.br/centralbalancos/servicesapi/api/Demonstracao/pdf/291580",
+      "https://www.nsctotal.com.br/colunista/estela-benetti/startup-de-sc-para-hotelaria-recebe-aporte-de-r-4-milhoes-de-fundo-local",
+      "https://www.geonames.org/3463237/"
+    ],
+    "founded": 2018
+  },
+  {
+    "id": "assetplus.in",
+    "name": "AssetPlus",
+    "website": "https://www.assetplus.in",
+    "description": "Online platform that mutual fund distributors use to run their business.",
+    "industry": "Fintech",
+    "city": "Chennai",
+    "region": "Tamil Nadu",
+    "country": "India",
+    "address": "Chennai, Tamil Nadu, India",
+    "latitude": 13.08784,
+    "longitude": 80.27847,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.assetplus.in/careers",
+      "https://entrackr.com/news/wealth-tech-startup-assetplus-raises-rs-175-cr-led-by-nexus-venture-partners-11011224",
+      "https://www.assetplus.in/about",
+      "https://www.geonames.org/1264527/"
+    ],
+    "founded": 2016
+  },
+  {
+    "id": "atlys.com",
+    "name": "Atlys",
+    "website": "https://www.atlys.com",
+    "description": "App and website for applying for and tracking travel visas.",
+    "industry": "Travel",
+    "city": "New Delhi",
+    "region": "Delhi",
+    "country": "India",
+    "address": "New Delhi, Delhi, India",
+    "latitude": 28.62137,
+    "longitude": 77.2148,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://jobs.ashbyhq.com/atlys/d47a38d3-fa83-4ad9-95cc-86bea81a8dd4",
+      "https://entrackr.com/news/visa-processing-startup-atlys-raises-36-mn-in-series-c-funding-11218314",
+      "https://www.geonames.org/1261481/"
+    ],
+    "founded": 2021
+  },
+  {
+    "id": "auror.co",
+    "name": "Auror",
+    "website": "https://www.auror.co",
+    "description": "Platform where retailers and police record, link and investigate crime in stores.",
+    "industry": "SaaS",
+    "city": "Auckland",
+    "region": "Auckland",
+    "country": "New Zealand",
+    "address": "Auckland, New Zealand",
+    "latitude": -36.84853,
+    "longitude": 174.76349,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.auror.co/media-center/auror-hosts-new-zealand-prime-minister-for-opening-of-new-auckland-headquarters",
+      "https://www.businessdesk.co.nz/companies/retail/auror-says-nzx-listing-is-one-of-many-options-for-the-crime-prevention-tech-company/VD3LWVHE6NKPLOJ6TG4DXT6SDY/",
+      "https://www.auror.co/company-our-story",
+      "https://www.geonames.org/2193733/"
+    ],
+    "founded": 2012
   },
   {
     "name": "Automation Anywhere",
@@ -178,6 +560,28 @@
     "precision": "city"
   },
   {
+    "id": "axelera.ai",
+    "name": "Axelera AI",
+    "website": "https://axelera.ai",
+    "description": "Designs chips, cards and systems for running trained AI models.",
+    "industry": "Hardware",
+    "city": "Eindhoven",
+    "region": "North Brabant",
+    "country": "Netherlands",
+    "address": "Eindhoven, North Brabant, Netherlands",
+    "latitude": 51.44083,
+    "longitude": 5.47778,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://axelera.ai/careers",
+      "https://ioplus.nl/en/posts/axelera-ai-in-talks-to-raise-400-million-more-",
+      "https://www.geonames.org/2756253/"
+    ],
+    "founded": 2021
+  },
+  {
     "name": "Back Market",
     "website": "https://backmarket.com",
     "description": "Operates a marketplace for refurbished electronics.",
@@ -198,6 +602,28 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "investbamboo.com",
+    "name": "Bamboo",
+    "website": "https://investbamboo.com",
+    "description": "Investing app for Nigerian and US stocks, treasury bills and savings.",
+    "industry": "Fintech",
+    "city": "Lagos",
+    "region": "Lagos",
+    "country": "Nigeria",
+    "address": "Lagos, Nigeria",
+    "latitude": 6.45407,
+    "longitude": 3.39467,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://investbamboo.com/about-us",
+      "https://nairametrics.com/2026/09/23/more-large-ipos-needed-to-meet-nigerias-growing-retail-investor-demand-bamboo/",
+      "https://www.geonames.org/2332459/"
+    ],
+    "founded": 2019
   },
   {
     "name": "Baseten",
@@ -221,6 +647,74 @@
     "precision": "city"
   },
   {
+    "id": "basi-go.com",
+    "name": "BasiGo",
+    "website": "https://www.basi-go.com",
+    "description": "Supplies electric buses and charging to public transport operators in Kenya and Rwanda.",
+    "industry": "Mobility",
+    "city": "Nairobi",
+    "region": "Nairobi County",
+    "country": "Kenya",
+    "address": "Nairobi, Nairobi County, Kenya",
+    "latitude": -1.28333,
+    "longitude": 36.81667,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.basi-go.com/about-us",
+      "https://www.semafor.com/article/03/18/2026/kenyas-electric-bus-startup-basigo-ramps-up-inter-city-expansion",
+      "https://www.basi-go.com/our-team",
+      "https://www.geonames.org/184745/"
+    ]
+  },
+  {
+    "id": "beepsaude.com.br",
+    "name": "Beep Saúde",
+    "website": "https://beepsaude.com.br",
+    "description": "Healthtech providing vaccines, lab tests and infusions at patients' homes.",
+    "industry": "Healthtech",
+    "city": "Rio de Janeiro",
+    "region": "Rio de Janeiro",
+    "country": "Brazil",
+    "address": "Rio de Janeiro, Brazil",
+    "latitude": -22.90642,
+    "longitude": -43.18223,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://beepsaude.com.br/trabalhe-conosco/",
+      "https://jovempan.com.br/economia/negocios/care-plus-e-dr-consulta-reforcam-aposta-em-saude-fora-do-hospital/",
+      "https://beepsaude.com.br/a-beep/",
+      "https://www.geonames.org/3451190/"
+    ],
+    "founded": 2016
+  },
+  {
+    "id": "beex.sg",
+    "name": "BeeX",
+    "website": "https://www.beex.sg",
+    "description": "Makes autonomous underwater drones that inspect offshore structures and help clear mines.",
+    "industry": "Robotics",
+    "city": "Singapore",
+    "region": "Singapore",
+    "country": "Singapore",
+    "address": "Singapore",
+    "latitude": 1.28967,
+    "longitude": 103.85007,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.beex.sg/news/beex-autonomous-underwater-drones-win-diu-and-u-s-navy-mine-countermeasures-modernization-prize-challenge",
+      "https://www.beex.sg/news/%20beex-closes-usd7-7m-series-a-to-scale-autonomous-underwater-operations",
+      "https://www.beex.sg/about-us",
+      "https://www.geonames.org/1880252/"
+    ],
+    "founded": 2018
+  },
+  {
     "name": "Benchling",
     "website": "https://benchling.com",
     "description": "Organizes laboratory data and research workflows.",
@@ -241,6 +735,29 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "bia.app",
+    "name": "Bia Energy",
+    "website": "https://www.bia.app",
+    "description": "Sells electricity to Colombian businesses, with smart meters and consumption-tracking software.",
+    "industry": "Energy",
+    "city": "Bogotá",
+    "region": "Bogota D.C.",
+    "country": "Colombia",
+    "address": "Bogotá, Bogota D.C., Colombia",
+    "latitude": 4.60971,
+    "longitude": -74.08175,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.bia.app/legal",
+      "https://www.portafolio.co/energia/bia-energy-se-convierte-en-grupo-atrayendo-nueva-inversion-de-us-18-5-millones-para-sus-tres-negocios-501134",
+      "https://forbes.co/emprendedores/bia-energy-sebastian-ruales",
+      "https://www.geonames.org/3688689/"
+    ],
+    "founded": 2022
   },
   {
     "name": "Bitpanda",
@@ -310,6 +827,28 @@
     "logo": "https://bfl.ai/brand/logotype-black.png"
   },
   {
+    "id": "bloq.it",
+    "name": "Bloq.it",
+    "website": "https://bloq.it",
+    "description": "Makes battery-powered smart parcel lockers and the software that runs them.",
+    "industry": "Logistics",
+    "city": "Lisbon",
+    "region": "Lisbon",
+    "country": "Portugal",
+    "address": "Lisbon, Portugal",
+    "latitude": 38.72509,
+    "longitude": -9.1498,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://bloq.it/company/about-us",
+      "https://www.polskieradio.pl/395/7786/Artykul/3573477,inpost-to-buy-20000-batterypowered-parcel-lockers-take-minority-stake-in-bloqit",
+      "https://www.geonames.org/2267057/"
+    ],
+    "founded": 2019
+  },
+  {
     "name": "boAt",
     "website": "https://www.boat-lifestyle.com",
     "description": "Designs and sells headphones, speakers and wearable electronics.",
@@ -340,6 +879,52 @@
     "precision": "city"
   },
   {
+    "id": "bold.co",
+    "name": "Bold",
+    "website": "https://bold.co",
+    "description": "Card readers, payment links, accounts and credit for small Colombian businesses.",
+    "industry": "Fintech",
+    "city": "Bogotá",
+    "region": "Bogota D.C.",
+    "country": "Colombia",
+    "address": "Bogotá, Bogota D.C., Colombia",
+    "latitude": 4.60971,
+    "longitude": -74.08175,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://dealroom.co/companies/bold-1-4/",
+      "https://forbes.co/2026/12/11/economia-y-finanzas/bold-espera-su-licencia-financiera-en-peru-mientras-triplica-su-cartera-de-credito-en-colombia/",
+      "https://forbes.co/2025/10/08/negocios/bold-obtiene-nueva-inversion-de-us40-millones-para-internacionalizarse",
+      "https://www.geonames.org/3688689/"
+    ],
+    "founded": 2019
+  },
+  {
+    "id": "bolna.ai",
+    "name": "Bolna",
+    "website": "https://www.bolna.ai",
+    "description": "Platform for building voice AI agents that make and answer phone calls.",
+    "industry": "AI",
+    "city": "Bengaluru",
+    "region": "Karnataka",
+    "country": "India",
+    "address": "Bengaluru, Karnataka, India",
+    "latitude": 12.97194,
+    "longitude": 77.59369,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://jobs.ashbyhq.com/bolna/9bb3cd78-9f8d-4fd9-bd83-22bbcf9c3ba6",
+      "https://techcrunch.com/2026/01/20/bolna-nabs-6-3-million-from-general-catalyst-for-its-india-focused-voice-orchestration-platform/",
+      "https://www.indianstartuptimes.com/startup-deep-dive/bolna-deep-dive/",
+      "https://www.geonames.org/1277333/"
+    ],
+    "founded": 2024
+  },
+  {
     "name": "BrowserStack",
     "website": "https://www.browserstack.com",
     "description": "Lets teams test websites and mobile apps across browsers and real devices.",
@@ -360,6 +945,29 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "getbuilt.com",
+    "name": "Built Technologies",
+    "website": "https://getbuilt.com",
+    "description": "Software that lenders and developers use to manage construction loans and payments.",
+    "industry": "Proptech",
+    "city": "Nashville",
+    "region": "Tennessee",
+    "country": "United States",
+    "address": "Nashville, Tennessee, United States",
+    "latitude": 36.16589,
+    "longitude": -86.78444,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://getbuilt.com/official-information-about-built/",
+      "https://www.nasdaqprivatemarket.com/company/built/",
+      "https://getbuilt.com/news/built-appoints-jason-woods-as-chief-financial-officer/",
+      "https://www.geonames.org/4644585/"
+    ],
+    "founded": 2014
   },
   {
     "name": "bunq",
@@ -529,6 +1137,29 @@
     "logo": "https://www.celonis.com/src/assets/icons/logo.svg"
   },
   {
+    "id": "censys.com",
+    "name": "Censys",
+    "website": "https://censys.com",
+    "description": "Scans the whole internet to show security teams exposed systems and threats.",
+    "industry": "Cybersecurity",
+    "city": "Ann Arbor",
+    "region": "Michigan",
+    "country": "United States",
+    "address": "Ann Arbor, Michigan, United States",
+    "latitude": 42.27756,
+    "longitude": -83.74088,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://censys.com/careers/",
+      "https://www.morganstanley.com/im/en-us/individual-investor/insights/press-release/censys-raises-70m-in-strategic-funding-to-expand-its-internet-intelligence-platform.html",
+      "https://censys.com/about-censys/",
+      "https://www.geonames.org/4984247/"
+    ],
+    "founded": 2017
+  },
+  {
     "name": "Chainalysis",
     "website": "https://chainalysis.com",
     "description": "Analyzes blockchain transactions for compliance and investigations.",
@@ -549,6 +1180,29 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "channel.io",
+    "name": "Channel Corporation",
+    "website": "https://channel.io",
+    "description": "Channel Talk, an AI customer support and messaging platform for online businesses.",
+    "industry": "SaaS",
+    "city": "Seoul",
+    "region": "Seoul",
+    "country": "South Korea",
+    "address": "Seoul, South Korea",
+    "latitude": 37.566,
+    "longitude": 126.9784,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://channel.io/kr/careers",
+      "https://channel.io/kr/blog/articles/funding-2026-press-64115fe1",
+      "https://channel.io/kr/blog/articles/channelcon2026-press-21de9c04",
+      "https://www.geonames.org/1835848/"
+    ],
+    "founded": 2014
   },
   {
     "name": "Chargebee",
@@ -593,6 +1247,50 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "chowdeck.com",
+    "name": "Chowdeck",
+    "website": "https://chowdeck.com",
+    "description": "App for ordering restaurant meals, groceries and market goods in Nigeria and Ghana.",
+    "industry": "E-commerce",
+    "city": "Lagos",
+    "region": "Lagos",
+    "country": "Nigeria",
+    "address": "Lagos, Nigeria",
+    "latitude": 6.45407,
+    "longitude": 3.39467,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.ycombinator.com/companies/chowdeck",
+      "https://allafrica.com/stories/202612020033.html",
+      "https://www.geonames.org/2332459/"
+    ],
+    "founded": 2021
+  },
+  {
+    "id": "clarostechnologies.com",
+    "name": "Claros Technologies",
+    "website": "https://clarostechnologies.com",
+    "description": "Equipment and lab services that detect and destroy PFAS chemicals in water.",
+    "industry": "Climate",
+    "city": "Minneapolis",
+    "region": "Minnesota",
+    "country": "United States",
+    "address": "Minneapolis, Minnesota, United States",
+    "latitude": 44.97997,
+    "longitude": -93.26384,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://clarostechnologies.com/about/",
+      "https://tools.prnewswire.com/en-us/live/20813/release/20260728EN13263",
+      "https://www.geonames.org/5037649/"
+    ],
+    "founded": 2018
   },
   {
     "name": "Clay",
@@ -706,6 +1404,28 @@
     "precision": "city"
   },
   {
+    "id": "cloudsmith.com",
+    "name": "Cloudsmith",
+    "website": "https://cloudsmith.com",
+    "description": "Cloud service for storing, securing and distributing software packages.",
+    "industry": "Developer tools",
+    "city": "Belfast",
+    "region": "Northern Ireland",
+    "country": "United Kingdom",
+    "address": "Belfast, Northern Ireland, United Kingdom",
+    "latitude": 54.59682,
+    "longitude": -5.92541,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://cloudsmith.com/careers",
+      "https://thenextweb.com/news/cloudsmith-72m-series-c-tcv-ai-software-supply-chain",
+      "https://www.geonames.org/2655984/"
+    ],
+    "founded": 2016
+  },
+  {
     "name": "CloudWalk",
     "website": "https://cloudwalk.io",
     "description": "Builds payment infrastructure and merchant tools.",
@@ -751,6 +1471,28 @@
     "logo": "https://cmrsurgical.com/wp-content/uploads/2022/04/cropped-cmr-surgical-favicon.png"
   },
   {
+    "id": "coda.co",
+    "name": "Coda",
+    "website": "https://www.coda.co",
+    "description": "Runs payment and web store tools for game publishers, including Codashop.",
+    "industry": "Fintech",
+    "city": "Singapore",
+    "region": "Singapore",
+    "country": "Singapore",
+    "address": "Singapore",
+    "latitude": 1.28967,
+    "longitude": 103.85007,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.coda.co/press/coda-major-payment-institution-license/",
+      "https://www.coda.co/press/coda-singapore-top-fintech-companies-2027/",
+      "https://www.geonames.org/1880252/"
+    ],
+    "founded": 2011
+  },
+  {
     "name": "Cohere",
     "website": "https://cohere.com",
     "description": "Creates language models and assistants for enterprise data.",
@@ -793,6 +1535,72 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "completefarmer.com",
+    "name": "Complete Farmer",
+    "website": "https://www.completefarmer.com",
+    "description": "Platform connecting African growers with buyers, farm inputs, financing and logistics.",
+    "industry": "Agtech",
+    "city": "Accra",
+    "region": "Greater Accra",
+    "country": "Ghana",
+    "address": "Accra, Greater Accra, Ghana",
+    "latitude": 5.55602,
+    "longitude": -0.1969,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.completefarmer.com/contact",
+      "https://disruptafrica.com/2026/09/23/ghanas-complete-farmer-secures-2-4m-convertible-loan-from-ifc/",
+      "https://www.completefarmer.com/newsroom/hot-startups-of-the-month-ghanas-complete-farmer",
+      "https://www.geonames.org/2306104/"
+    ]
+  },
+  {
+    "id": "coreplan.io",
+    "name": "CorePlan",
+    "website": "https://www.coreplan.io",
+    "description": "Cloud software for planning, tracking and invoicing mineral drilling programs.",
+    "industry": "SaaS",
+    "city": "Perth",
+    "region": "Western Australia",
+    "country": "Australia",
+    "address": "Perth, Western Australia, Australia",
+    "latitude": -31.95224,
+    "longitude": 115.8614,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.coreplan.io/about",
+      "https://www.startupdaily.net/topic/funding/wa-drilling-software-startup-coreplan-strikes-5-million/",
+      "https://www.geonames.org/2063523/"
+    ],
+    "founded": 2016
+  },
+  {
+    "id": "corti.ai",
+    "name": "Corti",
+    "website": "https://corti.ai",
+    "description": "Builds speech and language AI models for healthcare software makers.",
+    "industry": "Healthtech",
+    "city": "Copenhagen",
+    "region": "Capital Region",
+    "country": "Denmark",
+    "address": "Copenhagen, Capital Region, Denmark",
+    "latitude": 55.67594,
+    "longitude": 12.56553,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://corti.ai/newsroom/dcai-and-corti-launch-sovereign-ai-control-layer-for-european-enterprises---trifork-first-to-adopt-as-implementation-partner",
+      "https://tech.eu/2026/05/13/corti-launches-no-equity-accelerator-for-healthcare-ai-startups/",
+      "https://techcrunch.com/2023/09/20/corti-an-ai-co-pilot-for-healthcare-clinicians-raises-60m/",
+      "https://www.geonames.org/2618425/"
+    ]
   },
   {
     "name": "CRED",
@@ -909,6 +1717,51 @@
     "precision": "city"
   },
   {
+    "id": "cylib.de",
+    "name": "cylib",
+    "website": "https://www.cylib.de",
+    "description": "Recycles lithium-ion batteries to recover lithium, graphite, nickel, cobalt and manganese.",
+    "industry": "Climate",
+    "city": "Aachen",
+    "region": "North Rhine-Westphalia",
+    "country": "Germany",
+    "address": "Aachen, North Rhine-Westphalia, Germany",
+    "latitude": 50.77664,
+    "longitude": 6.08342,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.cylib.de/about-us",
+      "https://www.cylib.de/post/sprind-invests-in-battery-recycler-cylib",
+      "https://www.geonames.org/3247449/"
+    ],
+    "founded": 2022
+  },
+  {
+    "id": "about.daangn.com",
+    "name": "Daangn",
+    "website": "https://about.daangn.com",
+    "description": "Neighbourhood app for second-hand trading, local jobs, property, cars and community groups.",
+    "industry": "E-commerce",
+    "city": "Seoul",
+    "region": "Seoul",
+    "country": "South Korea",
+    "address": "Seoul, South Korea",
+    "latitude": 37.566,
+    "longitude": 126.9784,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://about.daangn.com/company/pr/archive/%EB%8B%B9%EA%B7%BC-%EA%B8%B0%ED%9B%84%EB%B6%80%EB%B3%B4%EC%A0%84%EC%9B%90%EA%B3%BC-%ED%83%84%EC%86%8C%EC%A4%91%EB%A6%BD-%EC%8B%A4%EC%B2%9C-%EB%AC%B8%ED%99%94-%ED%99%95%EC%82%B0-%EC%9C%84%ED%95%9C-%EC%97%85%EB%AC%B4%ED%98%91%EC%95%BD-%EC%B2%B4%EA%B2%B0/",
+      "https://about.daangn.com/company/pr/archive/%EB%8B%B9%EA%B7%BC-2025%EB%85%84-%EC%97%B0%EA%B0%84-%EC%8B%A4%EC%A0%81-%EB%B0%9C%ED%91%9C/",
+      "https://techcrunch.com/2021/08/17/south-korean-online-secondhand-marketplace-danggeun-market-raises-162m-at-a-2-7b-valuation/",
+      "https://www.geonames.org/1835848/"
+    ],
+    "founded": 2015
+  },
+  {
     "name": "Darwinbox",
     "website": "https://darwinbox.com",
     "description": "Helps employers manage hiring, payroll, attendance and employee performance.",
@@ -976,6 +1829,29 @@
     "precision": "city"
   },
   {
+    "id": "dawnaerospace.com",
+    "name": "Dawn Aerospace",
+    "website": "https://www.dawnaerospace.com",
+    "description": "Reusable rocket-powered spaceplanes and non-toxic propulsion systems for satellites.",
+    "industry": "Space",
+    "city": "Christchurch",
+    "region": "Canterbury",
+    "country": "New Zealand",
+    "address": "Christchurch, Canterbury, New Zealand",
+    "latitude": -43.53333,
+    "longitude": 172.63333,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.dawnaerospace.com/latest-news/suborbital-spaceplane-challenge-winners-2026",
+      "https://payloadspace.com/dawn-aerospace-raises-25m-series-b/",
+      "https://www.dawnaerospace.com/about",
+      "https://www.geonames.org/2192362/"
+    ],
+    "founded": 2017
+  },
+  {
     "name": "Deputy",
     "website": "https://deputy.com",
     "description": "Manages shift schedules and time tracking.",
@@ -996,6 +1872,29 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "dhan.co",
+    "name": "Dhan",
+    "website": "https://dhan.co",
+    "description": "Stock trading and investing app for Indian retail traders and investors.",
+    "industry": "Fintech",
+    "city": "Mumbai",
+    "region": "Maharashtra",
+    "country": "India",
+    "address": "Mumbai, Maharashtra, India",
+    "latitude": 19.07283,
+    "longitude": 72.88261,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://dhan.co/contact/",
+      "https://entrackr.com/news/dhan-parent-posts-rs-905-cr-revenue-and-rs-326-cr-profits-in-fy26-12049694",
+      "https://india.entrepreneur.com/news-and-trends/3one4-capital-completes-partial-exit-from-dhan-parent/501876",
+      "https://www.geonames.org/1275339/"
+    ],
+    "founded": 2021
   },
   {
     "name": "Discord",
@@ -1020,6 +1919,50 @@
     "precision": "city"
   },
   {
+    "id": "distalmotion.com",
+    "name": "Distalmotion",
+    "website": "https://www.distalmotion.com",
+    "description": "Makes the DEXTER surgical robot for keyhole operations.",
+    "industry": "Healthtech",
+    "city": "Lausanne",
+    "region": "Vaud",
+    "country": "Switzerland",
+    "address": "Lausanne, Vaud, Switzerland",
+    "latitude": 46.516,
+    "longitude": 6.63282,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.distalmotion.com/about-us",
+      "https://dealroom.co/news/164748-distalmotion-lands-up-to-70m-debt-facility-for-us-surgical-robot-push/",
+      "https://www.geonames.org/2659994/"
+    ],
+    "founded": 2012
+  },
+  {
+    "id": "dozeehealth.ai",
+    "name": "Dozee",
+    "website": "https://www.dozeehealth.ai",
+    "description": "Contactless under-mattress sensors and software that monitor patients' vital signs.",
+    "industry": "Healthtech",
+    "city": "Bengaluru",
+    "region": "Karnataka",
+    "country": "India",
+    "address": "Bengaluru, Karnataka, India",
+    "latitude": 12.97194,
+    "longitude": 77.59369,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://jobs.lever.co/dozee/477b7e16-b914-4b19-baf2-4ae141a791c2",
+      "https://entrackr.com/exclusive/exclusive-healthtech-startup-dozee-to-raise-10-mn-in-debt-9656670",
+      "https://www.geonames.org/1277333/"
+    ],
+    "founded": 2015
+  },
+  {
     "name": "EBANX",
     "website": "https://ebanx.com",
     "description": "Connects international merchants with local payment methods.",
@@ -1042,6 +1985,51 @@
     "precision": "city"
   },
   {
+    "id": "edgecortix.com",
+    "name": "EdgeCortix",
+    "website": "https://www.edgecortix.com",
+    "description": "Low-power AI accelerator chips and compiler software for edge devices and robots.",
+    "industry": "Hardware",
+    "city": "Kawasaki",
+    "region": "Kanagawa",
+    "country": "Japan",
+    "address": "Kawasaki, Kanagawa, Japan",
+    "latitude": 35.52056,
+    "longitude": 139.71722,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.edgecortix.com/en/contact",
+      "https://www.edgecortix.com/en/edgecortix-announces-new-investment-from-axiro-semiconductor-and-mpower-partners-to-advance-next-generation-edge-ai-platforms",
+      "https://www.edgecortix.com/en/about-us",
+      "https://www.geonames.org/1859642/"
+    ],
+    "founded": 2019
+  },
+  {
+    "id": "emesent.com",
+    "name": "Emesent",
+    "website": "https://www.emesent.com",
+    "description": "Drone and handheld laser-mapping systems for mines and places without GPS.",
+    "industry": "Robotics",
+    "city": "Brisbane",
+    "region": "Queensland",
+    "country": "Australia",
+    "address": "Brisbane, Queensland, Australia",
+    "latitude": -27.46794,
+    "longitude": 153.02809,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.emesent.com/news/emesent-to-showcase-home-grown-gps-denied-mapping-technology-at-national-science-week-open-night-in-brisbane",
+      "https://www.emesent.com/news/emesent-secures-25-million-aud-to-accelerate-autonomous-intelligence-platform",
+      "https://www.geonames.org/2174003/"
+    ],
+    "founded": 2018
+  },
+  {
     "name": "Employment Hero",
     "website": "https://employmenthero.com",
     "description": "Provides payroll, recruitment and HR software.",
@@ -1062,6 +2050,28 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "encuadrado.com",
+    "name": "Encuadrado",
+    "website": "https://www.encuadrado.com",
+    "description": "Booking, payment, invoicing and patient-record software for independent health professionals.",
+    "industry": "Healthtech",
+    "city": "Santiago",
+    "region": "Santiago Metropolitan",
+    "country": "Chile",
+    "address": "Santiago, Santiago Metropolitan, Chile",
+    "latitude": -33.45694,
+    "longitude": -70.64827,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.encuadrado.com/quienes-somos",
+      "https://www.df.cl/df-mas/punto-de-partida/en-que-estan-las-17-startups-chilenas-que-pasaron-por-ycombinator",
+      "https://www.geonames.org/3871336/"
+    ],
+    "founded": 2020
   },
   {
     "name": "Enpal",
@@ -1175,6 +2185,28 @@
     "logo": "https://exa.ai/icon-512.png"
   },
   {
+    "id": "exein.io",
+    "name": "Exein",
+    "website": "https://www.exein.io",
+    "description": "Builds embedded security software that protects connected devices while they run.",
+    "industry": "Cybersecurity",
+    "city": "Rome",
+    "region": "Lazio",
+    "country": "Italy",
+    "address": "Rome, Lazio, Italy",
+    "latitude": 41.89193,
+    "longitude": 12.51133,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.exein.io/about",
+      "https://techcrunch.com/2026/09/15/new-italian-unicorn-exein-rides-the-physical-ai-wave/",
+      "https://www.geonames.org/3169070/"
+    ],
+    "founded": 2018
+  },
+  {
     "name": "Exotec",
     "website": "https://exotec.com",
     "description": "Builds robotic storage and retrieval systems for warehouses.",
@@ -1196,6 +2228,28 @@
     "verified": "2026-12-24",
     "precision": "city",
     "logo": "https://www.exotec.com/app/uploads/2022/10/Exotec-Logo.png"
+  },
+  {
+    "id": "eyerov.com",
+    "name": "EyeROV",
+    "website": "https://eyerov.com",
+    "description": "Underwater drones and inspection software for dams, ports, ships and navies.",
+    "industry": "Robotics",
+    "city": "Kochi",
+    "region": "Kerala",
+    "country": "India",
+    "address": "Kochi, Kerala, India",
+    "latitude": 9.93988,
+    "longitude": 76.26022,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://eyerov.com/company/about-eyerov/",
+      "https://www.theweek.in/news/defence/2026/10/08/indian-navy-gets-indias-first-military-grade-underwater-rov-what-makes-eyerov-trout-special.html",
+      "https://www.geonames.org/1273874/"
+    ],
+    "founded": 2016
   },
   {
     "name": "Factorial",
@@ -1242,6 +2296,29 @@
     "precision": "city"
   },
   {
+    "id": "famapp.in",
+    "name": "FamApp",
+    "website": "https://www.famapp.in",
+    "description": "UPI payments and card app for young Indians, open from age 11.",
+    "industry": "Fintech",
+    "city": "Bengaluru",
+    "region": "Karnataka",
+    "country": "India",
+    "address": "Bengaluru, Karnataka, India",
+    "latitude": 12.97194,
+    "longitude": 77.59369,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.famapp.in/about/",
+      "https://entrackr.com/fintrackr/famapps-revenue-touches-rs-25-cr-in-fy26-profit-nosedives-99-12795245",
+      "https://www.ycombinator.com/companies/fampay",
+      "https://www.geonames.org/1277333/"
+    ],
+    "founded": 2019
+  },
+  {
     "name": "Figure",
     "website": "https://figure.ai",
     "description": "Builds humanoid robots for physical work.",
@@ -1264,6 +2341,51 @@
     "precision": "city"
   },
   {
+    "id": "finout.io",
+    "name": "Finout",
+    "website": "https://www.finout.io",
+    "description": "Tracks, allocates and helps cut company spending on cloud and AI services.",
+    "industry": "Cloud",
+    "city": "Tel Aviv",
+    "region": "Tel Aviv",
+    "country": "Israel",
+    "address": "Tel Aviv, Israel",
+    "latitude": 32.08088,
+    "longitude": 34.78057,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://dealroom.co/companies/finout/",
+      "https://www.finout.io/blog/yvonne-wassenaar-joins-the-finout-board",
+      "https://www.calcalistech.com/ctechnews/article/s1o7jawdyg",
+      "https://www.geonames.org/293397/"
+    ],
+    "founded": 2021
+  },
+  {
+    "id": "fintual.cl",
+    "name": "Fintual",
+    "website": "https://fintual.cl",
+    "description": "Regulated investing app for funds, stocks and retirement savings in Chile and Mexico.",
+    "industry": "Fintech",
+    "city": "Santiago",
+    "region": "Santiago Metropolitan",
+    "country": "Chile",
+    "address": "Santiago, Santiago Metropolitan, Chile",
+    "latitude": -33.45694,
+    "longitude": -70.64827,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://dealroom.co/companies/fintual/",
+      "https://ecosistemastartup.com/fintual-fintech-chilena-presenta-solicitud-para-crear-afp/",
+      "https://www.geonames.org/3871336/"
+    ],
+    "founded": 2016
+  },
+  {
     "name": "Fireworks AI",
     "website": "https://fireworks.ai",
     "description": "Hosts and fine-tunes generative AI models.",
@@ -1284,6 +2406,29 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "firstcircle.ph",
+    "name": "First Circle",
+    "website": "https://www.firstcircle.ph",
+    "description": "Provides credit lines, loans and business accounts to Philippine small companies.",
+    "industry": "Fintech",
+    "city": "Taguig",
+    "region": "National Capital Region",
+    "country": "Philippines",
+    "address": "Taguig, National Capital Region, Philippines",
+    "latitude": 14.5243,
+    "longitude": 121.0792,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.firstcircle.ph/contact-us",
+      "https://tribune.net.ph/2026/09/20/ifc-approves-up-to-110m-for-first-circle",
+      "https://techcrunch.com/2018/10/02/first-circle-raises-26m/",
+      "https://www.geonames.org/1684308/"
+    ],
+    "founded": 2016
   },
   {
     "name": "Flexport",
@@ -1352,6 +2497,188 @@
     "precision": "city"
   },
   {
+    "id": "frankenburg.tech",
+    "name": "Frankenburg Technologies",
+    "website": "https://frankenburg.tech",
+    "description": "Develops small, low-cost guided missiles for shooting down drones.",
+    "industry": "Hardware",
+    "city": "Tallinn",
+    "region": "Harjumaa",
+    "country": "Estonia",
+    "address": "Tallinn, Harjumaa, Estonia",
+    "latitude": 59.43696,
+    "longitude": 24.75353,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://frankenburg.tech/company/",
+      "https://tech.eu/2026/02/24/estonian-missile-defence-startup-frankenburg-technologies-raises-eur30m/",
+      "https://frankenburg.tech/frankenburg-technologies-raises-30m-to-build-europes-next-generation-missile-manufacturing-capacity/",
+      "https://www.geonames.org/588409/"
+    ],
+    "founded": 2024
+  },
+  {
+    "id": "franq.com.br",
+    "name": "Franq",
+    "website": "https://franq.com.br",
+    "description": "Marketplace software letting independent bankers offer products from many banks.",
+    "industry": "Fintech",
+    "city": "Florianópolis",
+    "region": "Santa Catarina",
+    "country": "Brazil",
+    "address": "Florianópolis, Santa Catarina, Brazil",
+    "latitude": -27.59667,
+    "longitude": -48.54917,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://impactalpha.com/franq-raises-12-4-million-to-expand-access-to-banking-and-credit-in-brazil/",
+      "https://www.letsmoney.com.br/noticias/franq-serie-b-bancarios-autonomos/",
+      "https://dealroom.co/news/133408-fintech-franq-raises-12-4m-to-grow-its-platform-for-independent-bankers/",
+      "https://www.geonames.org/3463237/"
+    ],
+    "founded": 2019
+  },
+  {
+    "id": "fundingsocieties.com",
+    "name": "Funding Societies",
+    "website": "https://fundingsocieties.com",
+    "description": "Lends to small businesses across Southeast Asia through an online financing platform.",
+    "industry": "Fintech",
+    "city": "Singapore",
+    "region": "Singapore",
+    "country": "Singapore",
+    "address": "Singapore",
+    "latitude": 1.28967,
+    "longitude": 103.85007,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Funding_Societies",
+      "https://fintechnews.sg/141994/funding/paytm-cardup-stake/",
+      "https://www.geonames.org/1880252/"
+    ],
+    "founded": 2015
+  },
+  {
+    "id": "myfunnow.com",
+    "name": "FunNow",
+    "website": "https://www.myfunnow.com",
+    "description": "Last-minute booking apps for restaurants, massages, hotels and activities across Asia.",
+    "industry": "Travel",
+    "city": "Taipei",
+    "region": "Taiwan",
+    "country": "Taiwan",
+    "address": "Taipei, Taiwan",
+    "latitude": 25.05306,
+    "longitude": 121.52639,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.myfunnow.com/zh-tw/terms/privacy",
+      "https://funnow.bamboohr.com/careers/296/detail",
+      "https://events.myfunnow.com/brandstory-zh",
+      "https://www.geonames.org/1668341/"
+    ],
+    "founded": 2015
+  },
+  {
+    "id": "furiosa.ai",
+    "name": "FuriosaAI",
+    "website": "https://furiosa.ai",
+    "description": "Data-centre chips and servers that run AI models with less power.",
+    "industry": "Hardware",
+    "city": "Seoul",
+    "region": "Seoul",
+    "country": "South Korea",
+    "address": "Seoul, South Korea",
+    "latitude": 37.566,
+    "longitude": 126.9784,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://furiosa.ai/contact",
+      "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+      "https://techcrunch.com/2025/03/24/ai-chip-startup-furiosaai-reportedly-turns-down-800m-acquisition-offer-from-meta/",
+      "https://www.geonames.org/1835848/"
+    ],
+    "founded": 2017
+  },
+  {
+    "id": "gcore.com",
+    "name": "Gcore",
+    "website": "https://gcore.com",
+    "description": "Sells cloud, content delivery, AI computing and network security services.",
+    "industry": "Cloud",
+    "city": "Contern",
+    "region": "Luxembourg",
+    "country": "Luxembourg",
+    "address": "Contern, Luxembourg",
+    "latitude": 49.58194,
+    "longitude": 6.22667,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://gcore.com/about",
+      "https://www.streamingmediablog.com/2026/02/gcore-revenue.html",
+      "https://en.paperjam.lu/article/europes-answer-to-hyperscalers-gcores-bid-to-build-sovereign-ai-infrastructure",
+      "https://www.geonames.org/2960673/"
+    ],
+    "founded": 2014
+  },
+  {
+    "id": "geckorobotics.com",
+    "name": "Gecko Robotics",
+    "website": "https://www.geckorobotics.com",
+    "description": "Wall-climbing robots and software that inspect ships, boilers and industrial plants.",
+    "industry": "Robotics",
+    "city": "Pittsburgh",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "address": "Pittsburgh, Pennsylvania, United States",
+    "latitude": 40.44062,
+    "longitude": -79.99589,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.geckorobotics.com/about-us",
+      "https://www.nasdaqprivatemarket.com/company/gecko-robotics/",
+      "https://www.geonames.org/5206379/"
+    ],
+    "founded": 2013
+  },
+  {
+    "id": "geovictoria.com",
+    "name": "GeoVictoria",
+    "website": "https://www.geovictoria.com",
+    "description": "Cloud software and time clocks that record staff attendance, shifts and access.",
+    "industry": "HR software",
+    "city": "Santiago",
+    "region": "Santiago Metropolitan",
+    "country": "Chile",
+    "address": "Santiago, Santiago Metropolitan, Chile",
+    "latitude": -33.45694,
+    "longitude": -70.64827,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.geovictoria.com/es-cl/",
+      "https://ecosistemastartup.com/geovictoria-meta-de-200k-usuarios-en-mexico-durante-2026/",
+      "https://www.geovictoria.com/es-cl/quienes-somos/",
+      "https://www.geonames.org/3871336/"
+    ],
+    "founded": 2007
+  },
+  {
     "name": "GetYourGuide",
     "website": "https://getyourguide.com",
     "description": "Connects travelers with local tours and attractions.",
@@ -1396,6 +2723,29 @@
     "precision": "city"
   },
   {
+    "id": "goodjobgames.com",
+    "name": "Good Job Games",
+    "website": "https://www.goodjobgames.com",
+    "description": "Makes mobile puzzle games, including Match Villains and Wonder Blast.",
+    "industry": "Gaming",
+    "city": "Istanbul",
+    "region": "Istanbul",
+    "country": "Turkey",
+    "address": "Istanbul, Turkey",
+    "latitude": 41.01384,
+    "longitude": 28.94966,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://dealroom.co/companies/goodjobgames/",
+      "https://investgame.net/news/good-job-games-raises-60m-series-a-to-fuel-mobile-growth/",
+      "https://menlovc.com/portfolio/good-job-games/",
+      "https://www.geonames.org/745044/"
+    ],
+    "founded": 2017
+  },
+  {
     "name": "Gopuff",
     "website": "https://gopuff.com",
     "description": "Delivers everyday goods from local fulfillment centers.",
@@ -1418,6 +2768,73 @@
     "precision": "city"
   },
   {
+    "id": "gozem.co",
+    "name": "Gozem",
+    "website": "https://gozem.co",
+    "description": "Super app for rides, deliveries, payments and vehicle financing in francophone Africa.",
+    "industry": "Mobility",
+    "city": "Lomé",
+    "region": "Maritime",
+    "country": "Togo",
+    "address": "Lomé, Maritime, Togo",
+    "latitude": 6.12874,
+    "longitude": 1.22154,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://gozem.co/en/career/about-us/",
+      "https://launchbaseafrica.com/2026/04/28/the-battle-for-driver-financing-gozems-24-5m-debt-raise-raises-the-stakes-for-regional-rivals/",
+      "https://disruptafrica.com/2025/02/27/west-african-super-app-gozem-secures-30m-series-b-funding-to-accelerate-expansion/",
+      "https://www.geonames.org/2365267/"
+    ],
+    "founded": 2018
+  },
+  {
+    "id": "grancursosonline.com.br",
+    "name": "Gran",
+    "website": "https://www.grancursosonline.com.br",
+    "description": "Online courses and AI study tools for civil-service exams and degrees.",
+    "industry": "Education",
+    "city": "Brasília",
+    "region": "Federal District",
+    "country": "Brazil",
+    "address": "Brasília, Federal District, Brazil",
+    "latitude": -15.77972,
+    "longitude": -47.92972,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://cdn.jornaldebrasilia.com.br/wp-content/uploads/2026/03/13061545/GRAN-TECNOLOGIA-E-EDUC_5X34_1303.pdf",
+      "https://braziljournal.com/brands/como-o-gran-vai-usar-a-ia-para-chegar-a-1-milhao-de-alunos-e-meio-bilhao-em-receita",
+      "https://www.geonames.org/3469058/"
+    ],
+    "founded": 2012
+  },
+  {
+    "id": "haberwater.com",
+    "name": "Haber",
+    "website": "https://www.haberwater.com",
+    "description": "AI software and robots that monitor and control factory processes in real time.",
+    "industry": "Robotics",
+    "city": "Pune",
+    "region": "Maharashtra",
+    "country": "India",
+    "address": "Pune, Maharashtra, India",
+    "latitude": 18.51957,
+    "longitude": 73.85535,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.indianstartuptimes.com/startup-deep-dive/haber-deep-dive/",
+      "https://entrackr.com/fintrackr/haber-crosses-rs-200-cr-revenue-threshold-in-fy26-narrows-losses-by-53-12806047",
+      "https://www.geonames.org/1259229/"
+    ],
+    "founded": 2017
+  },
+  {
     "name": "Halter",
     "website": "https://halterhq.com",
     "description": "Uses smart collars to manage grazing livestock.",
@@ -1438,6 +2855,27 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "harborlab.com",
+    "name": "HarborLab",
+    "website": "https://www.harborlab.com",
+    "description": "Helps shipping companies estimate, check and settle port call costs.",
+    "industry": "Logistics",
+    "city": "Athens",
+    "region": "Attica",
+    "country": "Greece",
+    "address": "Athens, Attica, Greece",
+    "latitude": 37.98376,
+    "longitude": 23.72784,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.harborlab.com/about/",
+      "https://www.geonames.org/264371/"
+    ],
+    "founded": 2020
   },
   {
     "name": "Harness",
@@ -1507,6 +2945,27 @@
     "precision": "city"
   },
   {
+    "id": "heidihealth.com",
+    "name": "Heidi",
+    "website": "https://www.heidihealth.com",
+    "description": "AI assistant that writes clinical notes and handles paperwork for clinicians.",
+    "industry": "Healthtech",
+    "city": "Melbourne",
+    "region": "Victoria",
+    "country": "Australia",
+    "address": "Melbourne, Victoria, Australia",
+    "latitude": -37.814,
+    "longitude": 144.96332,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://hlth.com/insights/news/heidi-cuts-18-of-workforce-as-two-co-founders-prepare-to-exit-following-a-475m-funding-round",
+      "https://thenextweb.com/news/heidi-340m-series-c-900m-valuation",
+      "https://www.geonames.org/2158177/"
+    ]
+  },
+  {
     "name": "Helion Energy",
     "website": "https://helionenergy.com",
     "description": "Develops fusion power systems.",
@@ -1529,6 +2988,97 @@
     "precision": "city"
   },
   {
+    "id": "heliumhealth.com",
+    "name": "Helium Health",
+    "website": "https://heliumhealth.com",
+    "description": "Hospital records, billing and lending software for healthcare providers in Africa.",
+    "industry": "Healthtech",
+    "city": "Lagos",
+    "region": "Lagos",
+    "country": "Nigeria",
+    "address": "Lagos, Nigeria",
+    "latitude": 6.45407,
+    "longitude": 3.39467,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://heliumhealth.com/contact/",
+      "https://nairametrics.com/2026/12/08/african-startups-raise-212-88-million-in-november-as-top-10-capture-91-7-of-funding/",
+      "https://heliumhealth.com/about-us/",
+      "https://www.geonames.org/2332459/"
+    ],
+    "founded": 2016
+  },
+  {
+    "id": "hextrust.com",
+    "name": "Hex Trust",
+    "website": "https://www.hextrust.com",
+    "description": "Licensed custody, payments, trading and wealth services for institutions holding digital assets.",
+    "industry": "Fintech",
+    "city": "Hong Kong",
+    "region": "",
+    "country": "Hong Kong",
+    "address": "Hong Kong",
+    "latitude": 22.27832,
+    "longitude": 114.17469,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.hextrust.com/company",
+      "https://www.hextrust.com/resources/strategic-investment-from-morgan-creek",
+      "https://www.geonames.org/1819729/"
+    ],
+    "founded": 2018
+  },
+  {
+    "id": "ourhivehealth.com",
+    "name": "Hive Health",
+    "website": "https://www.ourhivehealth.com",
+    "description": "Provides app-based health cover for employees of small Philippine businesses.",
+    "industry": "Healthtech",
+    "city": "Pasig",
+    "region": "National Capital Region",
+    "country": "Philippines",
+    "address": "Pasig, National Capital Region, Philippines",
+    "latitude": 14.58691,
+    "longitude": 121.0614,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.ourhivehealth.com/about-us",
+      "https://techcollectivesea.com/2026/02/23/southeast-asian-startups-international-womens-day-2026/",
+      "https://www.gmanetwork.com/news/money/companies/888813/startup-hive-health-makes-hmo-acquisition/story/",
+      "https://www.geonames.org/7290466/"
+    ],
+    "founded": 2021
+  },
+  {
+    "id": "holywater.tech",
+    "name": "HOLYWATER TECH",
+    "website": "https://www.holywater.tech",
+    "description": "Publishes vertical video series, books and interactive stories through its own apps.",
+    "industry": "Media",
+    "city": "Kyiv",
+    "region": "Kyiv City",
+    "country": "Ukraine",
+    "address": "Kyiv, Kyiv City, Ukraine",
+    "latitude": 50.45466,
+    "longitude": 30.5238,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.vestbee.com/insights/articles/largest-cee-startup-funding-rounds-2026",
+      "https://deadline.com/2026/12/fox-holwater-deal-analyzed-farmer-wants-wife-secret-society-1237242429/",
+      "https://en.wikipedia.org/wiki/Holywater_Tech",
+      "https://www.geonames.org/703448/"
+    ],
+    "founded": 2020
+  },
+  {
     "name": "ICEYE",
     "website": "https://iceye.com",
     "description": "Builds radar satellites for Earth observation.",
@@ -1549,6 +3099,96 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "infraspeak.com",
+    "name": "Infraspeak",
+    "website": "https://infraspeak.com",
+    "description": "Makes software for planning building maintenance and managing facilities teams and assets.",
+    "industry": "SaaS",
+    "city": "Porto",
+    "region": "Porto",
+    "country": "Portugal",
+    "address": "Porto, Portugal",
+    "latitude": 41.1485,
+    "longitude": -8.61097,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://infraspeak.com/en/about-us",
+      "https://infraspeak.com/en/press",
+      "https://www.geonames.org/2735943/"
+    ],
+    "founded": 2015
+  },
+  {
+    "id": "intangles.ai",
+    "name": "Intangles",
+    "website": "https://www.intangles.ai",
+    "description": "Predicts faults in trucks and other vehicles using sensors and digital twins.",
+    "industry": "AI",
+    "city": "Pune",
+    "region": "Maharashtra",
+    "country": "India",
+    "address": "Pune, Maharashtra, India",
+    "latitude": 18.51957,
+    "longitude": 73.85535,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.theweek.in/wire-updates/business/2025/10/07/dcm96-biz-intangles-funding.html",
+      "https://www.fleetmaintenance.com/shop-operations/ai-and-software/news/55408368/intangles-opens-first-us-headquarters-in-irving-texas",
+      "https://www.indianstartuptimes.com/startup-deep-dive/intangles-deep-dive/",
+      "https://www.geonames.org/1259229/"
+    ]
+  },
+  {
+    "id": "invgate.com",
+    "name": "InvGate",
+    "website": "https://invgate.com",
+    "description": "Help desk and IT asset tracking software for mid-size and large organisations.",
+    "industry": "SaaS",
+    "city": "Buenos Aires",
+    "region": "Buenos Aires F.D.",
+    "country": "Argentina",
+    "address": "Buenos Aires, Buenos Aires F.D., Argentina",
+    "latitude": -34.61315,
+    "longitude": -58.37723,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://dealroom.co/companies/invgate/",
+      "https://fortune.com/press-releases/invgate-itsm-solution-top-honors-softwarereviews-data-quadrant-2026-02-12/",
+      "https://blog.invgate.com/the-invgate-story",
+      "https://www.geonames.org/3435910/"
+    ],
+    "founded": 2009
+  },
+  {
+    "id": "irregular.com",
+    "name": "Irregular",
+    "website": "https://www.irregular.com",
+    "description": "Tests the security of advanced AI models for AI labs and governments.",
+    "industry": "Cybersecurity",
+    "city": "Tel Aviv",
+    "region": "Tel Aviv",
+    "country": "Israel",
+    "address": "Tel Aviv, Israel",
+    "latitude": 32.08088,
+    "longitude": 34.78057,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://fortune.com/company/irregular/",
+      "https://www.ynetnews.com/business/article/bjbqvpcx7e",
+      "https://www.calcalistech.com/ctechnews/article/peki3qp7w",
+      "https://www.geonames.org/293397/"
+    ],
+    "founded": 2023
   },
   {
     "name": "Jar",
@@ -1604,6 +3244,28 @@
     "precision": "city"
   },
   {
+    "id": "getjusto.com",
+    "name": "Justo",
+    "website": "https://www.getjusto.com",
+    "description": "Point-of-sale, online ordering and delivery software for restaurants.",
+    "industry": "SaaS",
+    "city": "Santiago",
+    "region": "Santiago Metropolitan",
+    "country": "Chile",
+    "address": "Santiago, Santiago Metropolitan, Chile",
+    "latitude": -33.45694,
+    "longitude": -70.64827,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.ycombinator.com/companies/justo",
+      "https://www.df.cl/df-mas/punto-de-partida/en-que-estan-las-17-startups-chilenas-que-pasaron-por-ycombinator",
+      "https://www.geonames.org/3871336/"
+    ],
+    "founded": 2019
+  },
+  {
     "name": "Kavak",
     "website": "https://kavak.com",
     "description": "Buys and sells used vehicles online.",
@@ -1624,6 +3286,51 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "keka.com",
+    "name": "Keka",
+    "website": "https://www.keka.com",
+    "description": "HR, payroll and hiring software for small and mid-sized companies.",
+    "industry": "HR software",
+    "city": "Hyderabad",
+    "region": "Telangana",
+    "country": "India",
+    "address": "Hyderabad, Telangana, India",
+    "latitude": 17.38405,
+    "longitude": 78.45636,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.keka.com/contact-us",
+      "https://www.indianstartuptimes.com/startup-deep-dive/keka-deep-dive/",
+      "https://www.keka.com/about-keka",
+      "https://www.geonames.org/1269843/"
+    ],
+    "founded": 2016
+  },
+  {
+    "id": "klar.mx",
+    "name": "Klar",
+    "website": "https://www.klar.mx",
+    "description": "Finance app with credit cards, personal loans and interest-earning accounts.",
+    "industry": "Fintech",
+    "city": "Mexico City",
+    "region": "Mexico City",
+    "country": "Mexico",
+    "address": "Mexico City, Mexico",
+    "latitude": 19.42847,
+    "longitude": -99.12766,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.klar.mx/bolsa-de-trabajo",
+      "https://www.cronista.com/mexico/finanzas-economia/fintech-mexicana-klar-roza-los-7-millones-de-usuarios-duplica-su-tamano-y-alcanza-la-rentabilidad/",
+      "https://www.geonames.org/3530597/"
+    ],
+    "founded": 2019
   },
   {
     "name": "Krutrim",
@@ -1648,6 +3355,74 @@
     "precision": "city"
   },
   {
+    "id": "kueski.com",
+    "name": "Kueski",
+    "website": "https://www.kueski.com",
+    "description": "Buy now, pay later and small online loans for shoppers in Mexico.",
+    "industry": "Fintech",
+    "city": "Guadalajara",
+    "region": "Jalisco",
+    "country": "Mexico",
+    "address": "Guadalajara, Jalisco, Mexico",
+    "latitude": 20.67738,
+    "longitude": -103.34749,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.kueski.com/unete-al-equipo",
+      "https://techintelpro.com/news/finance/financial-services/kueski-appoints-jordan-olivier-as-cfo-to-strengthen-financial-leadership",
+      "https://www.bloomberglinea.com/2021/12/14/adalberto-flores/?outputType=amp",
+      "https://www.geonames.org/4005539/"
+    ],
+    "founded": 2012
+  },
+  {
+    "id": "kwalee.com",
+    "name": "Kwalee",
+    "website": "https://www.kwalee.com",
+    "description": "Develops and publishes mobile, PC and console games.",
+    "industry": "Gaming",
+    "city": "Leamington Spa",
+    "region": "England",
+    "country": "United Kingdom",
+    "address": "Leamington Spa, England, United Kingdom",
+    "latitude": 52.2852,
+    "longitude": -1.52,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.kwalee.com/careers",
+      "https://find-and-update.company-information.service.gov.uk/company/07648078",
+      "https://www.kwalee.com/about",
+      "https://www.geonames.org/2644737/"
+    ],
+    "founded": 2011
+  },
+  {
+    "id": "lacelithography.com",
+    "name": "Lace Lithography",
+    "website": "https://www.lacelithography.com",
+    "description": "Builds chip-patterning tools that use beams of helium atoms.",
+    "industry": "Hardware",
+    "city": "Bergen",
+    "region": "Vestland",
+    "country": "Norway",
+    "address": "Bergen, Vestland, Norway",
+    "latitude": 60.39299,
+    "longitude": 5.32415,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://careers.lacelithography.com/",
+      "https://thenextweb.com/news/lace-lithography-40m-series",
+      "https://www.geonames.org/3161732/"
+    ],
+    "founded": 2023
+  },
+  {
     "name": "Lambda",
     "website": "https://lambda.com",
     "description": "Offers GPU computing for training and running AI models.",
@@ -1667,6 +3442,28 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "leantech.me",
+    "name": "Lean Technologies",
+    "website": "https://www.leantech.me",
+    "description": "Lets businesses verify accounts, read bank data and take payments directly from banks.",
+    "industry": "Fintech",
+    "city": "Riyadh",
+    "region": "Riyadh Region",
+    "country": "Saudi Arabia",
+    "address": "Riyadh, Riyadh Region, Saudi Arabia",
+    "latitude": 24.68773,
+    "longitude": 46.72185,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.leantech.me/uae/en/blog/lean-technologies-secures-67-5m-in-series-b-funding-led-by-general-catalyst-solidifying-its-position-as-the-leading-fintech-infrastructure-platform-in-the-middle-east",
+      "https://www.forbesmiddleeast.com/lists/the-middle-easts-fintech-50-2026/lean-technologies/",
+      "https://www.geonames.org/108410/"
+    ],
+    "founded": 2019
   },
   {
     "name": "Ledger",
@@ -1711,6 +3508,28 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "leona.health",
+    "name": "Leona Health",
+    "website": "https://www.leona.health",
+    "description": "AI assistant that helps doctors manage patient messages on WhatsApp.",
+    "industry": "Healthtech",
+    "city": "Mexico City",
+    "region": "Mexico City",
+    "country": "Mexico",
+    "address": "Mexico City, Mexico",
+    "latitude": 19.42847,
+    "longitude": -99.12766,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://jobs.ashbyhq.com/leona/6aefd7a0-9fe6-469b-8ba3-437e2a2f631b",
+      "https://www.healthcareittoday.com/2026/01/12/leona-health-launches-the-worlds-first-ai-co-pilot-for-doctors-through-whatsapp/",
+      "https://a16z.com/announcement/investing-in-leona/",
+      "https://www.geonames.org/3530597/"
+    ]
   },
   {
     "name": "Linktree",
@@ -1758,6 +3577,29 @@
     "precision": "city"
   },
   {
+    "id": "logcomex.com",
+    "name": "Logcomex",
+    "website": "https://logcomex.com",
+    "description": "AI and trade-data software that automates import, export and customs work.",
+    "industry": "Logistics",
+    "city": "Curitiba",
+    "region": "Paraná",
+    "country": "Brazil",
+    "address": "Curitiba, Paraná, Brazil",
+    "latitude": -25.42778,
+    "longitude": -49.27306,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://logcomex.com/sobre",
+      "https://mundodasfintechs.com/conta-global-logcomex-25-milhoes-cambio-stablecoins-comercio-exterior.html",
+      "https://latamlist.com/logcomex-raised-591k-from-investtech-and-caravela-capital/",
+      "https://www.geonames.org/3464975/"
+    ],
+    "founded": 2016
+  },
+  {
     "name": "Loggi",
     "website": "https://loggi.com",
     "description": "Coordinates parcel delivery through a digital shipping network.",
@@ -1780,6 +3622,29 @@
     "precision": "city"
   },
   {
+    "id": "lokalapps.com",
+    "name": "Lokal",
+    "website": "https://lokalapps.com",
+    "description": "Regional-language apps for local news, jobs and matchmaking in smaller Indian towns.",
+    "industry": "Social",
+    "city": "Bengaluru",
+    "region": "Karnataka",
+    "country": "India",
+    "address": "Bengaluru, Karnataka, India",
+    "latitude": 12.97194,
+    "longitude": 77.59369,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.ycombinator.com/companies/lokal",
+      "https://entrackr.com/news/madras-hc-allows-lokal-to-use-revised-brand-names-amid-matrimonycom-dispute-12933294",
+      "https://www.getlokalapp.com/about-us/",
+      "https://www.geonames.org/1277333/"
+    ],
+    "founded": 2018
+  },
+  {
     "name": "Lovable",
     "website": "https://lovable.dev",
     "description": "Generates web applications from natural-language instructions.",
@@ -1800,6 +3665,143 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "lucidya.com",
+    "name": "Lucidya",
+    "website": "https://www.lucidya.com",
+    "description": "Helps companies answer customers and track public opinion using Arabic-focused AI.",
+    "industry": "AI",
+    "city": "Riyadh",
+    "region": "Riyadh Region",
+    "country": "Saudi Arabia",
+    "address": "Riyadh, Riyadh Region, Saudi Arabia",
+    "latitude": 24.68773,
+    "longitude": 46.72185,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.lucidya.com/news-media/minister-of-communications-visits-lucidyas-headquarters-and-witnesses-the-launch-of-its-voice-ai-agent",
+      "https://theaiinsider.tech/2025/07/15/lucidya-raises-30m-in-largest-ai-funding-round-in-mena/",
+      "https://www.lucidya.com/our-company/our-story",
+      "https://www.geonames.org/108410/"
+    ],
+    "founded": 2016
+  },
+  {
+    "id": "lula.co.za",
+    "name": "Lula",
+    "website": "https://www.lula.co.za",
+    "description": "Online business funding and cash-flow facilities for small South African companies.",
+    "industry": "Fintech",
+    "city": "Cape Town",
+    "region": "Western Cape",
+    "country": "South Africa",
+    "address": "Cape Town, Western Cape, South Africa",
+    "latitude": -33.92584,
+    "longitude": 18.42322,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.lula.co.za/contact-us-today/",
+      "https://techcentral.co.za/south-african-fintech-lula-lands-r340m-to-scale-sme-working-capital/277147/",
+      "https://disruptafrica.com/2026/02/06/sa-fintech-startup-lula-raises-21m-funding-from-fmo-to-serve-more-msmes/",
+      "https://www.geonames.org/3369157/"
+    ],
+    "founded": 2014
+  },
+  {
+    "id": "mbryonics.com",
+    "name": "mBryonics",
+    "website": "https://mbryonics.com",
+    "description": "Laser communication terminals and optical ground stations for satellite networks.",
+    "industry": "Space",
+    "city": "Galway",
+    "region": "Connacht",
+    "country": "Ireland",
+    "address": "Galway, Connacht, Ireland",
+    "latitude": 53.27245,
+    "longitude": -9.05095,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://mbryonics.com/contact-us/",
+      "https://mbryonics.com/our-company/",
+      "https://www.geonames.org/2964180/"
+    ],
+    "founded": 2014
+  },
+  {
+    "id": "getmidas.com",
+    "name": "Midas",
+    "website": "https://www.getmidas.com",
+    "description": "App for individuals in Turkey to trade shares, funds, options and crypto.",
+    "industry": "Fintech",
+    "city": "Istanbul",
+    "region": "Istanbul",
+    "country": "Turkey",
+    "address": "Istanbul, Turkey",
+    "latitude": 41.01384,
+    "longitude": 28.94966,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.getmidas.com/destek/",
+      "https://startupfortune.com/midas-wants-to-become-turkeys-financial-super-app-after-raising-the-countrys-biggest-ever-fintech-round/",
+      "https://www.getmidas.com/hakkimizda/",
+      "https://www.geonames.org/745044/"
+    ],
+    "founded": 2020
+  },
+  {
+    "id": "mindgrovetech.in",
+    "name": "Mindgrove Technologies",
+    "website": "https://www.mindgrovetech.in",
+    "description": "Designs secure system-on-chip processors for connected devices and cameras.",
+    "industry": "Hardware",
+    "city": "Chennai",
+    "region": "Tamil Nadu",
+    "country": "India",
+    "address": "Chennai, Tamil Nadu, India",
+    "latitude": 13.08784,
+    "longitude": 80.27847,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.moneycontrol.com/news/business/startup/no-one-thought-india-could-build-its-own-chip-until-chennai-startup-mindgrove-did-it-13652294.html",
+      "https://www.businesstoday.in/technology/story/indias-biggest-challenge-isnt-talent-its-the-service-mindset-says-mindgrove-ceo-shashwath-tr-536872-2026-06-15",
+      "https://www.mindgrovetech.in/about-us",
+      "https://www.geonames.org/1264527/"
+    ],
+    "founded": 2021
+  },
+  {
+    "id": "mintos.com",
+    "name": "Mintos",
+    "website": "https://www.mintos.com",
+    "description": "Online platform where people in Europe invest in loans, bonds, stocks and ETFs.",
+    "industry": "Fintech",
+    "city": "Riga",
+    "region": "Riga",
+    "country": "Latvia",
+    "address": "Riga, Latvia",
+    "latitude": 56.946,
+    "longitude": 24.10589,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://dealroom.co/companies/mintos/",
+      "https://persportaal.anp.nl/artikel/CSN-170226022/mintos-pursues-ecb-banking-licence",
+      "https://www.mintos.com/en/about-us/media-center/",
+      "https://www.geonames.org/456172/"
+    ],
+    "founded": 2014
   },
   {
     "name": "Mirakl",
@@ -1869,6 +3871,73 @@
     "precision": "city"
   },
   {
+    "id": "mozn.ai",
+    "name": "Mozn",
+    "website": "https://www.mozn.ai",
+    "description": "Builds AI that detects financial crime and automates document work in Arabic.",
+    "industry": "AI",
+    "city": "Riyadh",
+    "region": "Riyadh Region",
+    "country": "Saudi Arabia",
+    "address": "Riyadh, Riyadh Region, Saudi Arabia",
+    "latitude": 24.68773,
+    "longitude": 46.72185,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.getfocal.ai/",
+      "https://www.mozn.ai/blog/humain-invests-in-mozn-enterprise-ai-partnership",
+      "https://dealroom.co/companies/mozn/",
+      "https://www.geonames.org/108410/"
+    ],
+    "founded": 2017
+  },
+  {
+    "id": "mujin-corp.com",
+    "name": "Mujin",
+    "website": "https://mujin-corp.com",
+    "description": "Robot control software and systems that automate picking and palletizing in warehouses.",
+    "industry": "Robotics",
+    "city": "Tokyo",
+    "region": "Tokyo",
+    "country": "Japan",
+    "address": "Tokyo, Japan",
+    "latitude": 35.6895,
+    "longitude": 139.69171,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://mujin-corp.com/resources/news/mujin-secures-168-million-in-series-d-extension-to-accelerate-physical-ai-and-global-industrial-automation",
+      "https://mujin-corp.com/company",
+      "https://www.geonames.org/1850147/"
+    ],
+    "founded": 2011
+  },
+  {
+    "id": "multiversecomputing.com",
+    "name": "Multiverse Computing",
+    "website": "https://multiversecomputing.com",
+    "description": "Compresses large AI models so they run faster and cheaper.",
+    "industry": "AI",
+    "city": "San Sebastián",
+    "region": "Basque Country",
+    "country": "Spain",
+    "address": "San Sebastián, Basque Country, Spain",
+    "latitude": 43.31283,
+    "longitude": -1.97499,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://multiversecomputing.com/news/multiverse-computing-announces-series-c-fundraising-targeting-up-to-usd570m-eur500m-to-power",
+      "https://en.wikipedia.org/wiki/Multiverse_Computing",
+      "https://www.geonames.org/3110044/"
+    ],
+    "founded": 2019
+  },
+  {
     "name": "N26",
     "website": "https://n26.com",
     "description": "Operates a mobile banking platform.",
@@ -1913,6 +3982,51 @@
     "precision": "city"
   },
   {
+    "id": "nelo.mx",
+    "name": "Nelo",
+    "website": "https://www.nelo.mx",
+    "description": "App for paying purchases in instalments, with cards and its own marketplace.",
+    "industry": "Fintech",
+    "city": "Mexico City",
+    "region": "Mexico City",
+    "country": "Mexico",
+    "address": "Mexico City, Mexico",
+    "latitude": 19.42847,
+    "longitude": -99.12766,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://jobs.ashbyhq.com/nelo/5f821fab-e210-4e82-88c7-bddb084e3734",
+      "https://ecosistemastartup.com/nelo-capta-us100m-de-deuda-y-lanza-su-e-commerce-con-ia/",
+      "https://www.geonames.org/3530597/"
+    ],
+    "founded": 2019
+  },
+  {
+    "id": "neofinancial.com",
+    "name": "Neo Financial",
+    "website": "https://www.neofinancial.com",
+    "description": "Credit cards, savings accounts, investing and mortgages for Canadians in one app.",
+    "industry": "Fintech",
+    "city": "Calgary",
+    "region": "Alberta",
+    "country": "Canada",
+    "address": "Calgary, Alberta, Canada",
+    "latitude": 51.05011,
+    "longitude": -114.08529,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://calgary.tech/2026/09/08/neo-financial-cuts-jobs-as-calgary-fintech-sharpens-focus/",
+      "https://betakit.com/neo-financial-secures-68-5-million-in-equity-as-it-adopts-big-bank-funding-playbook/",
+      "https://en.wikipedia.org/wiki/Neo_Financial",
+      "https://www.geonames.org/5913490/"
+    ],
+    "founded": 2019
+  },
+  {
     "name": "Neura Robotics",
     "website": "https://neura-robotics.com",
     "description": "Builds collaborative and humanoid robots.",
@@ -1933,6 +4047,28 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "nile.ag",
+    "name": "Nile",
+    "website": "https://nile.ag",
+    "description": "Online marketplace where farmers sell fresh produce and buy farm inputs.",
+    "industry": "Agtech",
+    "city": "Centurion",
+    "region": "Gauteng",
+    "country": "South Africa",
+    "address": "Centurion, Gauteng, South Africa",
+    "latitude": -25.85891,
+    "longitude": 28.18577,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://nile.ag/contact-us/",
+      "https://disruptafrica.com/2025/06/10/sa-agri-tech-startup-nile-raises-11-3m-to-help-more-farmers-trade-transact-digitally/",
+      "https://www.geonames.org/1105777/"
+    ],
+    "founded": 2021
   },
   {
     "name": "Ninja Van",
@@ -1977,6 +4113,29 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "nomagic.ai",
+    "name": "Nomagic",
+    "website": "https://nomagic.ai",
+    "description": "Builds AI-guided robot arms that pick, pack and sort items in warehouses.",
+    "industry": "Robotics",
+    "city": "Warsaw",
+    "region": "Mazovia",
+    "country": "Poland",
+    "address": "Warsaw, Mazovia, Poland",
+    "latitude": 52.22977,
+    "longitude": 21.01178,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://thenextweb.com/news/nomagic-vla-warehouse-robots-ai-brain",
+      "https://nomagic.ai/news/nomagic-secures-an-additional-10m-to-accelerate-commercial-growth-and-advance-its-technology-roadmap/",
+      "https://nomagic.ai/press/",
+      "https://www.geonames.org/756135/"
+    ],
+    "founded": 2017
   },
   {
     "name": "Notion",
@@ -2067,6 +4226,52 @@
     "precision": "city"
   },
   {
+    "id": "omilia.com",
+    "name": "Omilia",
+    "website": "https://omilia.com",
+    "description": "Makes AI voice and chat agents that handle customer calls for enterprises.",
+    "industry": "AI",
+    "city": "Larnaca",
+    "region": "Larnaka",
+    "country": "Cyprus",
+    "address": "Larnaca, Larnaka, Cyprus",
+    "latitude": 34.9221,
+    "longitude": 33.62794,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://omilia.com/contact-us/",
+      "https://techcrunch.com/2026/08/06/omilia-raises-67m-to-scale-its-customer-support-platform/",
+      "https://omilia.com/company/",
+      "https://www.geonames.org/146400/"
+    ],
+    "founded": 2002
+  },
+  {
+    "id": "onfly.com.br",
+    "name": "Onfly",
+    "website": "https://www.onfly.com.br",
+    "description": "Platform for booking corporate travel and managing employee expenses.",
+    "industry": "Travel",
+    "city": "Belo Horizonte",
+    "region": "Minas Gerais",
+    "country": "Brazil",
+    "address": "Belo Horizonte, Minas Gerais, Brazil",
+    "latitude": -19.92083,
+    "longitude": -43.93778,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://diariodocomercio.com.br/negocios/onfly-hotelaria-760-milhoes-2026/",
+      "https://diariodoturismo.com.br/onfly-abre-mais-de-230-vagas-e-projeta-crescimento-de-50-no-time-em-2026/",
+      "https://www.onfly.com.br/blog/seja-bem-vindo-tidemark-um-pouco-da-nossa-rodada-serie-b/",
+      "https://www.geonames.org/3470127/"
+    ],
+    "founded": 2018
+  },
+  {
     "name": "OPay",
     "website": "https://opayweb.com",
     "description": "Offers mobile money transfers and merchant payments.",
@@ -2111,6 +4316,51 @@
     "precision": "city"
   },
   {
+    "id": "optio.ai",
+    "name": "Optio",
+    "website": "https://optio.ai",
+    "description": "Customer data and marketing automation platform used by Georgian banks and insurers.",
+    "industry": "SaaS",
+    "city": "Tbilisi",
+    "region": "Tbilisi",
+    "country": "Georgia",
+    "address": "Tbilisi, Georgia",
+    "latitude": 41.69143,
+    "longitude": 44.83412,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://optio.ai/2026/09/15/optio-1m-funding-round/",
+      "https://dealroom.co/news/151378-optio-raises-1m-series-a-to-launch-saas-and-expand-abroad/",
+      "https://forbes.ge/optio-ai-georgian-finance-chatbot/",
+      "https://www.geonames.org/611717/"
+    ]
+  },
+  {
+    "id": "ozow.com",
+    "name": "Ozow",
+    "website": "https://ozow.com",
+    "description": "Payment gateway for bank, card, wallet and crypto payments in South Africa.",
+    "industry": "Fintech",
+    "city": "Cape Town",
+    "region": "Western Cape",
+    "country": "South Africa",
+    "address": "Cape Town, Western Cape, South Africa",
+    "latitude": -33.92584,
+    "longitude": 18.42322,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://ozow.com/contact",
+      "https://www.businessday.co.za/companies/2026-02-02-ozow-joins-south-africas-crypto-payments-bandwagon/",
+      "https://en.wikipedia.org/wiki/Ozow",
+      "https://www.geonames.org/3369157/"
+    ],
+    "founded": 2014
+  },
+  {
     "name": "Parloa",
     "website": "https://parloa.com",
     "description": "Automates customer conversations with voice agents.",
@@ -2131,6 +4381,29 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "path-robotics.com",
+    "name": "Path Robotics",
+    "website": "https://www.path-robotics.com",
+    "description": "AI-guided robots that weld metal parts for manufacturers and shipyards.",
+    "industry": "Robotics",
+    "city": "Columbus",
+    "region": "Ohio",
+    "country": "United States",
+    "address": "Columbus, Ohio, United States",
+    "latitude": 39.96118,
+    "longitude": -82.99879,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://theaiinsider.tech/2026/12/15/path-robotics-plans-150m-ohio-expansion-750-new-jobs-by-2031/",
+      "https://theaiinsider.tech/2026/11/10/path-robotics-raises-300-million-at-2-45-billion-valuation-to-expand-manufacturing-ai/",
+      "https://www.path-robotics.com/about",
+      "https://www.geonames.org/4509177/"
+    ],
+    "founded": 2018
   },
   {
     "name": "PayFit",
@@ -2175,6 +4448,27 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "perceptyne.com",
+    "name": "Perceptyne",
+    "website": "https://www.perceptyne.com",
+    "description": "Builds dexterous, touch-sensing robots for assembly work on factory floors.",
+    "industry": "Robotics",
+    "city": "Hyderabad",
+    "region": "Telangana",
+    "country": "India",
+    "address": "Hyderabad, Telangana, India",
+    "latitude": 17.38405,
+    "longitude": 78.45636,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://analyticsindiamag.com/deep-tech/robots-cannot-feel-on-factory-floors-but-this-hyderabad-based-startup-is-changing-that",
+      "https://inc42.com/company/perceptyne/",
+      "https://www.geonames.org/1269843/"
+    ]
   },
   {
     "name": "Perplexity",
@@ -2264,6 +4558,51 @@
     "verified": "2026-12-24",
     "precision": "city",
     "logo": "https://plaid.com/assets/img/favicons/apple-touch-icon.png"
+  },
+  {
+    "id": "planetarytech.com",
+    "name": "Planetary Technologies",
+    "website": "https://www.planetarytech.com",
+    "description": "Adds alkaline minerals to seawater so the ocean stores more carbon dioxide.",
+    "industry": "Climate",
+    "city": "Dartmouth",
+    "region": "Nova Scotia",
+    "country": "Canada",
+    "address": "Dartmouth, Nova Scotia, Canada",
+    "latitude": 44.67134,
+    "longitude": -63.57719,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.planetarytech.com/wp-content/uploads/2024/09/Planetary-Technologies_-2023-Impact-Report-1.pdf",
+      "https://betakit.com/frontier-signs-43-3-million-cad-carbon-removal-deal-with-planetary/",
+      "https://www.geonames.org/5935277/"
+    ],
+    "founded": 2019
+  },
+  {
+    "id": "bancoplata.mx",
+    "name": "Plata",
+    "website": "https://bancoplata.mx",
+    "description": "Branchless digital bank offering credit cards, savings and small-business accounts.",
+    "industry": "Fintech",
+    "city": "Mexico City",
+    "region": "Mexico City",
+    "country": "Mexico",
+    "address": "Mexico City, Mexico",
+    "latitude": 19.42847,
+    "longitude": -99.12766,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://prime.bancoplata.mx/file-service/static/banco_plata_Prospectus.pdf",
+      "https://prime.bancoplata.mx/file-service/static/Supplement_to_Prospectus_Banco_Plata_TC_attached.pdf",
+      "https://www.bloomberglinea.com/latinoamerica/mexico/ceo-de-plata-estima-segunda-mitad-de-marzo-para-iniciar-operaciones-como-banco-en-mexico/",
+      "https://www.geonames.org/3530597/"
+    ],
+    "founded": 2023
   },
   {
     "name": "Pleo",
@@ -2372,6 +4711,50 @@
     "precision": "city"
   },
   {
+    "id": "prewave.com",
+    "name": "Prewave",
+    "website": "https://www.prewave.com",
+    "description": "Uses AI to monitor supply chains for disruption and compliance risks.",
+    "industry": "SaaS",
+    "city": "Vienna",
+    "region": "Vienna",
+    "country": "Austria",
+    "address": "Vienna, Austria",
+    "latitude": 48.20849,
+    "longitude": 16.37208,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.prewave.com/company/careers",
+      "https://dealroom.co/news/174585-vienna-s-prewave-wins-eu-s-first-apply-ai-award-with-100m-raised/",
+      "https://www.geonames.org/2761369/"
+    ],
+    "founded": 2017
+  },
+  {
+    "id": "prometeoapi.com",
+    "name": "Prometeo",
+    "website": "https://prometeoapi.com",
+    "description": "API for verifying bank accounts and making account-to-account payments, mainly in Latin America.",
+    "industry": "Fintech",
+    "city": "Montevideo",
+    "region": "Montevideo Department",
+    "country": "Uruguay",
+    "address": "Montevideo, Montevideo Department, Uruguay",
+    "latitude": -34.90328,
+    "longitude": -56.18816,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://endeavor.org/stories/19-new-endeavor-entrepreneurs-montreal/",
+      "https://forbes.co/2025/07/18/negocios/prometeo/",
+      "https://www.geonames.org/3441575/"
+    ],
+    "founded": 2018
+  },
+  {
     "name": "Property Finder",
     "website": "https://propertyfinder.ae",
     "description": "Lists properties for rent and sale.",
@@ -2438,6 +4821,28 @@
     "precision": "city"
   },
   {
+    "id": "q-ctrl.com",
+    "name": "Q-CTRL",
+    "website": "https://q-ctrl.com",
+    "description": "Software that controls quantum computers, plus quantum sensors for navigating without GPS.",
+    "industry": "Hardware",
+    "city": "Sydney",
+    "region": "New South Wales",
+    "country": "Australia",
+    "address": "Sydney, New South Wales, Australia",
+    "latitude": -33.86785,
+    "longitude": 151.20732,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://q-ctrl.com/about",
+      "https://siliconangle.com/2026/11/12/quantum-sensor-and-software-maker-q-ctrl-raises-290m-in-funding/",
+      "https://www.geonames.org/2147714/"
+    ],
+    "founded": 2017
+  },
+  {
     "name": "QI Tech",
     "website": "https://qitech.com.br",
     "description": "Provides APIs for lending and financial services.",
@@ -2459,6 +4864,28 @@
     "verified": "2026-12-24",
     "precision": "city",
     "logo": "https://qitech.com.br/_next/static/media/qi-tech-infraestrutura-financeira.1a68eb2b.svg"
+  },
+  {
+    "id": "qlub.io",
+    "name": "qlub",
+    "website": "https://qlub.io",
+    "description": "Lets restaurant guests scan a QR code to order, split bills and pay.",
+    "industry": "Fintech",
+    "city": "Dubai",
+    "region": "Dubai",
+    "country": "United Arab Emirates",
+    "address": "Dubai, United Arab Emirates",
+    "latitude": 25.07725,
+    "longitude": 55.30927,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://dealroom.co/companies/qlub/",
+      "https://www.wamda.com/2026/12/beltone-venture-capital-backs-qlub-venture-debt-financing",
+      "https://www.geonames.org/292223/"
+    ],
+    "founded": 2021
   },
   {
     "name": "Qonto",
@@ -2503,6 +4930,51 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "quibim.ai",
+    "name": "Quibim",
+    "website": "https://quibim.ai",
+    "description": "Software that measures disease in medical scans for hospitals and drug trials.",
+    "industry": "Healthtech",
+    "city": "Valencia",
+    "region": "Valencia",
+    "country": "Spain",
+    "address": "Valencia, Spain",
+    "latitude": 39.47391,
+    "longitude": -0.37966,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://quibim.ai/contact/",
+      "https://quibim.ai/newsroom/news-and-press-releases/quibim-the-only-healthtech-selected-by-new-york-for-its-strategic-ai-program/",
+      "https://quibim.ai/about/meet-the-team/",
+      "https://www.geonames.org/2509954/"
+    ]
+  },
+  {
+    "id": "quobly.io",
+    "name": "Quobly",
+    "website": "https://www.quobly.io",
+    "description": "Builds quantum computers from silicon spin qubits.",
+    "industry": "Hardware",
+    "city": "Grenoble",
+    "region": "Auvergne-Rhône-Alpes",
+    "country": "France",
+    "address": "Grenoble, Auvergne-Rhône-Alpes, France",
+    "latitude": 45.17869,
+    "longitude": 5.71479,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.quobly.io/contact/",
+      "https://www.quobly.io/press-releases/quobly-expands-series-a-to-e140-million-152-million-to-accelerate-commercialization-of-its-silicon-based-quantum-computer/",
+      "https://www.quobly.io/press-releases/nomination-philippe-delmas-former-airbus-vp-takes-over-as-chairman-of-the-board-of-directors-of-quobly/",
+      "https://www.geonames.org/3014728/"
+    ],
+    "founded": 2022
   },
   {
     "name": "Ramp",
@@ -2612,6 +5084,72 @@
     "precision": "city"
   },
   {
+    "id": "reelo.io",
+    "name": "Reelo",
+    "website": "https://reelo.io",
+    "description": "Loyalty, customer data and marketing software for restaurants and cafes.",
+    "industry": "SaaS",
+    "city": "Ahmedabad",
+    "region": "Gujarat",
+    "country": "India",
+    "address": "Ahmedabad, Gujarat, India",
+    "latitude": 23.02579,
+    "longitude": 72.58727,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://reelo.io/careers/",
+      "https://www.indianstartuptimes.com/startup-deep-dive/reelo-deep-dive/",
+      "https://reelo.io/about-us/",
+      "https://www.geonames.org/1279233/"
+    ]
+  },
+  {
+    "id": "relaypro.com",
+    "name": "Relay",
+    "website": "https://relaypro.com",
+    "description": "Push-to-talk smart radios and AI software for frontline workers.",
+    "industry": "Hardware",
+    "city": "Raleigh",
+    "region": "North Carolina",
+    "country": "United States",
+    "address": "Raleigh, North Carolina, United States",
+    "latitude": 35.7721,
+    "longitude": -78.63861,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.packagingdive.com/news/international-paper-relay-smart-radios-investment/872903/",
+      "https://siliconangle.com/2026/09/30/smart-radio-startup-relay-raises-36m-in-funding-to-help-businesses-capture-intelligence-from-frontline-workers/",
+      "https://relaypro.com/about-us/",
+      "https://www.geonames.org/4487042/"
+    ]
+  },
+  {
+    "id": "respond.io",
+    "name": "respond.io",
+    "website": "https://respond.io",
+    "description": "Gives businesses one inbox for customer chats, calls and AI agents.",
+    "industry": "SaaS",
+    "city": "Kuala Lumpur",
+    "region": "Kuala Lumpur",
+    "country": "Malaysia",
+    "address": "Kuala Lumpur, Malaysia",
+    "latitude": 3.1412,
+    "longitude": 101.68653,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://respond.io/about",
+      "https://respond.io/blog/respond-io-raises-62-million-series-b",
+      "https://www.geonames.org/1735161/"
+    ],
+    "founded": 2017
+  },
+  {
     "name": "Revolut",
     "website": "https://revolut.com",
     "description": "Offers app-based accounts, transfers and currency exchange.",
@@ -2702,6 +5240,28 @@
     "precision": "city"
   },
   {
+    "id": "samdesk.io",
+    "name": "Samdesk",
+    "website": "https://www.samdesk.io",
+    "description": "AI platform that spots breaking crises and alerts security teams.",
+    "industry": "AI",
+    "city": "Edmonton",
+    "region": "Alberta",
+    "country": "Canada",
+    "address": "Edmonton, Alberta, Canada",
+    "latitude": 53.55014,
+    "longitude": -113.46871,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://samsters.bamboohr.com/careers/130/detail",
+      "https://thelogic.co/news/samdesk-buy-canadian-not-working/",
+      "https://www.samdesk.io/leadership",
+      "https://www.geonames.org/5946768/"
+    ]
+  },
+  {
     "name": "Sarvam AI",
     "website": "https://www.sarvam.ai",
     "description": "Builds language models and speech technology for Indian languages.",
@@ -2722,6 +5282,52 @@
     "verified": "2026-12-24",
     "precision": "city",
     "logo": "https://www.sarvam.ai/favicon-96.png"
+  },
+  {
+    "id": "satispay.com",
+    "name": "Satispay",
+    "website": "https://www.satispay.com",
+    "description": "Mobile app for payments, savings, investing and employee benefits in Italy.",
+    "industry": "Fintech",
+    "city": "Milan",
+    "region": "Lombardy",
+    "country": "Italy",
+    "address": "Milan, Lombardy, Italy",
+    "latitude": 45.46427,
+    "longitude": 9.18951,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.satispay.com/it-it/lavorare-in-satispay/",
+      "https://en.ilsole24ore.com/art/satispay-capital-increase-of-up-to-120-million-AIpOnfbD",
+      "https://it.wikipedia.org/wiki/Satispay",
+      "https://www.geonames.org/3173435/"
+    ],
+    "founded": 2013
+  },
+  {
+    "id": "satsure.co",
+    "name": "SatSure",
+    "website": "https://www.satsure.co",
+    "description": "Turns satellite imagery into decision tools for farming, banking and infrastructure.",
+    "industry": "Space",
+    "city": "Bengaluru",
+    "region": "Karnataka",
+    "country": "India",
+    "address": "Bengaluru, Karnataka, India",
+    "latitude": 12.97194,
+    "longitude": 77.59369,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.satsure.co/contact-us/",
+      "https://www.newsbytesapp.com/news/business/bengalurus-satsure-raises-rs60cr-series-b-at-rs870cr-valuation/tldr",
+      "https://inc42.com/company/satsure/",
+      "https://www.geonames.org/1277333/"
+    ],
+    "founded": 2017
   },
   {
     "name": "Scalable Capital",
@@ -2768,6 +5374,51 @@
     "precision": "city"
   },
   {
+    "id": "sensedia.com",
+    "name": "Sensedia",
+    "website": "https://www.sensedia.com",
+    "description": "API management and AI gateway platform for large enterprises.",
+    "industry": "Developer tools",
+    "city": "Campinas",
+    "region": "São Paulo",
+    "country": "Brazil",
+    "address": "Campinas, São Paulo, Brazil",
+    "latitude": -22.90556,
+    "longitude": -47.06083,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.sensedia.com/about-us",
+      "https://www.prnewswire.com/br/comunicados-para-a-imprensa/sensedia-e-reconhecida-como-lider-no-gartner-magic-quadrant-2026-para-gerenciamento-de-apis-302897347.html",
+      "https://www.geonames.org/3467865/"
+    ],
+    "founded": 2007
+  },
+  {
+    "id": "sereact.ai",
+    "name": "Sereact",
+    "website": "https://sereact.ai",
+    "description": "Makes AI software that lets robots pick and handle unfamiliar items.",
+    "industry": "Robotics",
+    "city": "Stuttgart",
+    "region": "Baden-Wurttemberg",
+    "country": "Germany",
+    "address": "Stuttgart, Baden-Wurttemberg, Germany",
+    "latitude": 48.78232,
+    "longitude": 9.17702,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://sereact.ai/posts/closed-training-loop-returns-handling",
+      "https://tech.eu/2026/07/20/zalando-joins-sereacts-116m-series-b-to-accelerate-ai-powered-warehouse-automation/",
+      "https://sereact.ai/posts/series-b",
+      "https://www.geonames.org/2825297/"
+    ],
+    "founded": 2021
+  },
+  {
     "name": "ShareChat",
     "website": "https://sharechat.com",
     "description": "Runs a social network for posts and short videos in Indian languages.",
@@ -2789,6 +5440,51 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "shikho.com",
+    "name": "Shikho",
+    "website": "https://shikho.com",
+    "description": "Runs a Bangla learning app with courses, exams and AI study tools.",
+    "industry": "Education",
+    "city": "Dhaka",
+    "region": "Dhaka Division",
+    "country": "Bangladesh",
+    "address": "Dhaka, Dhaka Division, Bangladesh",
+    "latitude": 23.7104,
+    "longitude": 90.40744,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://shikho.freshteam.com/jobs/Q7tQZqONBrlW/software-engineer-backend",
+      "https://futurestartup.com/2026/11/08/shikho-announces-tk-8-75-crore-strategic-round-for-enterprise-expansion/",
+      "https://techcrunch.com/2021/07/27/shikho-an-edtech-startup-focused-on-bangladeshs-students-gets-1-3m-seed/",
+      "https://www.geonames.org/1185241/"
+    ],
+    "founded": 2019
+  },
+  {
+    "id": "shopback.com",
+    "name": "ShopBack",
+    "website": "https://www.shopback.com",
+    "description": "Runs a cashback and rewards app for online and in-store shopping.",
+    "industry": "E-commerce",
+    "city": "Singapore",
+    "region": "Singapore",
+    "country": "Singapore",
+    "address": "Singapore",
+    "latitude": 1.28967,
+    "longitude": 103.85007,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://en.wikipedia.org/wiki/ShopBack",
+      "https://fintechnews.sg/129676/payments/shopback-profit-2025/",
+      "https://www.geonames.org/1880252/"
+    ],
+    "founded": 2014
   },
   {
     "name": "Sierra",
@@ -2858,6 +5554,51 @@
     "precision": "city"
   },
   {
+    "id": "skydrive.co.jp",
+    "name": "SkyDrive",
+    "website": "https://skydrive.co.jp",
+    "description": "Compact electric vertical take-off aircraft for short urban flights.",
+    "industry": "Mobility",
+    "city": "Toyota",
+    "region": "Aichi",
+    "country": "Japan",
+    "address": "Toyota, Aichi, Japan",
+    "latitude": 35.08333,
+    "longitude": 137.15,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://skydrive.co.jp/en/company/",
+      "https://skydrive.co.jp/en/news/73352/",
+      "https://skydrive.co.jp/en/our-story/",
+      "https://www.geonames.org/1849814/"
+    ],
+    "founded": 2018
+  },
+  {
+    "id": "skyroot.in",
+    "name": "Skyroot Aerospace",
+    "website": "https://www.skyroot.in",
+    "description": "Builds rockets that carry small satellites into orbit.",
+    "industry": "Space",
+    "city": "Hyderabad",
+    "region": "Telangana",
+    "country": "India",
+    "address": "Hyderabad, Telangana, India",
+    "latitude": 17.38405,
+    "longitude": 78.45636,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.skyroot.in/about-skyroot",
+      "https://techcrunch.com/2026/05/07/indias-first-space-tech-unicorn-emerges-as-skyroot-gears-up-for-orbital-launch/",
+      "https://www.geonames.org/1269843/"
+    ],
+    "founded": 2018
+  },
+  {
     "name": "SmartHR",
     "website": "https://smarthr.jp",
     "description": "Digitizes employee records and HR paperwork.",
@@ -2880,6 +5621,97 @@
     "precision": "city"
   },
   {
+    "id": "solarsquare.in",
+    "name": "SolarSquare",
+    "website": "https://www.solarsquare.in",
+    "description": "Designs, installs and maintains rooftop solar systems for homes in India.",
+    "industry": "Climate",
+    "city": "Mumbai",
+    "region": "Maharashtra",
+    "country": "India",
+    "address": "Mumbai, Maharashtra, India",
+    "latitude": 19.07283,
+    "longitude": 72.88261,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.solarsquare.in/contact-us/",
+      "https://entrackr.com/decoding/decoding-solarsquare-valued-at-470-mn-after-series-c-co-founders-retain-275-stake-12130732",
+      "https://www.mercomindia.com/solarsquare-raises-53-million-in-series-c-funding-round",
+      "https://www.geonames.org/1275339/"
+    ],
+    "founded": 2015
+  },
+  {
+    "id": "solink.com",
+    "name": "Solink",
+    "website": "https://solink.com",
+    "description": "Cloud software that analyses security-camera video for shops and restaurants.",
+    "industry": "AI",
+    "city": "Ottawa",
+    "region": "Ontario",
+    "country": "Canada",
+    "address": "Ottawa, Ontario, Canada",
+    "latitude": 45.41117,
+    "longitude": -75.69812,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://solink.com/contact-us/",
+      "https://betakit.com/solink-raises-more-than-100-million-usd-to-help-physical-stores-keep-an-eye-on-their-business/",
+      "https://betakit.com/video-surveillance-software-startup-solink-raises-23-million-cad-series-b-round/",
+      "https://www.geonames.org/6094817/"
+    ]
+  },
+  {
+    "id": "spaceforge.com",
+    "name": "Space Forge",
+    "website": "https://www.spaceforge.com",
+    "description": "Builds returnable satellites for making semiconductor materials in orbit.",
+    "industry": "Space",
+    "city": "Cardiff",
+    "region": "Wales",
+    "country": "United Kingdom",
+    "address": "Cardiff, Wales, United Kingdom",
+    "latitude": 51.48,
+    "longitude": -3.18,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.spaceforge.com/about-us",
+      "https://find-and-update.company-information.service.gov.uk/company/11646188",
+      "https://en.wikipedia.org/wiki/Space_Forge",
+      "https://www.geonames.org/2653822/"
+    ],
+    "founded": 2018
+  },
+  {
+    "id": "speechmatics.com",
+    "name": "Speechmatics",
+    "website": "https://www.speechmatics.com",
+    "description": "Provides speech recognition and voice AI software in over 50 languages.",
+    "industry": "AI",
+    "city": "Cambridge",
+    "region": "England",
+    "country": "United Kingdom",
+    "address": "Cambridge, England, United Kingdom",
+    "latitude": 52.2,
+    "longitude": 0.11667,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.speechmatics.com/ai-info",
+      "https://find-and-update.company-information.service.gov.uk/company/05697423",
+      "https://www.speechmatics.com/company/about-speechmatics",
+      "https://www.geonames.org/2653941/"
+    ],
+    "founded": 2006
+  },
+  {
     "name": "Spendesk",
     "website": "https://spendesk.com",
     "description": "Combines expense approvals, corporate cards and invoice management.",
@@ -2900,6 +5732,75 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "spotdraft.com",
+    "name": "SpotDraft",
+    "website": "https://www.spotdraft.com",
+    "description": "Contract drafting, review and management software with AI for legal teams.",
+    "industry": "SaaS",
+    "city": "Bengaluru",
+    "region": "Karnataka",
+    "country": "India",
+    "address": "Bengaluru, Karnataka, India",
+    "latitude": 12.97194,
+    "longitude": 77.59369,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.spotdraft.com/llm-info",
+      "https://techcrunch.com/2026/01/26/qualcomm-backs-spotdraft-to-scale-on-device-contract-ai-with-valuation-doubling-toward-400m/",
+      "https://www.spotdraft.com/blog/spotdraft-secures-54-million-to-lead-ai-contract-lifecycle-management",
+      "https://www.geonames.org/1277333/"
+    ],
+    "founded": 2017
+  },
+  {
+    "id": "stockx.com",
+    "name": "StockX",
+    "website": "https://stockx.com",
+    "description": "Online marketplace for authenticated sneakers, clothing, electronics and collectibles.",
+    "industry": "E-commerce",
+    "city": "Detroit",
+    "region": "Michigan",
+    "country": "United States",
+    "address": "Detroit, Michigan, United States",
+    "latitude": 42.33143,
+    "longitude": -83.04575,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://careers.stockx.com/impact",
+      "https://www.nasdaqprivatemarket.com/company/stockx/",
+      "https://en.wikipedia.org/wiki/StockX",
+      "https://www.geonames.org/4990729/"
+    ],
+    "founded": 2015
+  },
+  {
+    "id": "stord.com",
+    "name": "Stord",
+    "website": "https://www.stord.com",
+    "description": "Fulfilment centres and software that ship online orders for brands.",
+    "industry": "Logistics",
+    "city": "Atlanta",
+    "region": "Georgia",
+    "country": "United States",
+    "address": "Atlanta, Georgia, United States",
+    "latitude": 33.749,
+    "longitude": -84.38798,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.stord.com/careers",
+      "https://www.freightwaves.com/news/stord-400m-credit-facility-citi",
+      "https://www.stord.com/about",
+      "https://www.geonames.org/4180439/"
+    ],
+    "founded": 2015
   },
   {
     "name": "Stripe",
@@ -2945,6 +5846,28 @@
     "precision": "city"
   },
   {
+    "id": "sunking.com",
+    "name": "Sun King",
+    "website": "https://sunking.com",
+    "description": "Designs, sells and finances solar home systems for homes lacking reliable power.",
+    "industry": "Energy",
+    "city": "Nairobi",
+    "region": "Nairobi County",
+    "country": "Kenya",
+    "address": "Nairobi, Nairobi County, Kenya",
+    "latitude": -1.28333,
+    "longitude": 36.81667,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://mw.sunking.com/news/sun-king-opens-first-african-manufacturing-facility-in-kenya/",
+      "https://nairametrics.com/2026/10/08/african-startups-raise-260-3-million-as-top-10-account-for-85-5-in-september-2026/",
+      "https://sunking.com/about-us/?ats=1",
+      "https://www.geonames.org/184745/"
+    ]
+  },
+  {
     "name": "Suno",
     "website": "https://suno.com",
     "description": "Generates music from text prompts.",
@@ -2968,6 +5891,28 @@
     "logo": "https://cdn-o.suno.com/Logo-7.svg"
   },
   {
+    "id": "sunriserobotics.co",
+    "name": "Sunrise Robotics",
+    "website": "https://sunriserobotics.co",
+    "description": "Builds dual-arm robot cells, trained in simulation, for factory production lines.",
+    "industry": "Robotics",
+    "city": "Ljubljana",
+    "region": "Ljubljana",
+    "country": "Slovenia",
+    "address": "Ljubljana, Slovenia",
+    "latitude": 46.05108,
+    "longitude": 14.50513,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://sunriserobotics.co/about",
+      "https://www.therecursive.com/slovenian-sunrise-robotics-raises-eur34-5m-series-a-led-by-atomico/",
+      "https://www.geonames.org/3196359/"
+    ],
+    "founded": 2023
+  },
+  {
     "name": "Synthesia",
     "website": "https://synthesia.io",
     "description": "Creates narrated videos with digital presenters.",
@@ -2988,6 +5933,51 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "tablecheck.com",
+    "name": "TableCheck",
+    "website": "https://www.tablecheck.com",
+    "description": "Reservation, payment and guest management software for restaurants and hotels.",
+    "industry": "SaaS",
+    "city": "Tokyo",
+    "region": "Tokyo",
+    "country": "Japan",
+    "address": "Tokyo, Japan",
+    "latitude": 35.6895,
+    "longitude": 139.69171,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.tablecheck.com/en/join/company/",
+      "https://www.tablecheck.com/en/join/about-us/press/tablecheck/",
+      "https://www.tablecheck.com/en/join/about-us/team/",
+      "https://www.geonames.org/1850147/"
+    ],
+    "founded": 2011
+  },
+  {
+    "id": "tagaddod.com",
+    "name": "Tagaddod",
+    "website": "https://www.tagaddod.com",
+    "description": "Collects and traces used cooking oil for renewable fuel producers.",
+    "industry": "Climate",
+    "city": "Cairo",
+    "region": "Cairo",
+    "country": "Egypt",
+    "address": "Cairo, Egypt",
+    "latitude": 30.06263,
+    "longitude": 31.24967,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.tagaddod.com/",
+      "https://enterpriseam.com/egypt/2025/10/07/tagaddod-raises-usd-26-3-mn-to-support-regional-expansion/",
+      "https://www.geonames.org/360630/"
+    ],
+    "founded": 2013
   },
   {
     "name": "Tailscale",
@@ -3033,6 +6023,51 @@
     "precision": "city"
   },
   {
+    "id": "tarken.ag",
+    "name": "Tarken",
+    "website": "https://tarken.ag",
+    "description": "AI software for credit analysis, monitoring and collections in agribusiness.",
+    "industry": "Agtech",
+    "city": "Belo Horizonte",
+    "region": "Minas Gerais",
+    "country": "Brazil",
+    "address": "Belo Horizonte, Minas Gerais, Brazil",
+    "latitude": -19.92083,
+    "longitude": -43.93778,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://diariodocomercio.com.br/negocios/top-startups-belo-horizonte-linkedin/",
+      "https://techcrunch.com/2021/10/28/monashees-backs-grain-trading-startup-tarken/",
+      "https://www.geonames.org/3470127/"
+    ],
+    "founded": 2021
+  },
+  {
+    "id": "tx-inc.com",
+    "name": "Telexistence",
+    "website": "https://tx-inc.com",
+    "description": "AI robots that restock convenience store shelves and move goods in warehouses.",
+    "industry": "Robotics",
+    "city": "Tokyo",
+    "region": "Tokyo",
+    "country": "Japan",
+    "address": "Tokyo, Japan",
+    "latitude": 35.6895,
+    "longitude": 139.69171,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://tx-inc.com/en/blog/2026/11/19/12836/",
+      "https://jobs.lever.co/tx-inc.com/d1a8cbda-720d-4f8f-bc03-0939485c6a32",
+      "https://tx-inc.com/en/about/",
+      "https://www.geonames.org/1850147/"
+    ],
+    "founded": 2017
+  },
+  {
     "name": "Tenstorrent",
     "website": "https://tenstorrent.com",
     "description": "Designs AI processors and computing systems.",
@@ -3052,6 +6087,73 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "tether.to",
+    "name": "Tether",
+    "website": "https://tether.to",
+    "description": "Issues USDT, the dollar-pegged stablecoin, and a gold-backed token.",
+    "industry": "Fintech",
+    "city": "San Salvador",
+    "region": "San Salvador Department",
+    "country": "El Salvador",
+    "address": "San Salvador, San Salvador Department, El Salvador",
+    "latitude": 13.68935,
+    "longitude": -89.18718,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.sec.gov/Archives/edgar/data/1591588/000119312526212321/primary_doc.xml",
+      "https://www.theblock.co/newsletters/the-funding/2026-12-01-tether-ceo-paolo-ardoino-20-billion-investment-portfolio-whats-next-447630",
+      "https://en.wikipedia.org/wiki/Tether_Limited",
+      "https://www.geonames.org/3583361/"
+    ],
+    "founded": 2014
+  },
+  {
+    "id": "eplane.ai",
+    "name": "The ePlane Company",
+    "website": "https://www.eplane.ai",
+    "description": "Develops compact electric aircraft for air taxi, ambulance and cargo flights.",
+    "industry": "Mobility",
+    "city": "Chennai",
+    "region": "Tamil Nadu",
+    "country": "India",
+    "address": "Chennai, Tamil Nadu, India",
+    "latitude": 13.08784,
+    "longitude": 80.27847,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.eplane.ai/contact",
+      "https://www.businesstoday.in/latest/corporate/story/no-more-traffic-jams-this-indian-startups-electric-aircraft-moves-closer-to-flying-taxis-538966-2026-06-24",
+      "https://www.eplane.ai/about",
+      "https://www.geonames.org/1264527/"
+    ],
+    "founded": 2019
+  },
+  {
+    "id": "thndr.app",
+    "name": "Thndr",
+    "website": "https://thndr.app",
+    "description": "Investing app for Egyptian stocks, gold and mutual funds.",
+    "industry": "Fintech",
+    "city": "Cairo",
+    "region": "Cairo",
+    "country": "Egypt",
+    "address": "Cairo, Egypt",
+    "latitude": 30.06263,
+    "longitude": 31.24967,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.wamda.com/en/2025/05/egypt-thndr-raises-15-7-million-expand-digital-investment-offerings",
+      "https://enterpriseam.com/egypt/2026/11/17/thndrs-ahmad-hammouda-on-why-the-app-wants-to-make-the-listings-it-trades/",
+      "https://www.geonames.org/360630/"
+    ]
   },
   {
     "name": "Tines",
@@ -3099,6 +6201,29 @@
     "logo": "https://tipalti.com/wp-content/uploads/2023/06/Tipalti-Logo_DarkBlue.png"
   },
   {
+    "id": "trytoku.com",
+    "name": "Toku",
+    "website": "https://trytoku.com",
+    "description": "Software that automates recurring billing, collections and payments for Latin American companies.",
+    "industry": "Fintech",
+    "city": "Santiago",
+    "region": "Santiago Metropolitan",
+    "country": "Chile",
+    "address": "Santiago, Santiago Metropolitan, Chile",
+    "latitude": -33.45694,
+    "longitude": -70.64827,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://forbes.cl/negocios/2025-04-21/toku-logra-un-hito-en-latinoamerica-levanta-ronda-de-48-millones-de-dolares-el-mayor-monto-para-una-startup-liderada-por-una-mujer/",
+      "https://www.latamfintech.co/articles/fintech-chilena-toku-solicita-licencia-de-subadquirencia-ante-el-regulador-tras-reorganizar-su-estructura-empresarial",
+      "https://www.ycombinator.com/companies/toku",
+      "https://www.geonames.org/3871336/"
+    ],
+    "founded": 2020
+  },
+  {
     "name": "Toss",
     "website": "https://toss.im",
     "description": "Offers mobile financial services and payments.",
@@ -3119,6 +6244,29 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "totersapp.com",
+    "name": "Toters",
+    "website": "https://www.totersapp.com",
+    "description": "Delivers meals, groceries and shop orders through an app in Lebanon and Iraq.",
+    "industry": "Logistics",
+    "city": "Beirut",
+    "region": "Beirut",
+    "country": "Lebanon",
+    "address": "Beirut, Lebanon",
+    "latitude": 33.89332,
+    "longitude": 35.50157,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.totersapp.com/careers",
+      "https://dealroom.co/companies/toters/",
+      "https://www.totersapp.com/news-media",
+      "https://www.geonames.org/276781/"
+    ],
+    "founded": 2017
   },
   {
     "name": "Trade Republic",
@@ -3143,6 +6291,51 @@
     "precision": "city"
   },
   {
+    "id": "trella.app",
+    "name": "Trella",
+    "website": "https://www.trella.app",
+    "description": "Digital freight marketplace matching shippers with truck carriers in Egypt and the Gulf.",
+    "industry": "Logistics",
+    "city": "Cairo",
+    "region": "Cairo",
+    "country": "Egypt",
+    "address": "Cairo, Egypt",
+    "latitude": 30.06263,
+    "longitude": 31.24967,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://careers.trella.app/locations",
+      "https://www.wamda.com/en/2026/11/egypt-trella-raises-22-million-pre-series-c-led-beltone-vc-vkav",
+      "https://www.geonames.org/360630/"
+    ],
+    "founded": 2019
+  },
+  {
+    "id": "trueanomaly.space",
+    "name": "True Anomaly",
+    "website": "https://www.trueanomaly.space",
+    "description": "Autonomous spacecraft and mission software for military space operations.",
+    "industry": "Space",
+    "city": "Centennial",
+    "region": "Colorado",
+    "country": "United States",
+    "address": "Centennial, Colorado, United States",
+    "latitude": 39.57916,
+    "longitude": -104.87692,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.trueanomaly.space/newsroom/true-anomaly-establishes-new-mission-operations-facility-in-colorado-springs-colorado",
+      "https://www.trueanomaly.space/newsroom/our-series-d-fundraise-650m-raised-to-accelerate-space-superiority-at-scale",
+      "https://www.trueanomaly.space/about-us",
+      "https://www.geonames.org/5416541/"
+    ],
+    "founded": 2022
+  },
+  {
     "name": "Trulioo",
     "website": "https://trulioo.com",
     "description": "Verifies customer and business identities.",
@@ -3163,6 +6356,94 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "turaco.insure",
+    "name": "Turaco",
+    "website": "https://turaco.insure",
+    "description": "Low-cost health, life and asset insurance sold through banks, lenders and apps.",
+    "industry": "Fintech",
+    "city": "Nairobi",
+    "region": "Nairobi County",
+    "country": "Kenya",
+    "address": "Nairobi, Nairobi County, Kenya",
+    "latitude": -1.28333,
+    "longitude": 36.81667,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://turaco.insure/contact",
+      "https://weetracker.com/2026/09/27/turaco-investment-3if-ventures-africa-insurance/",
+      "https://www.geonames.org/184745/"
+    ],
+    "founded": 2019
+  },
+  {
+    "id": "turbine.ai",
+    "name": "Turbine",
+    "website": "https://turbine.ai",
+    "description": "Simulates cell behaviour with AI to guide drug discovery experiments.",
+    "industry": "Biotech",
+    "city": "Budapest",
+    "region": "Budapest",
+    "country": "Hungary",
+    "address": "Budapest, Hungary",
+    "latitude": 47.49835,
+    "longitude": 19.04045,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://turbine.ai/press-kit/",
+      "https://turbine.ai/news/turbine-25-million-series-b-virtual-biology-pharma/",
+      "https://www.geonames.org/3054643/"
+    ],
+    "founded": 2016
+  },
+  {
+    "id": "upsiderobotics.com",
+    "name": "Upside Robotics",
+    "website": "https://upsiderobotics.com",
+    "description": "Solar-powered field robots that feed corn plants small, precise doses of fertilizer.",
+    "industry": "Agtech",
+    "city": "Waterloo",
+    "region": "Ontario",
+    "country": "Canada",
+    "address": "Waterloo, Ontario, Canada",
+    "latitude": 43.4668,
+    "longitude": -80.51639,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://techcrunch.com/2026/02/11/upside-robotics-is-reducing-fertilizer-use-and-waste-in-corn-crops/",
+      "https://www.geonames.org/6176823/"
+    ],
+    "founded": 2024
+  },
+  {
+    "id": "vana.gt",
+    "name": "Vana",
+    "website": "https://www.vana.gt",
+    "description": "Lending app offering small digital loans to people underserved by banks.",
+    "industry": "Fintech",
+    "city": "Guatemala City",
+    "region": "Guatemala",
+    "country": "Guatemala",
+    "address": "Guatemala City, Guatemala",
+    "latitude": 14.64072,
+    "longitude": -90.51327,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.vana.gt/",
+      "https://www.revistaeyn.com/empresasymanagement/luis-marinelli-como-escalar-el-credito-digital-en-centroamerica-con-exito-GK32922444",
+      "https://web.vana.gt/sobre-nosotros",
+      "https://www.geonames.org/3598132/"
+    ],
+    "founded": 2018
   },
   {
     "name": "VAST Data",
@@ -3210,6 +6491,50 @@
     "precision": "city"
   },
   {
+    "id": "vention.com",
+    "name": "Vention",
+    "website": "https://vention.com",
+    "description": "Online software and modular hardware for designing and running factory automation.",
+    "industry": "Robotics",
+    "city": "Montreal",
+    "region": "Quebec",
+    "country": "Canada",
+    "address": "Montreal, Quebec, Canada",
+    "latitude": 45.50884,
+    "longitude": -73.58781,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://vention.com/company/careers",
+      "https://betakit.com/montreal-industrial-ai-scaleup-vention-raises-110-million-usd-series-d/",
+      "https://www.geonames.org/6077243/"
+    ],
+    "founded": 2016
+  },
+  {
+    "id": "venusaero.com",
+    "name": "Venus Aerospace",
+    "website": "https://www.venusaero.com",
+    "description": "Rotating detonation rocket engines for defence, space and high-speed flight.",
+    "industry": "Space",
+    "city": "Houston",
+    "region": "Texas",
+    "country": "United States",
+    "address": "Houston, Texas, United States",
+    "latitude": 29.76328,
+    "longitude": -95.36327,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.venusaero.com/newsroom/venus-aerospace-raises-91m-series-b",
+      "https://techcrunch.com/2026/07/08/venus-aerospace-raises-90m-series-b-to-build-a-new-kind-of-rocket-engine/",
+      "https://www.geonames.org/4699066/"
+    ],
+    "founded": 2020
+  },
+  {
     "name": "Vercel",
     "website": "https://vercel.com",
     "description": "Hosts web applications and automates frontend deployments.",
@@ -3232,6 +6557,28 @@
     "precision": "city"
   },
   {
+    "id": "verda.com",
+    "name": "Verda",
+    "website": "https://verda.com",
+    "description": "GPU cloud and inference services for teams building and running AI models.",
+    "industry": "Cloud",
+    "city": "Helsinki",
+    "region": "Uusimaa",
+    "country": "Finland",
+    "address": "Helsinki, Uusimaa, Finland",
+    "latitude": 60.16952,
+    "longitude": 24.93545,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://thenextweb.com/news/finnish-ai-cloud-company-verda-raises-189m-and-it-is-now-the-latest-unicorn-in-europe",
+      "https://verda.com/company",
+      "https://www.geonames.org/658225/"
+    ],
+    "founded": 2020
+  },
+  {
     "name": "Verkada",
     "website": "https://verkada.com",
     "description": "Connects physical security cameras and access controls.",
@@ -3252,6 +6599,29 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "verticalcompute.com",
+    "name": "Vertical Compute",
+    "website": "https://verticalcompute.com",
+    "description": "Chiplets that stack dense magnetic memory directly on top of AI processors.",
+    "industry": "Hardware",
+    "city": "Louvain-la-Neuve",
+    "region": "Wallonia",
+    "country": "Belgium",
+    "address": "Louvain-la-Neuve, Wallonia, Belgium",
+    "latitude": 50.66829,
+    "longitude": 4.61443,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.imec-int.com/en/press/vertical-compute-new-imec-spin-raises-eu20-million-revolutionize-future-ai-computing",
+      "https://bits-chips.com/article/vertical-compute-raises-e57m-for-high-density-ai-memory-chiplets/",
+      "https://verticalcompute.com/about/",
+      "https://www.geonames.org/2792073/"
+    ],
+    "founded": 2024
   },
   {
     "name": "Vestiaire Collective",
@@ -3341,6 +6711,50 @@
     "precision": "city"
   },
   {
+    "id": "walkover.in",
+    "name": "Walkover",
+    "website": "https://walkover.in",
+    "description": "Makes business messaging, workflow automation and accounting software, including MSG91.",
+    "industry": "SaaS",
+    "city": "Indore",
+    "region": "Madhya Pradesh",
+    "country": "India",
+    "address": "Indore, Madhya Pradesh, India",
+    "latitude": 22.71792,
+    "longitude": 75.8333,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://walkover.in/about",
+      "https://walkover.in/",
+      "https://www.geonames.org/1269743/"
+    ],
+    "founded": 2010
+  },
+  {
+    "id": "wave.com",
+    "name": "Wave",
+    "website": "https://www.wave.com",
+    "description": "Mobile money app for cheap transfers, bill payments and cash deposits across Africa.",
+    "industry": "Fintech",
+    "city": "Dakar",
+    "region": "Dakar",
+    "country": "Senegal",
+    "address": "Dakar, Senegal",
+    "latitude": 14.6937,
+    "longitude": -17.44406,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://lepetitjournal.com/dakar/paiement-mobile-en-afrique-la-revolution-due-au-pingouin-461647",
+      "https://launchbaseafrica.com/2026/11/19/wave-breaks-an-11-year-regulatory-freeze-in-the-drc-to-take-on-telecom-giants/",
+      "https://www.geonames.org/2253354/"
+    ],
+    "founded": 2018
+  },
+  {
     "name": "Wayve",
     "website": "https://wayve.ai",
     "description": "Develops AI for autonomous driving.",
@@ -3408,6 +6822,49 @@
     "precision": "city"
   },
   {
+    "id": "widergy.com",
+    "name": "Widergy",
+    "website": "https://widergy.com",
+    "description": "Customer service software and AI agents for electricity, gas and water utilities.",
+    "industry": "Energy",
+    "city": "Buenos Aires",
+    "region": "Buenos Aires F.D.",
+    "country": "Argentina",
+    "address": "Buenos Aires, Buenos Aires F.D., Argentina",
+    "latitude": -34.61315,
+    "longitude": -58.37723,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.cancilleria.gob.ar/en/new-technologies/next-from-argentina-en/widergy",
+      "https://www.enter.co/startups/gustavo-casaforte-de-widergy-habla-sobre-ia-y-el-futuro-de-los-servicios-publicos-en-colombia/",
+      "https://www.geonames.org/3435910/"
+    ],
+    "founded": 2017
+  },
+  {
+    "id": "wordsmith.ai",
+    "name": "Wordsmith AI",
+    "website": "https://www.wordsmith.ai",
+    "description": "AI software that takes in, drafts and reviews work for in-house lawyers.",
+    "industry": "AI",
+    "city": "Edinburgh",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "address": "Edinburgh, Scotland, United Kingdom",
+    "latitude": 55.95206,
+    "longitude": -3.19648,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://www.uktech.news/legal/wordsmith-secures-over-52m-to-bring-legal-work-back-in-house-20260604",
+      "https://www.digit.fyi/edinburghs-wordsmith-ai-raises-70m-to-expand-globally/",
+      "https://www.geonames.org/2650225/"
+    ]
+  },
+  {
     "name": "Workato",
     "website": "https://workato.com",
     "description": "Connects business applications and automates workflows.",
@@ -3450,6 +6907,96 @@
     "status": "active-private",
     "verified": "2026-12-24",
     "precision": "city"
+  },
+  {
+    "id": "xrex.io",
+    "name": "XREX",
+    "website": "https://xrex.io",
+    "description": "Regulated crypto exchange, stablecoin payments for businesses and wallet tracing tools.",
+    "industry": "Fintech",
+    "city": "Taipei",
+    "region": "Taiwan",
+    "country": "Taiwan",
+    "address": "Taipei, Taiwan",
+    "latitude": 25.05306,
+    "longitude": 121.52639,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://xrex.io/tw/en/about/",
+      "https://xrex.io/blog/feature-story/celebrating-six-years-of-innovation-xrex-group-commences-succession-plan-and-expands-talent-recruitment-en/",
+      "https://xrex.io/blog/announcements/xrex-raises-17m-to-expand-fiat-currency-portfolio-and-partnerships/",
+      "https://www.geonames.org/1668341/"
+    ],
+    "founded": 2018
+  },
+  {
+    "id": "yalo.ai",
+    "name": "Yalo",
+    "website": "https://www.yalo.ai",
+    "description": "AI sales agents that let brands sell and take orders through chat apps.",
+    "industry": "Enterprise software",
+    "city": "Mexico City",
+    "region": "Mexico City",
+    "country": "Mexico",
+    "address": "Mexico City, Mexico",
+    "latitude": 19.42847,
+    "longitude": -99.12766,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://builtin.com/company/yalo",
+      "https://dplnews.com/yalo-lanza-oris-primer-agente-de-ventas-ia-mexico-latam/",
+      "https://www.yalo.ai/compania",
+      "https://www.geonames.org/3530597/"
+    ],
+    "founded": 2016
+  },
+  {
+    "id": "yassir.com",
+    "name": "Yassir",
+    "website": "https://yassir.com",
+    "description": "App offering rides, meal and grocery delivery, and payments, mainly in North Africa.",
+    "industry": "Mobility",
+    "city": "Algiers",
+    "region": "Algiers",
+    "country": "Algeria",
+    "address": "Algiers, Algeria",
+    "latitude": 36.73225,
+    "longitude": 3.08746,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://dealroom.co/companies/yassir/",
+      "https://www.wamda.com/2026/03/algeria-yassir-expands-adtech-kawarizmi-acquisition",
+      "https://www.geonames.org/2507480/"
+    ],
+    "founded": 2017
+  },
+  {
+    "id": "zanskar.com",
+    "name": "Zanskar",
+    "website": "https://zanskar.com",
+    "description": "Finds hidden geothermal resources with AI and develops power plants to use them.",
+    "industry": "Energy",
+    "city": "Salt Lake City",
+    "region": "Utah",
+    "country": "United States",
+    "address": "Salt Lake City, Utah, United States",
+    "latitude": 40.76078,
+    "longitude": -111.89105,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://zanskar.com/contact/",
+      "https://www.utahbusiness.com/industry/2026/12/22/utah-biggest-funding-raises-2026-ai-renewable-energy-fintech-defense/",
+      "https://zanskargeothermal.substack.com/p/zanskar-raises-115m-series-c-following",
+      "https://www.geonames.org/5780993/"
+    ]
   },
   {
     "name": "Zepto",
@@ -3511,6 +7058,28 @@
     "verified": "2026-12-24",
     "precision": "city",
     "logo": "https://zerodha.com/static/images/logo.svg"
+  },
+  {
+    "id": "ziina.com",
+    "name": "Ziina",
+    "website": "https://ziina.com",
+    "description": "App for people and businesses in the UAE to send and receive money.",
+    "industry": "Fintech",
+    "city": "Dubai",
+    "region": "Dubai",
+    "country": "United Arab Emirates",
+    "address": "Dubai, United Arab Emirates",
+    "latitude": 25.07725,
+    "longitude": 55.30927,
+    "precision": "city",
+    "status": "active-private",
+    "verified": "2026-12-25",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Ziina",
+      "https://techstartups.com/2026/11/30/dubai-fintech-startup-ziina-raises-52m-in-series-b-funding-after-18x-revenue-growth/",
+      "https://www.geonames.org/292223/"
+    ],
+    "founded": 2020
   },
   {
     "name": "Zoho",

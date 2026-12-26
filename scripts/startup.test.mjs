@@ -68,3 +68,25 @@ test("the tiled globe has no country edges spanning the date line", async () => 
     await server.close();
   }
 });
+
+test("Dakar rejects far-side markers and accepts wrapped coordinates", async () => {
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { sameLocation } = await server.ssrLoadModule(
+      "/src/components/globe/visibility.ts",
+    );
+    const surface = { lng: -17.44, lat: 14.69 };
+    for (const [longitude, latitude] of [[126.98, 37.56], [121.56, 25.03], [114.17, 22.32]]) {
+      assert.equal(sameLocation(surface, { longitude, latitude }), false);
+    }
+    const wave = { longitude: -17.44, latitude: 14.69 };
+    assert.ok(sameLocation(surface, wave));
+    assert.ok(sameLocation({ ...surface, lng: 342.56 }, wave));
+    assert.equal(sameLocation({ ...surface, lat: NaN }, wave), false);
+  } finally {
+    await server.close();
+  }
+});

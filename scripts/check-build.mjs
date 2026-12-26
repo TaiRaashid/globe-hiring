@@ -20,3 +20,17 @@ assert.ok(
   "Globe does not reference the emitted worker",
 );
 console.log("Verified MapLibre worker and production bundle reference");
+
+const dist = new URL("../dist/", import.meta.url);
+const headers = readFileSync(new URL("_headers", dist), "utf8");
+assert.ok(headers.includes("frame-ancestors 'none'"), "Missing framing policy");
+assert.ok(headers.includes("X-Content-Type-Options: nosniff"), "Missing nosniff");
+for (const name of readdirSync(dist, { recursive: true })) {
+  const parts = name.split(/[\\/]/);
+  assert.ok(
+    !parts.some((part) =>
+      /^(?:\.env(?:\..*)?|\.git|\.cache|orbit_jobs|state|evidence|(?:jobs|review|changes|coverage|companies\.new|validation-report)\.json|.*\.(?:pem|key|sqlite3?|dump|zip|xlsx))$/i.test(part),
+    ),
+    "Unexpected private file in build: " + name,
+  );
+}
