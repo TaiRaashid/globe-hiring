@@ -602,3 +602,14 @@ section {
 .pin,.pin:hover{left:0;top:0;will-change:transform;contain:layout style}
 .orbit-earth {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .vector > svg {position:relative;display:block}
+
+header nav {display:flex;gap:3px;background:var(--bg);padding:3px;border-radius:12px;margin-right:auto}
+header nav button {font-size:14px;border-radius:9px;padding:7px 16px;font-weight:600}
+header nav button[aria-pressed=true]{background:var(--panel);color:var(--mint);box-shadow:0 1px 4px #0002}
+.jobs-shell {grid-area:2/1/-1/-1;min-width:0;z-index:10;background:var(--bg);overflow:hidden}
+@media(max-width:740px){
+  header:has(nav) {gap:5px;padding:0 8px}
+  header:has(nav) h1 {font-size:17px}
+  header:has(nav) .source-link {display:none}
+  header nav button {font-size:13px;padding:7px 9px}
+}

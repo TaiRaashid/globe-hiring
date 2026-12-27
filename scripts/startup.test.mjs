@@ -90,3 +90,33 @@ test("Dakar rejects far-side markers and accepts wrapped coordinates", async () 
     await server.close();
   }
 });
+
+test("job search sends filters, supports cancellation and rejects unsafe links", async (t) => {
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+    define: {
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("https://example.test"),
+      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify("sb_publishable_demo"),
+    },
+  });
+  t.after(() => server.close());
+  const { searchJobs, jobsEnabled } = await server.ssrLoadModule("/src/jobs.ts");
+  assert.equal(jobsEnabled, true);
+  const query = { q: "engineer", remote_only: true, india_only: true, page: 1 };
+  const row = {
+    id: "1", title: "Engineer", company: "Example", verified: "2026-12-26",
+    apply_url: "https://example.test/apply", source_url: "https://example.test/job",
+  };
+  const request = t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url.pathname, "/rest/v1/rpc/orbit_search_jobs");
+    assert.deepEqual(JSON.parse(options.body), query);
+    options.signal.throwIfAborted();
+    return Response.json([row]);
+  });
+  assert.equal(request.mock.callCount(), 0);
+  assert.deepEqual(await searchJobs(query), [row]);
+  await assert.rejects(searchJobs(query, AbortSignal.abort()), {name:"AbortError"});
+  row.source_url = "javascript:void(0)";
+  await assert.rejects(searchJobs(query), /Invalid listing/);
+});
