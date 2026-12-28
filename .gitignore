@@ -55,3 +55,6 @@ coverage.json
 changes.json
 companies.new.json
 validation-report.json
+
+__pycache__/
+orbit-review/
