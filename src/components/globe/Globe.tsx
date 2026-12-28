@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from "react";
-import CanvasGlobe from "./CanvasGlobe";
+
 import type { GlobeProps } from "./types";
 
+const CanvasGlobe = lazy(() => import("./CanvasGlobe"));
 const MapLibreGlobe = lazy(() => import("./MapLibreGlobe"));
 
 class RendererBoundary extends Component<{
@@ -20,18 +21,21 @@ class RendererBoundary extends Component<{
 export default function Globe(props: GlobeProps) {
   const [failed, setFailed] = useState(false);
   const fallback = <CanvasGlobe {...props} />;
-  if (failed) return fallback;
   return (
-    <RendererBoundary fallback={fallback}>
-      <Suspense
-        fallback={
-          <p role="status" className="error">
-            Loading globe…
-          </p>
-        }
-      >
-        <MapLibreGlobe {...props} onUnavailable={setFailed} />
-      </Suspense>
-    </RendererBoundary>
+    <Suspense
+      fallback={
+        <p role="status" className="error">
+          Loading globe…
+        </p>
+      }
+    >
+      <RendererBoundary fallback={fallback}>
+        {failed ? (
+          fallback
+        ) : (
+          <MapLibreGlobe {...props} onUnavailable={setFailed} />
+        )}
+      </RendererBoundary>
+    </Suspense>
   );
 }

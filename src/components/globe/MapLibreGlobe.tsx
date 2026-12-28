@@ -120,9 +120,21 @@ export default function MapLibreGlobe({
           center: map.getCenter().toArray(),
           zoom: map.getZoom(),
         };
+        const targetZoom = active ? 11.8 : 10.3;
+        // Skip transient regional tiles on long flights. The bundled land
+        // layer stays visible. Stopping a flight also triggers moveend.
+        if (map.getZoom() < 4) {
+          const current = map;
+          current.stop();
+          current.setLayerZoomRange("details", Math.floor(targetZoom) - 1, 24);
+          current.once("moveend", () => {
+            if (current.getLayer("details"))
+              current.setLayerZoomRange("details", 4, 24);
+          });
+        }
         map.flyTo({
           center: [focus.longitude, focus.latitude],
-          zoom: active ? 11.8 : 10.3,
+          zoom: targetZoom,
           pitch: active ? 28 : 0,
           bearing: 0,
           duration: map.getZoom() < 5 ? 2050 : 1250,

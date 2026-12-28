@@ -1,0 +1,237 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  MapPin,
+  Search,
+  Globe2,
+  Check,
+} from "lucide-react";
+import type { Company } from "./company";
+import Badge from "./Badge";
+import { type Job, searchJobs, pageSize } from "./jobs";
+import "./jobs.css";
+
+type Props = { companies: Company[]; onLocate: (c: Company) => void };
+const defaults = { q: "", remote_only: false, india_only: false, kind: "" };
+type Filters = typeof defaults;
+function label(value: string) {
+  return !value || value === "unknown" ? "" : value.replaceAll("_", " ");
+}
+
+export default function Jobs(props: Props) {
+  const [filters, set] = useState(defaults);
+  return (
+    <div className="job-board">
+      <div className="job-tools">
+        <label>
+          <Search size={19} />
+          <input
+            type="search"
+            aria-label="Search jobs"
+            maxLength={100}
+            placeholder="Role, skill, company or city"
+            value={filters.q}
+            onChange={(e) => set({ ...filters, q: e.target.value })}
+          />
+        </label>
+        <div className="job-filters">
+          <select
+            aria-label="Employment type"
+            value={filters.kind}
+            onChange={(e) => set({ ...filters, kind: e.target.value })}
+          >
+            <option value="">All types</option>
+            <option value="full-time">Full-time</option>
+            <option value="internship">Internship</option>
+            <option value="contract">Contract</option>
+            <option value="part-time">Part-time</option>
+            <option value="temporary">Temporary</option>
+            <option value="other">Other</option>
+            <option value="unknown">Unspecified</option>
+          </select>
+          {(["remote_only", "india_only"] as const).map((k) => (
+            <button
+              key={k}
+              aria-pressed={filters[k]}
+              onClick={() => set({ ...filters, [k]: !filters[k] })}
+            >
+              {filters[k] && <Check size={14} />}
+              {k === "remote_only" ? "Remote" : "Open to India"}
+            </button>
+          ))}
+          <button onClick={() => set(defaults)}>Reset</button>
+        </div>
+      </div>
+      <Results key={JSON.stringify(filters)} filters={filters} {...props} />
+    </div>
+  );
+}
+
+function Results({
+  filters,
+  companies,
+  onLocate,
+}: Props & { filters: Filters }) {
+  const [jobs, update] = useState<Job[]>([]);
+  const [selected, select] = useState<Job | null>(null);
+  const [page, paginate] = useState(0);
+  const [status, setStatus] = useState<"loading" | "error" | "done" | "more">(
+    "loading",
+  );
+  const back = useRef<HTMLButtonElement>(null);
+  const last = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (status !== "loading") return;
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      async () => {
+        try {
+          const rows = await searchJobs(
+            {
+              ...filters,
+              q: filters.q.trim(),
+              kind: filters.kind || null,
+              page,
+            },
+            controller.signal,
+          );
+          if (controller.signal.aborted) return;
+          update((old) => [
+            ...new Map([...old, ...rows].map((j) => [j.id, j])).values(),
+          ]);
+          setStatus(rows.length === pageSize ? "more" : "done");
+        } catch {
+          if (!controller.signal.aborted) setStatus("error");
+        }
+      },
+      !page && filters.q ? 300 : 0,
+    );
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [filters, page, status]);
+  const job = selected ?? jobs[0];
+  const company = companies.find((c) => c.id === job?.company_id);
+  function close() {
+    select(null);
+    requestAnimationFrame(() => last.current?.focus());
+  }
+  return (
+    <div
+      className={"job-results" + (selected ? " chosen" : "")}
+      onKeyDown={(e) => {
+        if (selected && e.key === "Escape") close();
+      }}
+    >
+      <div className="job-list" aria-label="Job results" role="region">
+        {jobs.length > 0 && (
+          <div className="job-count">Open roles · {jobs.length} loaded</div>
+        )}
+        {jobs.map((j) => {
+          const employer = companies.find((c) => c.id === j.company_id);
+          return (
+            <button
+              className="job-row"
+              key={j.id}
+              aria-current={job.id === j.id}
+              onClick={(e) => {
+                last.current = e.currentTarget;
+                select(j);
+                requestAnimationFrame(() => back.current?.focus());
+              }}
+            >
+              {employer && <Badge c={employer} />}
+              <span>
+                <small>{j.company}</small>
+                <strong>{j.title}</strong>
+                <small>
+                  {[j.location_text, label(j.workplace)]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+              </span>
+            </button>
+          );
+        })}
+        <div className="job-state" role="status">
+          {status === "loading"
+            ? "Searching…"
+            : status === "error"
+              ? "Couldn’t load jobs. "
+              : !jobs.length
+                ? "No matching openings. Try fewer words or reset filters."
+                : null}
+          {(status === "error" || status === "more") && (
+            <button
+              onClick={() => {
+                if (status === "more") paginate(page + 1);
+                setStatus("loading");
+              }}
+            >
+              {status === "error" ? "Retry" : "Load more jobs"}
+            </button>
+          )}
+        </div>
+      </div>
+      {job && (
+        <div
+          key={job.id}
+          className="job-detail"
+          role="region"
+          aria-label="Job details"
+        >
+          <button ref={back} className="back" onClick={close}>
+            <ArrowLeft size={16} />
+            All results
+          </button>
+          <div className="job-brand">
+            {company && <Badge c={company} />} {job.company}
+          </div>
+          <h2>{job.title}</h2>
+          <div className="job-place">
+            <MapPin size={17} />
+            {job.location_text || "See listing for location"}
+          </div>
+          <div className="job-tags">
+            {[
+              label(job.workplace),
+              label(job.employment),
+              label(job.seniority),
+              job.india === "eligible" ? "Open to India" : "",
+            ]
+              .filter(Boolean)
+              .map((tag, i) => (
+                <span key={i}>{tag}</span>
+              ))}
+          </div>
+          <a
+            className="visit"
+            target="_blank"
+            rel="noreferrer"
+            href={job.apply_url}
+          >
+            Apply on company site <ArrowUpRight size={17} />
+          </a>
+          <small>
+            Checked {job.verified.slice(0, 10)} ·{" "}
+            <a href={job.source_url} target="_blank" rel="noreferrer">
+              Original listing
+            </a>
+          </small>
+          {company && (
+            <div className="job-about">
+              <h3>About {company.name}</h3>
+              <p>{company.description}</p>
+              <button onClick={() => onLocate(company)}>
+                <Globe2 size={17} />
+                View headquarters in {company.city}, {company.country}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

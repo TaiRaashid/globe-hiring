@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import CompanyJobs from "./CompanyJobs";
+import { lazy, Suspense, useMemo, useState } from "react";
 import Globe from "./components/globe/Globe";
 import {
   Github,
@@ -17,33 +18,13 @@ import {
 import type { Company } from "./company";
 import records from "./companies.json";
 
+import { jobsEnabled } from "./jobs";
+import Badge from "./Badge";
+const Jobs = lazy(() => import("./Jobs"));
 const all = records as Company[];
 const unique = (items: string[]) => [...new Set(items)].sort();
 const countries = unique(all.map((c) => c.country));
 const industries = unique(all.map((c) => c.industry));
-function Badge({ c }: { c: Company }) {
-  const [broken, setBroken] = useState(false);
-  return (
-    <span
-      className="badge"
-      style={
-        { "--h": (c.name.charCodeAt(0) * 47) % 360 } as React.CSSProperties
-      }
-    >
-      {c.logo && !broken ? (
-        <img
-          alt=""
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onError={() => setBroken(true)}
-          src={c.logo}
-        />
-      ) : (
-        c.name.slice(0, 2).toUpperCase()
-      )}
-    </span>
-  );
-}
 function Details({ c, close }: { c: Company; close: () => void }) {
   const fields = {
     Status: "Private · Active",
@@ -92,6 +73,7 @@ function Details({ c, close }: { c: Company; close: () => void }) {
             ),
         )}
       </dl>
+      <CompanyJobs key={c.id} employer={c.id} />
       <h3>Sources</h3>
       <small>Reviewed {c.verified}</small>
       {c.sources.map((url) => (
@@ -109,6 +91,8 @@ function Details({ c, close }: { c: Company; close: () => void }) {
   );
 }
 export default function App() {
+  const [view, setView] = useState<"initial" | "jobs" | "globe">("initial");
+  const browsing = view === "jobs";
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem("atlas-theme") !== "light";
@@ -173,7 +157,7 @@ export default function App() {
     <main
       className={dark ? "dark" : ""}
       onKeyDown={(e) => {
-        if (e.key === "Escape") {
+        if (!browsing && e.key === "Escape") {
           select(null);
           expand(false);
         }
@@ -182,6 +166,16 @@ export default function App() {
       <header>
         <Globe2 size={30} />
         <h1>Startup Orbit</h1>
+        {jobsEnabled && (
+          <nav aria-label="Explore">
+            <button aria-pressed={!browsing} onClick={() => setView("globe")}>
+              Globe
+            </button>
+            <button aria-pressed={browsing} onClick={() => setView("jobs")}>
+              Jobs
+            </button>
+          </nav>
+        )}
         <span>
           {all.length} companies &nbsp; / &nbsp; {countries.length} countries
         </span>
@@ -209,7 +203,7 @@ export default function App() {
           {dark ? <Sun /> : <Moon />}
         </button>
       </header>
-      <section aria-label="Startup globe">
+      <section aria-label="Startup globe" inert={browsing}>
         <Globe {...props} />
         <button
           className="home"
@@ -239,7 +233,7 @@ export default function App() {
           )}
         </div>
       </section>
-      <aside className={expanded ? "open" : ""}>
+      <aside inert={browsing} className={expanded ? "open" : ""}>
         <button className="handle" onClick={() => expand(!expanded)}>
           <ListFilter size={16} />
           {active?.name || place || "Directory"} · {results.length}
@@ -335,6 +329,20 @@ export default function App() {
           </>
         )}
       </aside>
+      {view !== "initial" && (
+        <div className="jobs-shell" hidden={!browsing}>
+          <Suspense fallback={<p role="status">Loading jobs…</p>}>
+            <Jobs
+              companies={all}
+              onLocate={(c) => {
+                reset();
+                open(c);
+                setView("globe");
+              }}
+            />
+          </Suspense>
+        </div>
+      )}
     </main>
   );
 }

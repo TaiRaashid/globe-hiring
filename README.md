@@ -4,6 +4,16 @@
 
 Explore 315 technology companies across 66 countries. Rotate the globe, zoom into regional clusters, open a city list, or search the directory by name, location or industry. Each profile shows its evidence and review date.
 
+## Jobs
+
+Cloudflare Pages enables **Jobs** on production and previews. Other builds keep the standalone directory unless both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set at build time. Use only a publishable key. For a local preview, put these public values in `.env.local` and restart Vite.
+
+The Jobs view searches title, company, location and skills through `orbit_search_jobs`. It fetches 20 results per page. Remote and Open to India can be combined with an employment type. The map opens the employer headquarters, which may differ from the advertised work location. Check eligibility and availability on the linked listing before applying.
+
+The database policy hides expired roles and records verified more than 14 days ago. Refresh the snapshot before that window closes. Application builds do not refresh the database.
+
+To smoke-test the preview, open Jobs, search for engineer, select Remote and Open to India, load another page and open a role. Check the original listing and headquarters link. Return to Jobs and verify that filters persist. On a phone, use All results to return to the list.
+
 ## Run on Windows
 
 Use Node.js 22.14.0 or 24 and npm. Run from the project root in PowerShell.
@@ -33,7 +43,7 @@ A single Vite application serves static assets. React filters the same local rec
 - `src/company.ts` describes display fields. `src/companies.json` is the published snapshot.
 - `scripts/collect.mjs` handles candidate collection, geocoding and publication. `scripts/data.mjs` implements extraction, matching and validation.
 
-At this scale local search is sufficient. No API server, database, authentication, job pipeline, service worker or monorepo is required. The migration does not run SQL or touch backups. Keep the original Git branch for historical code.
+For the standalone company directory, local search is sufficient. No API server, database, authentication, job pipeline, service worker or monorepo is required. The migration does not run SQL or touch backups. Keep the original Git branch for historical code.
 
 ## Data and attribution
 
