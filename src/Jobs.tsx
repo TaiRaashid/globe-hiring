@@ -1,28 +1,116 @@
+import RoleInfo from "./RoleInfo";
+import Pager from "./Pager";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   ArrowUpRight,
   MapPin,
   Search,
   Globe2,
   Check,
+  Bookmark,
 } from "lucide-react";
 import type { Company } from "./company";
 import Badge from "./Badge";
-import { type Job, searchJobs, pageSize } from "./jobs";
+import { type Job, searchJobs } from "./jobs";
 import "./jobs.css";
 
 type Props = { companies: Company[]; onLocate: (c: Company) => void };
 const defaults = { q: "", remote_only: false, india_only: false, kind: "" };
 type Filters = typeof defaults;
+const storageKey = "orbit.saved-searches.v1";
+function readSearches(): Filters[] {
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+    if (!Array.isArray(data)) return [];
+    return data
+      .filter(
+        (x) =>
+          x &&
+          typeof x.q === "string" &&
+          typeof x.kind === "string" &&
+          typeof x.remote_only === "boolean" &&
+          typeof x.india_only === "boolean",
+      )
+      .map(({ q, remote_only, india_only, kind }) => ({
+        q,
+        remote_only,
+        india_only,
+        kind,
+      }));
+  } catch {
+    return [];
+  }
+}
+function describe(f: Filters) {
+  return [
+    f.q.trim(),
+    f.kind,
+    f.remote_only && "Remote",
+    f.india_only && "Open to India",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 function label(value: string) {
   return !value || value === "unknown" ? "" : value.replaceAll("_", " ");
 }
 
 export default function Jobs(props: Props) {
+  const [size, resize] = useState(25);
   const [filters, set] = useState(defaults);
+  const [saved, save] = useState(readSearches);
+  const [temporary, warn] = useState(false);
+  const index = saved.findIndex(
+    (f) => JSON.stringify(f) === JSON.stringify(filters),
+  );
+  function toggle() {
+    const next =
+      index < 0 ? [filters, ...saved] : saved.filter((_, i) => i !== index);
+    save(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      warn(false);
+    } catch {
+      warn(true);
+    }
+  }
   return (
     <div className="job-board">
+      <div className="job-heading">
+        <h2>Job board</h2>
+        <select
+          aria-label="Saved searches"
+          value={index < 0 ? "" : index}
+          onChange={(e) => set(saved[Number(e.target.value)])}
+        >
+          <option disabled value="">
+            Saved ({saved.length})
+          </option>
+          {saved.map((f, i) => (
+            <option key={i} value={i}>
+              {describe(f)}
+            </option>
+          ))}
+        </select>
+        <button
+          className="discover"
+          disabled={!describe(filters)}
+          aria-pressed={index >= 0}
+          title={
+            index >= 0
+              ? "Remove saved search"
+              : "Save these filters on this browser"
+          }
+          onClick={toggle}
+        >
+          <Bookmark size={16} fill={index >= 0 ? "currentColor" : "none"} />
+          {index >= 0 ? "Unsave" : "Save search"}
+        </button>
+        {temporary && <small role="status">Saved for this tab only</small>}
+      </div>
       <div className="job-tools">
         <label>
           <Search size={19} />
@@ -63,16 +151,25 @@ export default function Jobs(props: Props) {
           <button onClick={() => set(defaults)}>Reset</button>
         </div>
       </div>
-      <Results key={JSON.stringify(filters)} filters={filters} {...props} />
+      <Results
+        size={size}
+        resize={resize}
+        key={JSON.stringify(filters)}
+        filters={filters}
+        {...props}
+      />
     </div>
   );
 }
 
 function Results({
+  size,
+  resize,
   filters,
   companies,
   onLocate,
-}: Props & { filters: Filters }) {
+}: Props & { filters: Filters; size: number; resize: (n: number) => void }) {
+  const [reading, read] = useState(false);
   const [jobs, update] = useState<Job[]>([]);
   const [selected, select] = useState<Job | null>(null);
   const [page, paginate] = useState(0);
@@ -93,14 +190,13 @@ function Results({
               q: filters.q.trim(),
               kind: filters.kind || null,
               page,
+              page_size: size,
             },
             controller.signal,
           );
           if (controller.signal.aborted) return;
-          update((old) => [
-            ...new Map([...old, ...rows].map((j) => [j.id, j])).values(),
-          ]);
-          setStatus(rows.length === pageSize ? "more" : "done");
+          update(rows.slice(0, size));
+          setStatus(rows.length > size ? "more" : "done");
         } catch {
           if (!controller.signal.aborted) setStatus("error");
         }
@@ -111,7 +207,7 @@ function Results({
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [filters, page, status]);
+  }, [filters, page, status, size]);
   const job = selected ?? jobs[0];
   const company = companies.find((c) => c.id === job?.company_id);
   function close() {
@@ -120,60 +216,80 @@ function Results({
   }
   return (
     <div
-      className={"job-results" + (selected ? " chosen" : "")}
+      className={
+        "job-results" +
+        (reading ? " reading" : "") +
+        (selected ? " chosen" : "")
+      }
       onKeyDown={(e) => {
         if (selected && e.key === "Escape") close();
       }}
     >
-      <div className="job-list" aria-label="Job results" role="region">
-        {jobs.length > 0 && (
-          <div className="job-count">Open roles · {jobs.length} loaded</div>
-        )}
-        {jobs.map((j) => {
-          const employer = companies.find((c) => c.id === j.company_id);
-          return (
-            <button
-              className="job-row"
-              key={j.id}
-              aria-current={job.id === j.id}
-              onClick={(e) => {
-                last.current = e.currentTarget;
-                select(j);
-                requestAnimationFrame(() => back.current?.focus());
-              }}
-            >
-              {employer && <Badge c={employer} />}
-              <span>
-                <small>{j.company}</small>
-                <strong>{j.title}</strong>
-                <small>
-                  {[j.location_text, label(j.workplace)]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </small>
-              </span>
-            </button>
-          );
-        })}
-        <div className="job-state" role="status">
-          {status === "loading"
-            ? "Searching…"
-            : status === "error"
-              ? "Couldn’t load jobs. "
-              : !jobs.length
-                ? "No matching openings. Try fewer words or reset filters."
-                : null}
-          {(status === "error" || status === "more") && (
-            <button
-              onClick={() => {
-                if (status === "more") paginate(page + 1);
-                setStatus("loading");
-              }}
-            >
-              {status === "error" ? "Retry" : "Load more jobs"}
-            </button>
+      <div className="job-column">
+        <div
+          key={page + "-" + size}
+          className="job-list"
+          aria-label="Job results"
+          role="region"
+        >
+          {jobs.length > 0 && (
+            <div className="job-count">
+              Open roles · {page * size + 1}–{page * size + jobs.length}
+            </div>
           )}
+          {jobs.map((j) => {
+            const employer = companies.find((c) => c.id === j.company_id);
+            return (
+              <button
+                className="job-row"
+                key={j.id}
+                aria-current={job.id === j.id}
+                onClick={(e) => {
+                  last.current = e.currentTarget;
+                  select(j);
+                  requestAnimationFrame(() => back.current?.focus());
+                }}
+              >
+                {employer && <Badge c={employer} />}
+                <span>
+                  <small>{j.company}</small>
+                  <strong>{j.title}</strong>
+                  <small>
+                    {[j.location_text, label(j.workplace)]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                </span>
+              </button>
+            );
+          })}
+          <div className="job-state" role="status">
+            {status === "loading"
+              ? "Searching…"
+              : status === "error"
+                ? "Couldn’t load jobs. "
+                : !jobs.length
+                  ? "No matching openings. Try fewer words or reset filters."
+                  : null}
+            {status === "error" && (
+              <button onClick={() => setStatus("loading")}>Retry</button>
+            )}
+          </div>
         </div>
+        <Pager
+          name="jobs"
+          page={page}
+          size={size}
+          more={status === "more"}
+          busy={status === "loading"}
+          change={(p, n) => {
+            update([]);
+            select(null);
+            resize(n);
+            paginate(p);
+            setStatus("loading");
+          }}
+        />
       </div>
       {job && (
         <div
@@ -182,6 +298,18 @@ function Results({
           role="region"
           aria-label="Job details"
         >
+          <button
+            className="read-mode"
+            aria-expanded={!reading}
+            onClick={() => read(!reading)}
+          >
+            {reading ? (
+              <PanelLeftOpen size={16} />
+            ) : (
+              <PanelLeftClose size={16} />
+            )}
+            {reading ? "Show results" : "Hide results"}
+          </button>
           <button ref={back} className="back" onClick={close}>
             <ArrowLeft size={16} />
             All results
@@ -220,6 +348,7 @@ function Results({
               Original listing
             </a>
           </small>
+          <RoleInfo key={job.id} id={job.id} />
           {company && (
             <div className="job-about">
               <h3>About {company.name}</h3>

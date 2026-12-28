@@ -1,3 +1,4 @@
+import {jobDetail} from "./detail.mjs";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -36,6 +37,7 @@ export function prepare(jobs) {
       title: j.title, location_text: j.locationText, workplace: j.workplaceType,
       employment: j.employmentType, seniority: j.seniority, india: j.indiaEligibility,
       apply_url, source_url: link(j.sourceUrl), verified: verified.toISOString(), expires,
+      detail: jobDetail(j),
       skills: [...(j.requiredSkills ?? []), ...(j.techStack ?? [])].join(' ')
     };
   });

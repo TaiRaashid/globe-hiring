@@ -1,7 +1,6 @@
 const host = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const jobsEnabled = Boolean(host && key?.startsWith("sb_publishable_"));
-export const pageSize = 20;
 
 export type Job = {
   id: string;
@@ -20,6 +19,7 @@ export type Job = {
 type Query = {
   employer?: string;
   page: number;
+  page_size?: number;
   q?: string;
   remote_only?: boolean;
   india_only?: boolean;
@@ -32,7 +32,12 @@ export async function searchJobs(
 ): Promise<Job[]> {
   const timeout = AbortSignal.timeout(12000);
   const response = await fetch(
-    new URL("/rest/v1/rpc/orbit_search_jobs", host),
+    new URL(
+      query.page_size
+        ? "/rest/v1/rpc/orbit_jobs_page"
+        : "/rest/v1/rpc/orbit_search_jobs",
+      host,
+    ),
     {
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json" },
@@ -57,4 +62,48 @@ export async function searchJobs(
   )
     throw new Error("Invalid listing");
   return rows;
+}
+
+const listFields = [
+  "requiredSkills",
+  "preferredSkills",
+  "techStack",
+  "responsibilities",
+  "education",
+  "languages",
+] as const;
+type Detail = Partial<Record<(typeof listFields)[number], string[]>> & {
+  experienceMinYears?: number;
+  experienceMaxYears?: number;
+  equivalentExperienceAccepted?: boolean;
+};
+export async function loadDetail(
+  id: string,
+  signal: AbortSignal,
+): Promise<Detail | null> {
+  const response = await fetch(new URL("/rest/v1/rpc/orbit_job_detail", host), {
+    method: "POST",
+    headers: { apikey: key, "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: id }),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+  });
+  if (!response.ok) throw new Error("Details unavailable");
+  const result = await response.json();
+  if (result == null) return null;
+  if (typeof result !== "object" || Array.isArray(result))
+    throw new Error("Invalid details");
+  const detail: Detail = {};
+  for (const field of listFields) {
+    const items = result[field];
+    if (items === undefined) continue;
+    if (!Array.isArray(items) || !items.every((x) => typeof x === "string"))
+      throw new Error("Invalid details");
+    if (items.length) detail[field] = items;
+  }
+  for (const field of ["experienceMinYears", "experienceMaxYears"] as const) {
+    if (Number.isFinite(result[field])) detail[field] = result[field];
+  }
+  if (result.equivalentExperienceAccepted === true)
+    detail.equivalentExperienceAccepted = true;
+  return Object.keys(detail).length ? detail : null;
 }

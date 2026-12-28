@@ -1,3 +1,5 @@
+import Brand from "../../Brand";
+import { markFor } from "../../brand";
 import type { GlobeProps } from "./types";
 import type { Map as MapRef } from "maplibre-gl";
 import { useState, useLayoutEffect, useMemo, useRef } from "react";
@@ -5,27 +7,16 @@ import type { Company } from "../../company";
 import { sameLocation } from "./visibility";
 type Point = { x: number; y: number };
 function Tile({ c }: { c: Company }) {
-  const [broken, fail] = useState(false);
   return (
     <span
       className="logo-tile"
       style={{
-        background:
-          c.logo && !broken
-            ? "white"
-            : `hsl(${(c.name.charCodeAt(0) * 43 + c.name.length * 17) % 360} 62% 39%)`,
+        background: markFor(c)
+          ? "white"
+          : `hsl(${(c.name.charCodeAt(0) * 43 + c.name.length * 17) % 360} 62% 39%)`,
       }}
     >
-      {c.logo && !broken ? (
-        <img
-          referrerPolicy="no-referrer"
-          alt=""
-          src={c.logo}
-          onError={() => fail(true)}
-        />
-      ) : (
-        c.name.slice(0, 2).toUpperCase()
-      )}
+      <Brand c={c} marker />
     </span>
   );
 }
@@ -91,7 +82,9 @@ export default function GlobeMarkers({
     let previous: Group[] = [];
     let previousDetail = false;
     let dirty = true;
-    const invalidate = () => { dirty = true; };
+    const invalidate = () => {
+      dirty = true;
+    };
     function sync() {
       if (!map || !dirty) return;
       dirty = false;
@@ -123,11 +116,17 @@ export default function GlobeMarkers({
         near,
       );
       // Avoid allocating ID strings on every animation frame.
-      if (near !== previousDetail || groups.length !== previous.length ||
-          groups.some(({ items }, i) => {
-            const old = previous[i].items;
-            return old.length !== items.length || items.some((item, j) => item !== old[j]);
-          })) {
+      if (
+        near !== previousDetail ||
+        groups.length !== previous.length ||
+        groups.some(({ items }, i) => {
+          const old = previous[i].items;
+          return (
+            old.length !== items.length ||
+            items.some((item, j) => item !== old[j])
+          );
+        })
+      ) {
         previous = groups;
         previousDetail = near;
         setLayout({ groups, detail: near });
@@ -170,7 +169,8 @@ export default function GlobeMarkers({
                 new Set(items.map((i) => i.city)).size +
                 " cities";
         const faces = [...items].sort(
-          (a, b) => Number(!!b.logo) - Number(!!a.logo),
+          (a, b) =>
+            Number(!!(markFor(b) || b.logo)) - Number(!!(markFor(a) || a.logo)),
         );
         const selected = c.id === active?.id;
         return (

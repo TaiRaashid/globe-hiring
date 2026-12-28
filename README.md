@@ -4,11 +4,15 @@
 
 Explore 315 technology companies across 66 countries. Rotate the globe, zoom into regional clusters, open a city list, or search the directory by name, location or industry. Each profile shows its evidence and review date.
 
+The directory, Jobs list and company openings each offer 25, 50 or 100 rows per page. New filters and page sizes start at page one. The globe always shows the entire filtered result set. On desktop, collapse the directory to enlarge the globe, or choose **Hide results** while reading a role. On phones, tap the directory handle or **All results**.
+
+[Engineering walkthrough and reproducible checks](docs/engineering.md)
+
 ## Jobs
 
 Cloudflare Pages enables **Jobs** on production and previews. Other builds keep the standalone directory unless both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set at build time. Use only a publishable key. For a local preview, put these public values in `.env.local` and restart Vite.
 
-The Jobs view searches title, company, location and skills through `orbit_search_jobs`. It fetches 20 results per page. Remote and Open to India can be combined with an employment type. The map opens the employer headquarters, which may differ from the advertised work location. Check eligibility and availability on the linked listing before applying.
+The Jobs view searches title, company, location and skills through `orbit_jobs_page`. Apply `supabase/migrations/202612280001_orbit_jobs_page.sql` after the original jobs migration. Also apply `supabase/migrations/202612280002_job_detail.sql` before using the current importer. The page function requests one extra row to detect the last page and keeps the original access policy. The original search function remains available for older clients. Remote and Open to India can be combined with an employment type. The map opens the employer headquarters, which may differ from the advertised work location. Check eligibility and availability on the linked listing before applying.
 
 The database policy hides expired roles and records verified more than 14 days ago. Refresh the snapshot before that window closes. Application builds do not refresh the database.
 
@@ -90,3 +94,8 @@ After applying a release patch, stop the running Vite process, run `npm ci` from
 The build checks that the MapLibre worker is emitted and referenced. Deploy the complete `dist` folder together. Serve hashed assets as files and revalidate `index.html` on each visit. A missing worker must not return the app HTML. If the site falls back, check the Network panel for a JavaScript response to the hashed worker URL.
 
 For a smoke test, run `npm run build` and `npm run preview`. Open the preview in a fresh browser profile, reload twice and verify both land and markers. Test zoom out, a city cluster, a profile, reset and a narrow screen. Block the worker request in browser developer tools and reload to verify the Canvas fallback. Unblock and reload to restore WebGL.
+
+
+## Brand assets
+
+The local [SVG sprite](public/company-marks.svg) contains 35 marks from [Simple Icons 16.42.0](https://github.com/simple-icons/simple-icons/tree/16.42.0), distributed under CC0. Brand names and trademarks belong to their respective owners. [Domain mappings](src/marks.json) are reviewed manually. Other profiles use their supplied logo or initials. No logo service key is required.

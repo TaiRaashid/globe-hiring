@@ -1,8 +1,19 @@
+import Pager from "./Pager";
+import {
+  PanelLeftClose,
+  PanelLeftOpen,
+  ArrowLeft,
+  Building2,
+  BookOpen,
+} from "lucide-react";
 import CompanyJobs from "./CompanyJobs";
 import { lazy, Suspense, useMemo, useState } from "react";
 import Globe from "./components/globe/Globe";
 import {
   Github,
+  BriefcaseBusiness,
+  Shuffle,
+  ArrowUpRight,
   Globe2,
   Search,
   Moon,
@@ -20,6 +31,7 @@ import records from "./companies.json";
 
 import { jobsEnabled } from "./jobs";
 import Badge from "./Badge";
+import CityTrips from "./CityTrips";
 const Jobs = lazy(() => import("./Jobs"));
 const all = records as Company[];
 const unique = (items: string[]) => [...new Set(items)].sort();
@@ -39,54 +51,88 @@ function Details({ c, close }: { c: Company; close: () => void }) {
     Valuation: c.valuation,
   };
   return (
-    <article>
+    <article className="profile">
       <button className="back" onClick={close}>
-        <X size={16} /> Close details
+        <ArrowLeft size={16} />
+        Back to companies
       </button>
-      <Badge c={c} />
-      <h2>{c.name}</h2>
-      <p>{c.description}</p>
-      <a className="visit" target="_blank" rel="noreferrer" href={c.website}>
-        Visit website
-      </a>{" "}
-      {c.linkedin && (
-        <a href={c.linkedin} target="_blank" rel="noreferrer">
-          LinkedIn
-        </a>
-      )}
-      <h3>
-        <MapPin size={16} /> Headquarters
-      </h3>
-      <p>{c.address}</p>
-      <small>
-        {c.country} · Approximate{" "}
-        {c.precision === "city" ? "city center" : "address"}
-      </small>
-      <dl>
-        {Object.entries(fields).map(
-          ([k, v]) =>
-            v && (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ),
-        )}
-      </dl>
-      <CompanyJobs key={c.id} employer={c.id} />
-      <h3>Sources</h3>
-      <small>Reviewed {c.verified}</small>
-      {c.sources.map((url) => (
-        <a
-          key={url}
-          className="source"
-          href={url}
-          rel="noreferrer"
-          target="_blank"
-        >
-          {new URL(url).hostname}
-        </a>
-      ))}
+      <div className="identity">
+        <div className="profile-name">
+          <Badge c={c} />
+          <div>
+            <h2>{c.name}</h2>
+            <small>{c.industry}</small>
+          </div>
+        </div>
+        <p>{c.description}</p>
+        <div className="links">
+          <a
+            className="visit"
+            target="_blank"
+            rel="noreferrer"
+            href={c.website}
+          >
+            Visit website <ArrowUpRight size={16} />
+          </a>
+          {c.linkedin && (
+            <a href={c.linkedin} target="_blank" rel="noreferrer">
+              LinkedIn ↗
+            </a>
+          )}
+        </div>
+      </div>
+      {jobsEnabled && <CompanyJobs key={c.id} employer={c.id} />}
+      <div className="facts">
+        <h3>
+          <MapPin size={17} />
+          Headquarters
+        </h3>
+        <strong>
+          {c.city}, {c.country}
+        </strong>
+        {c.precision !== "city" && <p>{c.address}</p>}
+        <small>
+          {c.precision === "city"
+            ? "Approximate city center"
+            : "Approximate address"}
+        </small>
+      </div>
+      <div className="facts">
+        <h3>
+          <Building2 size={17} />
+          Company overview
+        </h3>
+        <dl>
+          {Object.entries(fields).map(
+            ([k, v]) =>
+              v != null &&
+              v !== "" && (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ),
+          )}
+        </dl>
+      </div>
+      <details className="facts">
+        <summary>
+          <BookOpen size={16} />
+          Sources · {c.sources.length}
+        </summary>
+        <small>Reviewed {c.verified}</small>
+        {c.sources.map((url) => (
+          <a
+            key={url}
+            className="source"
+            href={url}
+            rel="noreferrer"
+            target="_blank"
+          >
+            {new URL(url).hostname} ↗
+          </a>
+        ))}
+      </details>
     </article>
   );
 }
@@ -105,6 +151,9 @@ export default function App() {
     [industry, chooseIndustry] = useState("");
   const [active, select] = useState<Company | null>(null),
     [place, group] = useState("");
+  const [collapsed, collapse] = useState(false);
+  const [page, paginate] = useState(0);
+  const [size, resize] = useState(25);
   const [expanded, expand] = useState(false);
   const [revision, restart] = useState(0);
   const results = useMemo(
@@ -130,6 +179,7 @@ export default function App() {
     [country, industry, place, query],
   );
   function reset() {
+    paginate(0);
     search("");
     chooseCountry("");
     chooseIndustry("");
@@ -137,6 +187,7 @@ export default function App() {
     select(null);
   }
   function open(c: Company) {
+    collapse(false);
     select(c);
     expand(true);
   }
@@ -148,6 +199,8 @@ export default function App() {
         .length > 1
     ) {
       select(null);
+      collapse(false);
+      paginate(0);
       group(c.city + ", " + c.country);
       expand(true);
     } else open(c);
@@ -155,7 +208,7 @@ export default function App() {
   const props = { companies: results, active, place, revision, onPick: marker };
   return (
     <main
-      className={dark ? "dark" : ""}
+      className={(dark ? "dark" : "") + (collapsed ? " collapsed" : "")}
       onKeyDown={(e) => {
         if (!browsing && e.key === "Escape") {
           select(null);
@@ -164,14 +217,22 @@ export default function App() {
       }}
     >
       <header>
-        <Globe2 size={30} />
+        <img
+          className="planet"
+          alt=""
+          src="/orbit.svg"
+          width="44"
+          height="44"
+        />
         <h1>Startup Orbit</h1>
         {jobsEnabled && (
           <nav aria-label="Explore">
             <button aria-pressed={!browsing} onClick={() => setView("globe")}>
+              <Globe2 size={18} />
               Globe
             </button>
             <button aria-pressed={browsing} onClick={() => setView("jobs")}>
+              <BriefcaseBusiness size={18} />
               Jobs
             </button>
           </nav>
@@ -206,6 +267,19 @@ export default function App() {
       <section aria-label="Startup globe" inert={browsing}>
         <Globe {...props} />
         <button
+          className="fold"
+          aria-controls="directory"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Show directory" : "Hide directory"}
+          onClick={() => collapse(!collapsed)}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={19} />
+          ) : (
+            <PanelLeftClose size={19} />
+          )}
+        </button>
+        <button
           className="home"
           title="Reset globe and filters"
           aria-label="Reset globe"
@@ -233,8 +307,12 @@ export default function App() {
           )}
         </div>
       </section>
-      <aside inert={browsing} className={expanded ? "open" : ""}>
-        <button className="handle" onClick={() => expand(!expanded)}>
+      <aside id="directory" inert={browsing} className={expanded ? "open" : ""}>
+        <button
+          aria-expanded={expanded}
+          className="handle"
+          onClick={() => expand(!expanded)}
+        >
           <ListFilter size={16} />
           {active?.name || place || "Directory"} · {results.length}
           <ChevronDown size={18} />
@@ -245,7 +323,13 @@ export default function App() {
           <>
             {place ? (
               <div className="location-list">
-                <button aria-label="Close location" onClick={() => group("")}>
+                <button
+                  aria-label="Close location"
+                  onClick={() => {
+                    paginate(0);
+                    group("");
+                  }}
+                >
                   <X size={18} />
                 </button>
                 <h2>
@@ -257,6 +341,19 @@ export default function App() {
               </div>
             ) : (
               <div className="filters">
+                <div className="guide-title">
+                  <h2>Explore startups</h2>
+                  <button
+                    className="discover"
+                    disabled={!results.length}
+                    onClick={() =>
+                      open(results[Math.floor(Math.random() * results.length)])
+                    }
+                  >
+                    <Shuffle size={15} />
+                    Surprise me
+                  </button>
+                </div>
                 <label>
                   <Search size={19} />
                   <input
@@ -266,6 +363,7 @@ export default function App() {
                     aria-label="Search startups or cities"
                     onFocus={() => expand(true)}
                     onChange={(e) => {
+                      paginate(0);
                       group("");
                       search(e.target.value);
                     }}
@@ -278,6 +376,7 @@ export default function App() {
                         aria-label={i ? "Industry" : "Country"}
                         value={i ? industry : country}
                         onChange={(e) => {
+                          paginate(0);
                           group("");
                           (i ? chooseIndustry : chooseCountry)(e.target.value);
                           expand(true);
@@ -294,6 +393,19 @@ export default function App() {
                     </div>
                   ))}
                 </div>
+                {!query && !industry && !country && (
+                  <div className="trip-wrap">
+                    <h3>Startup hubs</h3>
+                    <CityTrips
+                      companies={all}
+                      visit={(city) => {
+                        paginate(0);
+                        group(city);
+                        expand(true);
+                      }}
+                    />
+                  </div>
+                )}
                 <div className="count">
                   <strong>
                     {place || "Companies"} · {results.length}
@@ -306,11 +418,21 @@ export default function App() {
                 </div>
               </div>
             )}
-            <div className="rows" key={place + country + industry + query}>
+            <div
+              className="rows"
+              key={JSON.stringify([
+                place,
+                country,
+                industry,
+                query,
+                page,
+                size,
+              ])}
+            >
               {!results.length && (
                 <p>No matches. Try a different city or clear the filters.</p>
               )}
-              {results.map((c) => (
+              {results.slice(page * size, (page + 1) * size).map((c) => (
                 <button key={c.id} onClick={() => open(c)}>
                   <Badge c={c} />
                   <span>
@@ -323,9 +445,20 @@ export default function App() {
                     {c.industry}
                     {place && c.founded && <small>Founded {c.founded}</small>}
                   </em>
+                  <ArrowUpRight size={15} className="row-arrow" />
                 </button>
               ))}
             </div>
+            <Pager
+              name="companies"
+              total={results.length}
+              size={size}
+              page={page}
+              change={(p, n) => {
+                paginate(p);
+                resize(n);
+              }}
+            />
           </>
         )}
       </aside>
