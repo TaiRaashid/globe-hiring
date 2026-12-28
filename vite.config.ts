@@ -3,9 +3,9 @@ import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 export default defineConfig({
-  // Scope the public, read-only demo to this Pages branch. Production uses
-  // its own VITE_SUPABASE_* settings and remains disabled by default.
-  define: process.env.CF_PAGES_BRANCH === "feat/jobs-database" ? {
+  // Public client configuration for our Pages builds. Local builds and
+  // other hosts supply their own VITE_SUPABASE_* variables.
+  define: process.env.CF_PAGES === "1" && !process.env.VITE_SUPABASE_URL && !process.env.VITE_SUPABASE_PUBLISHABLE_KEY ? {
     "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("https://aiwwavegzeeihkpzmjip.supabase.co"),
     "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify("sb_publishable_H30eXMGe02pE3T9U0UX99A_LKRfOMVr"),
   } : {},

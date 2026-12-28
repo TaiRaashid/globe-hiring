@@ -4,9 +4,9 @@
 
 Explore 315 technology companies across 66 countries. Rotate the globe, zoom into regional clusters, open a city list, or search the directory by name, location or industry. Each profile shows its evidence and review date.
 
-## Jobs preview
+## Jobs
 
-The `feat/jobs-database` Pages preview enables **Jobs**. Other builds keep the standalone directory unless both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set at build time. Use only a publishable key. For a local preview, put these public values in `.env.local` and restart Vite.
+Cloudflare Pages enables **Jobs** on production and previews. Other builds keep the standalone directory unless both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set at build time. Use only a publishable key. For a local preview, put these public values in `.env.local` and restart Vite.
 
 The Jobs view searches title, company, location and skills through `orbit_search_jobs`. It fetches 20 results per page. Remote and Open to India can be combined with an employment type. The map opens the employer headquarters, which may differ from the advertised work location. Check eligibility and availability on the linked listing before applying.
 
