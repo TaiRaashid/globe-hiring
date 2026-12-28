@@ -319,3 +319,43 @@
     padding-inline: max(28px, calc((100% - 780px) / 2));
   }
 }
+.role-info {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--sub);
+}
+.role-info button {
+  color: var(--mint);
+  text-decoration: underline;
+}
+.role-info h3 {
+  color: var(--ink);
+  font-size: 17px;
+  margin: 18px 0 8px;
+}
+.role-info ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.role-info li::marker {
+  color: var(--mint);
+}
+.role-info li + li {
+  margin-top: 5px;
+}
+.skill-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.skill-set span {
+  color: var(--ink);
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 14px;
+}

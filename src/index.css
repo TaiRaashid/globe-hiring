@@ -1115,3 +1115,18 @@ aside,
     padding: 7px 10px;
   }
 }
+.badge .brand-mark,
+.logo-tile .brand-mark,
+.logo-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+.badge .brand-mark {
+  padding: 17%;
+}
+.logo-tile .brand-mark {
+  padding: 11%;
+}

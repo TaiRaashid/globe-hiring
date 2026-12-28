@@ -1,3 +1,4 @@
+import RoleInfo from "./RoleInfo";
 import Pager from "./Pager";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -347,6 +348,7 @@ function Results({
               Original listing
             </a>
           </small>
+          <RoleInfo key={job.id} id={job.id} />
           {company && (
             <div className="job-about">
               <h3>About {company.name}</h3>

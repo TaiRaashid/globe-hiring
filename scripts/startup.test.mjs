@@ -79,7 +79,11 @@ test("Dakar rejects far-side markers and accepts wrapped coordinates", async () 
       "/src/components/globe/visibility.ts",
     );
     const surface = { lng: -17.44, lat: 14.69 };
-    for (const [longitude, latitude] of [[126.98, 37.56], [121.56, 25.03], [114.17, 22.32]]) {
+    for (const [longitude, latitude] of [
+      [126.98, 37.56],
+      [121.56, 25.03],
+      [114.17, 22.32],
+    ]) {
       assert.equal(sameLocation(surface, { longitude, latitude }), false);
     }
     const wave = { longitude: -17.44, latitude: 14.69 };
@@ -96,17 +100,26 @@ test("job search sends filters, supports cancellation and rejects unsafe links",
     server: { middlewareMode: true, hmr: false },
     optimizeDeps: { noDiscovery: true, include: [] },
     define: {
-      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("https://example.test"),
-      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify("sb_publishable_demo"),
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
+        "https://example.test",
+      ),
+      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(
+        "sb_publishable_demo",
+      ),
     },
   });
   t.after(() => server.close());
-  const { searchJobs, jobsEnabled } = await server.ssrLoadModule("/src/jobs.ts");
+  const { searchJobs, jobsEnabled } =
+    await server.ssrLoadModule("/src/jobs.ts");
   assert.equal(jobsEnabled, true);
   const query = { q: "engineer", remote_only: true, india_only: true, page: 1 };
   const row = {
-    id: "1", title: "Engineer", company: "Example", verified: "2026-12-26",
-    apply_url: "https://example.test/apply", source_url: "https://example.test/job",
+    id: "1",
+    title: "Engineer",
+    company: "Example",
+    verified: "2026-12-26",
+    apply_url: "https://example.test/apply",
+    source_url: "https://example.test/job",
   };
   const request = t.mock.method(globalThis, "fetch", async (url, options) => {
     assert.equal(url.pathname, "/rest/v1/rpc/orbit_search_jobs");
@@ -116,7 +129,9 @@ test("job search sends filters, supports cancellation and rejects unsafe links",
   });
   assert.equal(request.mock.callCount(), 0);
   assert.deepEqual(await searchJobs(query), [row]);
-  await assert.rejects(searchJobs(query, AbortSignal.abort()), {name:"AbortError"});
+  await assert.rejects(searchJobs(query, AbortSignal.abort()), {
+    name: "AbortError",
+  });
   row.source_url = "javascript:void(0)";
   await assert.rejects(searchJobs(query), /Invalid listing/);
 });
@@ -126,18 +141,87 @@ test("paged job discovery passes page size and filters to the dedicated endpoint
     server: { middlewareMode: true, hmr: false },
     optimizeDeps: { noDiscovery: true, include: [] },
     define: {
-      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("https://example.test"),
-      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify("sb_publishable_demo"),
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
+        "https://example.test",
+      ),
+      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(
+        "sb_publishable_demo",
+      ),
     },
   });
   t.after(() => server.close());
   const { searchJobs } = await server.ssrLoadModule("/src/jobs.ts");
-  const request = t.mock.method(globalThis, "fetch", async () => Response.json([]));
-  for (const page_size of [25,50,100]) {
+  const request = t.mock.method(globalThis, "fetch", async () =>
+    Response.json([]),
+  );
+  for (const page_size of [25, 50, 100]) {
     const query = { page_size, page: 1, q: "design", remote_only: true };
     await searchJobs(query);
     const [url, options] = request.mock.calls.at(-1).arguments;
     assert.equal(url.pathname, "/rest/v1/rpc/orbit_jobs_page");
     assert.deepEqual(JSON.parse(options.body), query);
   }
+});
+
+test("job enrichment keeps zero years, removes duplicates and drops unsupported fields", async () => {
+  const { jobDetail } = await import("../importer/detail.mjs");
+  assert.deepEqual(
+    jobDetail({
+      requiredSkills: [" SQL ", "SQL"],
+      experienceMinYears: 0,
+      description: "private",
+    }),
+    { requiredSkills: ["SQL"], experienceMinYears: 0 },
+  );
+  assert.deepEqual(
+    jobDetail({ experienceMinYears: 7, experienceMaxYears: 2 }),
+    {},
+  );
+  assert.throws(() => jobDetail({ languages: "English" }), /languages/);
+});
+
+test("local marks cover only mapped companies and each symbol is available", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const ids = new Set(
+    JSON.parse(read("../src/companies.json")).map((c) => c.id),
+  );
+  const marks = JSON.parse(read("../src/marks.json"));
+  const svg = read("../public/company-marks.svg");
+  for (const [id, slug] of Object.entries(marks)) {
+    assert(ids.has(id));
+    assert(svg.includes('id="mark-' + slug + '"'));
+  }
+  assert.equal(marks["investbamboo.com"], undefined);
+  assert.equal(marks["relaypro.com"], undefined);
+});
+
+test("details load by job id, tolerate missing records and reject malformed lists", async (t) => {
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+    define: {
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
+        "https://example.test",
+      ),
+    },
+  });
+  t.after(() => server.close());
+  const { loadDetail } = await server.ssrLoadModule("/src/jobs.ts");
+  let payload = { requiredSkills: ["Go"], ignored: "private" };
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url.pathname, "/rest/v1/rpc/orbit_job_detail");
+    assert.deepEqual(JSON.parse(options.body), { job_id: "example" });
+    options.signal.throwIfAborted();
+    return Response.json(payload);
+  });
+  const load = () => loadDetail("example", new AbortController().signal);
+  assert.deepEqual(await load(), { requiredSkills: ["Go"] });
+  payload = null;
+  assert.equal(await load(), null);
+  payload = { responsibilities: [null] };
+  await assert.rejects(load(), /Invalid details/);
+  await assert.rejects(loadDetail("example", AbortSignal.abort()), {
+    name: "AbortError",
+  });
 });

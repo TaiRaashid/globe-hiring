@@ -63,3 +63,47 @@ export async function searchJobs(
     throw new Error("Invalid listing");
   return rows;
 }
+
+const listFields = [
+  "requiredSkills",
+  "preferredSkills",
+  "techStack",
+  "responsibilities",
+  "education",
+  "languages",
+] as const;
+type Detail = Partial<Record<(typeof listFields)[number], string[]>> & {
+  experienceMinYears?: number;
+  experienceMaxYears?: number;
+  equivalentExperienceAccepted?: boolean;
+};
+export async function loadDetail(
+  id: string,
+  signal: AbortSignal,
+): Promise<Detail | null> {
+  const response = await fetch(new URL("/rest/v1/rpc/orbit_job_detail", host), {
+    method: "POST",
+    headers: { apikey: key, "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: id }),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+  });
+  if (!response.ok) throw new Error("Details unavailable");
+  const result = await response.json();
+  if (result == null) return null;
+  if (typeof result !== "object" || Array.isArray(result))
+    throw new Error("Invalid details");
+  const detail: Detail = {};
+  for (const field of listFields) {
+    const items = result[field];
+    if (items === undefined) continue;
+    if (!Array.isArray(items) || !items.every((x) => typeof x === "string"))
+      throw new Error("Invalid details");
+    if (items.length) detail[field] = items;
+  }
+  for (const field of ["experienceMinYears", "experienceMaxYears"] as const) {
+    if (Number.isFinite(result[field])) detail[field] = result[field];
+  }
+  if (result.equivalentExperienceAccepted === true)
+    detail.equivalentExperienceAccepted = true;
+  return Object.keys(detail).length ? detail : null;
+}
