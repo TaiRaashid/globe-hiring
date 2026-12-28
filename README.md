@@ -4,11 +4,13 @@
 
 Explore 315 technology companies across 66 countries. Rotate the globe, zoom into regional clusters, open a city list, or search the directory by name, location or industry. Each profile shows its evidence and review date.
 
+The directory, Jobs list and company openings each offer 25, 50 or 100 rows per page. New filters and page sizes start at page one. The globe always shows the entire filtered result set. On desktop, collapse the directory to enlarge the globe, or choose **Hide results** while reading a role. On phones, tap the directory handle or **All results**.
+
 ## Jobs
 
 Cloudflare Pages enables **Jobs** on production and previews. Other builds keep the standalone directory unless both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set at build time. Use only a publishable key. For a local preview, put these public values in `.env.local` and restart Vite.
 
-The Jobs view searches title, company, location and skills through `orbit_search_jobs`. It fetches 20 results per page. Remote and Open to India can be combined with an employment type. The map opens the employer headquarters, which may differ from the advertised work location. Check eligibility and availability on the linked listing before applying.
+The Jobs view searches title, company, location and skills through `orbit_jobs_page`. Apply `supabase/migrations/202612280001_orbit_jobs_page.sql` after the original jobs migration. The function requests one extra row to detect the last page and keeps the original access policy. The original search function remains available for older clients. Remote and Open to India can be combined with an employment type. The map opens the employer headquarters, which may differ from the advertised work location. Check eligibility and availability on the linked listing before applying.
 
 The database policy hides expired roles and records verified more than 14 days ago. Refresh the snapshot before that window closes. Application builds do not refresh the database.
 

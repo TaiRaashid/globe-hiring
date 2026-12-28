@@ -1,6 +1,9 @@
+import Pager from "./Pager";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   ArrowUpRight,
   MapPin,
   Search,
@@ -10,7 +13,7 @@ import {
 } from "lucide-react";
 import type { Company } from "./company";
 import Badge from "./Badge";
-import { type Job, searchJobs, pageSize } from "./jobs";
+import { type Job, searchJobs } from "./jobs";
 import "./jobs.css";
 
 type Props = { companies: Company[]; onLocate: (c: Company) => void };
@@ -55,6 +58,7 @@ function label(value: string) {
 }
 
 export default function Jobs(props: Props) {
+  const [size, resize] = useState(25);
   const [filters, set] = useState(defaults);
   const [saved, save] = useState(readSearches);
   const [temporary, warn] = useState(false);
@@ -146,16 +150,25 @@ export default function Jobs(props: Props) {
           <button onClick={() => set(defaults)}>Reset</button>
         </div>
       </div>
-      <Results key={JSON.stringify(filters)} filters={filters} {...props} />
+      <Results
+        size={size}
+        resize={resize}
+        key={JSON.stringify(filters)}
+        filters={filters}
+        {...props}
+      />
     </div>
   );
 }
 
 function Results({
+  size,
+  resize,
   filters,
   companies,
   onLocate,
-}: Props & { filters: Filters }) {
+}: Props & { filters: Filters; size: number; resize: (n: number) => void }) {
+  const [reading, read] = useState(false);
   const [jobs, update] = useState<Job[]>([]);
   const [selected, select] = useState<Job | null>(null);
   const [page, paginate] = useState(0);
@@ -176,14 +189,13 @@ function Results({
               q: filters.q.trim(),
               kind: filters.kind || null,
               page,
+              page_size: size,
             },
             controller.signal,
           );
           if (controller.signal.aborted) return;
-          update((old) => [
-            ...new Map([...old, ...rows].map((j) => [j.id, j])).values(),
-          ]);
-          setStatus(rows.length === pageSize ? "more" : "done");
+          update(rows.slice(0, size));
+          setStatus(rows.length > size ? "more" : "done");
         } catch {
           if (!controller.signal.aborted) setStatus("error");
         }
@@ -194,7 +206,7 @@ function Results({
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [filters, page, status]);
+  }, [filters, page, status, size]);
   const job = selected ?? jobs[0];
   const company = companies.find((c) => c.id === job?.company_id);
   function close() {
@@ -203,60 +215,80 @@ function Results({
   }
   return (
     <div
-      className={"job-results" + (selected ? " chosen" : "")}
+      className={
+        "job-results" +
+        (reading ? " reading" : "") +
+        (selected ? " chosen" : "")
+      }
       onKeyDown={(e) => {
         if (selected && e.key === "Escape") close();
       }}
     >
-      <div className="job-list" aria-label="Job results" role="region">
-        {jobs.length > 0 && (
-          <div className="job-count">Open roles · {jobs.length} loaded</div>
-        )}
-        {jobs.map((j) => {
-          const employer = companies.find((c) => c.id === j.company_id);
-          return (
-            <button
-              className="job-row"
-              key={j.id}
-              aria-current={job.id === j.id}
-              onClick={(e) => {
-                last.current = e.currentTarget;
-                select(j);
-                requestAnimationFrame(() => back.current?.focus());
-              }}
-            >
-              {employer && <Badge c={employer} />}
-              <span>
-                <small>{j.company}</small>
-                <strong>{j.title}</strong>
-                <small>
-                  {[j.location_text, label(j.workplace)]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </small>
-              </span>
-            </button>
-          );
-        })}
-        <div className="job-state" role="status">
-          {status === "loading"
-            ? "Searching…"
-            : status === "error"
-              ? "Couldn’t load jobs. "
-              : !jobs.length
-                ? "No matching openings. Try fewer words or reset filters."
-                : null}
-          {(status === "error" || status === "more") && (
-            <button
-              onClick={() => {
-                if (status === "more") paginate(page + 1);
-                setStatus("loading");
-              }}
-            >
-              {status === "error" ? "Retry" : "Load more jobs"}
-            </button>
+      <div className="job-column">
+        <div
+          key={page + "-" + size}
+          className="job-list"
+          aria-label="Job results"
+          role="region"
+        >
+          {jobs.length > 0 && (
+            <div className="job-count">
+              Open roles · {page * size + 1}–{page * size + jobs.length}
+            </div>
           )}
+          {jobs.map((j) => {
+            const employer = companies.find((c) => c.id === j.company_id);
+            return (
+              <button
+                className="job-row"
+                key={j.id}
+                aria-current={job.id === j.id}
+                onClick={(e) => {
+                  last.current = e.currentTarget;
+                  select(j);
+                  requestAnimationFrame(() => back.current?.focus());
+                }}
+              >
+                {employer && <Badge c={employer} />}
+                <span>
+                  <small>{j.company}</small>
+                  <strong>{j.title}</strong>
+                  <small>
+                    {[j.location_text, label(j.workplace)]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                </span>
+              </button>
+            );
+          })}
+          <div className="job-state" role="status">
+            {status === "loading"
+              ? "Searching…"
+              : status === "error"
+                ? "Couldn’t load jobs. "
+                : !jobs.length
+                  ? "No matching openings. Try fewer words or reset filters."
+                  : null}
+            {status === "error" && (
+              <button onClick={() => setStatus("loading")}>Retry</button>
+            )}
+          </div>
         </div>
+        <Pager
+          name="jobs"
+          page={page}
+          size={size}
+          more={status === "more"}
+          busy={status === "loading"}
+          change={(p, n) => {
+            update([]);
+            select(null);
+            resize(n);
+            paginate(p);
+            setStatus("loading");
+          }}
+        />
       </div>
       {job && (
         <div
@@ -265,6 +297,18 @@ function Results({
           role="region"
           aria-label="Job details"
         >
+          <button
+            className="read-mode"
+            aria-expanded={!reading}
+            onClick={() => read(!reading)}
+          >
+            {reading ? (
+              <PanelLeftOpen size={16} />
+            ) : (
+              <PanelLeftClose size={16} />
+            )}
+            {reading ? "Show results" : "Hide results"}
+          </button>
           <button ref={back} className="back" onClick={close}>
             <ArrowLeft size={16} />
             All results

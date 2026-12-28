@@ -120,3 +120,24 @@ test("job search sends filters, supports cancellation and rejects unsafe links",
   row.source_url = "javascript:void(0)";
   await assert.rejects(searchJobs(query), /Invalid listing/);
 });
+
+test("paged job discovery passes page size and filters to the dedicated endpoint", async (t) => {
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+    define: {
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("https://example.test"),
+      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify("sb_publishable_demo"),
+    },
+  });
+  t.after(() => server.close());
+  const { searchJobs } = await server.ssrLoadModule("/src/jobs.ts");
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json([]));
+  for (const page_size of [25,50,100]) {
+    const query = { page_size, page: 1, q: "design", remote_only: true };
+    await searchJobs(query);
+    const [url, options] = request.mock.calls.at(-1).arguments;
+    assert.equal(url.pathname, "/rest/v1/rpc/orbit_jobs_page");
+    assert.deepEqual(JSON.parse(options.body), query);
+  }
+});

@@ -886,7 +886,232 @@ aside .rows {
   aside.open:not(:has(.filters)) {
     height: 56dvh;
   }
-  main:has(aside.open:not(:has(.filters))) > section {
+  main:has(aside.open > article, aside.open > .location-list) > section {
     height: calc(44dvh - 56px);
+  }
+}
+
+/* Sea glass and dusk */
+main {
+  --bg: #eaf1f3;
+  --panel: #f9fcfb;
+  --hover: #dfefeb;
+  --ink: #203945;
+  --line: #d6e5e5;
+  --sub: #536b75;
+  --mint: #176858;
+  --wash: linear-gradient(145deg, #d9eee9 0%, #ebf1f8 60%, #f0eaf8 100%);
+  --card: #ffffffdb;
+}
+main.dark {
+  --bg: #111c2c;
+  --panel: #182738;
+  --hover: #243c4a;
+  --line: #304456;
+  --ink: #ecf4f6;
+  --sub: #afc4cf;
+  --mint: #8cddcb;
+  --wash: linear-gradient(145deg, #1e4148 0%, #203349 58%, #303451 100%);
+  --card: #1d2f41e6;
+}
+header {
+  background: linear-gradient(105deg, var(--panel) 35%, var(--hover));
+}
+header nav button[aria-pressed="true"] {
+  background: transparent;
+}
+aside,
+.jobs-shell {
+  background: linear-gradient(
+    165deg,
+    var(--hover),
+    var(--panel) 40%,
+    var(--bg)
+  );
+}
+.filters label,
+.pair > div {
+  background: var(--card);
+}
+.fold {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  padding: 10px;
+  color: #e1f4f6;
+  background: #11253dd9;
+  border: 1px solid #ffffff36;
+  border-radius: 12px;
+}
+.fold:hover {
+  background: #23435a;
+}
+@media (min-width: 741px) {
+  main.collapsed {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+  .collapsed aside {
+    display: none;
+  }
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex: none;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--sub);
+}
+.pager select {
+  appearance: auto;
+  width: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 4px;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--card);
+}
+.pager button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--hover);
+  color: var(--mint);
+  border-radius: 10px;
+}
+.pager button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.pager button:enabled:hover {
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+.profile {
+  padding: 16px;
+  overflow-wrap: anywhere;
+  scrollbar-gutter: stable;
+}
+.profile .back {
+  margin-bottom: 12px;
+  padding: 5px 0;
+}
+.identity,
+.facts {
+  border-radius: 18px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  margin: 0 0 12px;
+}
+.identity {
+  background: var(--wash);
+  padding: 20px;
+}
+.profile-name,
+.links,
+.profile .visit,
+.profile summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.profile-name .badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  font-size: 18px;
+}
+.profile-name h2 {
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.7px;
+  margin: 0 0 4px;
+}
+.identity p {
+  margin: 16px 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.links {
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.profile .visit {
+  gap: 6px;
+  margin: 0;
+}
+.facts h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+.facts h3 svg,
+.profile summary svg {
+  color: var(--mint);
+}
+.facts small {
+  margin-top: 5px;
+}
+.facts dl {
+  margin-top: 0;
+}
+.facts dl div {
+  padding: 9px 0;
+  align-items: baseline;
+}
+.facts dl div:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.profile summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.profile summary::after {
+  content: "+";
+  margin-left: auto;
+}
+.profile details[open] summary::after {
+  content: "−";
+}
+.view-openings {
+  padding: 10px;
+  width: 100%;
+  background: var(--hover);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mint);
+}
+.position-list {
+  max-height: 32dvh;
+  overflow: auto;
+}
+.openings .pager {
+  padding: 10px 0 0;
+  background: transparent;
+}
+@media (max-width: 740px) {
+  .fold,
+  aside:not(.open) .pager {
+    display: none;
+  }
+  .open .filters {
+    max-height: calc(72dvh - 198px);
+  }
+  .profile {
+    padding: 0 12px 16px;
+  }
+  .pager {
+    padding: 7px 10px;
   }
 }

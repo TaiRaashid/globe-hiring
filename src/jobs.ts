@@ -1,7 +1,6 @@
 const host = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const jobsEnabled = Boolean(host && key?.startsWith("sb_publishable_"));
-export const pageSize = 20;
 
 export type Job = {
   id: string;
@@ -20,6 +19,7 @@ export type Job = {
 type Query = {
   employer?: string;
   page: number;
+  page_size?: number;
   q?: string;
   remote_only?: boolean;
   india_only?: boolean;
@@ -32,7 +32,12 @@ export async function searchJobs(
 ): Promise<Job[]> {
   const timeout = AbortSignal.timeout(12000);
   const response = await fetch(
-    new URL("/rest/v1/rpc/orbit_search_jobs", host),
+    new URL(
+      query.page_size
+        ? "/rest/v1/rpc/orbit_jobs_page"
+        : "/rest/v1/rpc/orbit_search_jobs",
+      host,
+    ),
     {
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json" },
