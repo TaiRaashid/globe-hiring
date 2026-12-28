@@ -6,6 +6,7 @@ import {
   Search,
   Globe2,
   Check,
+  Bookmark,
 } from "lucide-react";
 import type { Company } from "./company";
 import Badge from "./Badge";
@@ -15,14 +16,96 @@ import "./jobs.css";
 type Props = { companies: Company[]; onLocate: (c: Company) => void };
 const defaults = { q: "", remote_only: false, india_only: false, kind: "" };
 type Filters = typeof defaults;
+const storageKey = "orbit.saved-searches.v1";
+function readSearches(): Filters[] {
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+    if (!Array.isArray(data)) return [];
+    return data
+      .filter(
+        (x) =>
+          x &&
+          typeof x.q === "string" &&
+          typeof x.kind === "string" &&
+          typeof x.remote_only === "boolean" &&
+          typeof x.india_only === "boolean",
+      )
+      .map(({ q, remote_only, india_only, kind }) => ({
+        q,
+        remote_only,
+        india_only,
+        kind,
+      }));
+  } catch {
+    return [];
+  }
+}
+function describe(f: Filters) {
+  return [
+    f.q.trim(),
+    f.kind,
+    f.remote_only && "Remote",
+    f.india_only && "Open to India",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 function label(value: string) {
   return !value || value === "unknown" ? "" : value.replaceAll("_", " ");
 }
 
 export default function Jobs(props: Props) {
   const [filters, set] = useState(defaults);
+  const [saved, save] = useState(readSearches);
+  const [temporary, warn] = useState(false);
+  const index = saved.findIndex(
+    (f) => JSON.stringify(f) === JSON.stringify(filters),
+  );
+  function toggle() {
+    const next =
+      index < 0 ? [filters, ...saved] : saved.filter((_, i) => i !== index);
+    save(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      warn(false);
+    } catch {
+      warn(true);
+    }
+  }
   return (
     <div className="job-board">
+      <div className="job-heading">
+        <h2>Job board</h2>
+        <select
+          aria-label="Saved searches"
+          value={index < 0 ? "" : index}
+          onChange={(e) => set(saved[Number(e.target.value)])}
+        >
+          <option disabled value="">
+            Saved ({saved.length})
+          </option>
+          {saved.map((f, i) => (
+            <option key={i} value={i}>
+              {describe(f)}
+            </option>
+          ))}
+        </select>
+        <button
+          className="discover"
+          disabled={!describe(filters)}
+          aria-pressed={index >= 0}
+          title={
+            index >= 0
+              ? "Remove saved search"
+              : "Save these filters on this browser"
+          }
+          onClick={toggle}
+        >
+          <Bookmark size={16} fill={index >= 0 ? "currentColor" : "none"} />
+          {index >= 0 ? "Unsave" : "Save search"}
+        </button>
+        {temporary && <small role="status">Saved for this tab only</small>}
+      </div>
       <div className="job-tools">
         <label>
           <Search size={19} />

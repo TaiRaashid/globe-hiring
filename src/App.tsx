@@ -3,6 +3,9 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import Globe from "./components/globe/Globe";
 import {
   Github,
+  BriefcaseBusiness,
+  Shuffle,
+  ArrowUpRight,
   Globe2,
   Search,
   Moon,
@@ -20,6 +23,7 @@ import records from "./companies.json";
 
 import { jobsEnabled } from "./jobs";
 import Badge from "./Badge";
+import CityTrips from "./CityTrips";
 const Jobs = lazy(() => import("./Jobs"));
 const all = records as Company[];
 const unique = (items: string[]) => [...new Set(items)].sort();
@@ -164,14 +168,22 @@ export default function App() {
       }}
     >
       <header>
-        <Globe2 size={30} />
+        <img
+          className="planet"
+          alt=""
+          src="/orbit.svg"
+          width="44"
+          height="44"
+        />
         <h1>Startup Orbit</h1>
         {jobsEnabled && (
           <nav aria-label="Explore">
             <button aria-pressed={!browsing} onClick={() => setView("globe")}>
+              <Globe2 size={18} />
               Globe
             </button>
             <button aria-pressed={browsing} onClick={() => setView("jobs")}>
+              <BriefcaseBusiness size={18} />
               Jobs
             </button>
           </nav>
@@ -257,6 +269,19 @@ export default function App() {
               </div>
             ) : (
               <div className="filters">
+                <div className="guide-title">
+                  <h2>Explore startups</h2>
+                  <button
+                    className="discover"
+                    disabled={!results.length}
+                    onClick={() =>
+                      open(results[Math.floor(Math.random() * results.length)])
+                    }
+                  >
+                    <Shuffle size={15} />
+                    Surprise me
+                  </button>
+                </div>
                 <label>
                   <Search size={19} />
                   <input
@@ -294,6 +319,18 @@ export default function App() {
                     </div>
                   ))}
                 </div>
+                {!query && !industry && !country && (
+                  <div className="trip-wrap">
+                    <h3>Startup hubs</h3>
+                    <CityTrips
+                      companies={all}
+                      visit={(city) => {
+                        group(city);
+                        expand(true);
+                      }}
+                    />
+                  </div>
+                )}
                 <div className="count">
                   <strong>
                     {place || "Companies"} · {results.length}
@@ -323,6 +360,7 @@ export default function App() {
                     {c.industry}
                     {place && c.founded && <small>Founded {c.founded}</small>}
                   </em>
+                  <ArrowUpRight size={15} className="row-arrow" />
                 </button>
               ))}
             </div>
