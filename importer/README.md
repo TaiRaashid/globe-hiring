@@ -25,3 +25,7 @@ The last command uses a disposable embedded PostgreSQL instance. It expects fres
 5. The feat/jobs-database Cloudflare preview uses the dedicated demo project and its public browser key via vite.config.ts. Other builds stay disabled unless both VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are set. Remove the preview define block before merging. Test a company with multiple pages and one without listings.
 
 Search accepts q, employer (company domain), remote_only, india_only, kind (employment type) and zero-based page. The RPC returns at most 20 rows. Locations are vacancy text, independent of headquarters. Date-only deadlines are inclusive through the UTC day. Jobs expire after 14 days without re-verification. No accounts or private user information are stored. The public RPC permits automated reads. Evaluate abuse controls before enabling production.
+
+## Rehearse before exporting again
+
+Run `node importer/rehearse.mjs $collector` after audit and before orbit_jobs export. This reads state/last-release.json and its saved gzip snapshot and runs both imports in a disposable PGlite database. It compares prior expiry against the collector detection time and verifies missing records retain their old verification timestamps. No database credentials are used. The baseline represents the last collector export and may differ from production. Both snapshots must pass importer freshness checks. Retained counts include expired jobs hidden by the public policy.
