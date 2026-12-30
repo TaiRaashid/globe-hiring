@@ -99,3 +99,5 @@ For a smoke test, run `npm run build` and `npm run preview`. Open the preview in
 ## Brand assets
 
 The local [SVG sprite](public/company-marks.svg) contains 35 marks from [Simple Icons 16.42.0](https://github.com/simple-icons/simple-icons/tree/16.42.0), distributed under CC0. Brand names and trademarks belong to their respective owners. [Domain mappings](src/marks.json) are reviewed manually. Other profiles use their supplied logo or initials. No logo service key is required.
+
+See the [weekly discovery and refresh guide](pipeline/README.md) for the private collector workflow.
