@@ -1,5 +1,6 @@
 """Weekly review queue and read-only handoff from the private Orbit collector."""
 import argparse
+from collections import Counter
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -171,14 +172,36 @@ def main():
     if args.mode == "seeds":
         seeds(out, companies)
         return 0
+    history = out / "history"
+    history.mkdir(exist_ok=True)
+    now = datetime.now(timezone.utc)
+    record = history / now.strftime("%Y%m%dT%H%M%S%fZ.json")
+    start = time.monotonic()
+    metrics = dict(mode=args.mode, startedAt=now.isoformat(), status="running")
+    save(record, metrics)
+    try:
+        code = run(args.mode, folder, out, companies, metrics)
+        metrics.update(status="review" if code else "passed", exitCode=code)
+        return code
+    except (Exception, KeyboardInterrupt) as exc:
+        metrics.update(status="failed", error=type(exc).__name__)
+        raise
+    finally:
+        metrics.update(durationSeconds=round(time.monotonic() - start, 2))
+        save(record, metrics)
+
+
+def run(mode, folder, out, companies, metrics):
     issue = False
-    if args.mode in ("discover", "weekly"):
+    if mode in ("discover", "weekly"):
         result = discover(out, companies, datetime.now(timezone.utc))
+        metrics.update(leads=len(result["leads"]), shortfall=result["shortfall"],
+                       feedErrors=len(result["errors"]))
         issue = bool(result["errors"] or result["shortfall"])
-    if args.mode != "discover":
+    if mode != "discover":
         summary = out / "refresh.json"
         save(summary, {"state": "incomplete", "reviewRequired": True})
-        if args.mode != "audit":
+        if mode != "audit":
             for command in (["recheck", "--resume"], ["validate"]):
                 subprocess.run([sys.executable, "-m", "orbit_jobs", *command],
                                cwd=folder, check=True)
@@ -186,6 +209,10 @@ def main():
         changes = read(folder / "changes.json")
         if len(changes) != read(folder / "validation-report.json")["counts"]["changeRows"]:
             raise ValueError("Change count differs from validated report")
+        metrics.update(jobs=result["jobs"], companies=result["companies"],
+                       staleJobs=result["staleJobs"], staleBoards=result["staleBoards"],
+                       flaggedBoards=len(result["flaggedBoards"]),
+                       changeCounts=dict(Counter(row["change"] for row in changes)))
         flagged = {row[0] for row in result["flaggedBoards"]}
         missing = {}
         for row in changes:
@@ -194,6 +221,7 @@ def main():
                 missing[cid] = missing.get(cid, 0) + 1
         result["missingByEmployer"] = missing
         result["missingAtFlaggedEmployers"] = sum(n for cid, n in missing.items() if cid in flagged)
+        metrics["missingAtFlaggedEmployers"] = result["missingAtFlaggedEmployers"]
         result["confirmedClosed"] = sum(row["change"] == "confirmed-closed" for row in changes)
         subprocess.run(["node", "importer/import.mjs", str(folder / "jobs.json"),
                         "--changes", str(folder / "changes.json")],
