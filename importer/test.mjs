@@ -6,6 +6,9 @@ import { prepare, publish } from './import.mjs';
 const db = new PGlite();
 await db.exec('create role anon; create role authenticated;');
 await db.exec(readFileSync(new URL('../supabase/migrations/202612260001_orbit_jobs.sql', import.meta.url),'utf8'));
+for (const file of ['202612280001_orbit_jobs_page.sql','202612280002_job_detail.sql']) {
+  await db.exec(readFileSync(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+}
 const sample = {id:'sample',companyId:'stripe.com',title:'Python Developer',status:'open',
   applyUrl:'https://example.org/apply',sourceUrl:'https://example.org/job',
   workplaceType:'remote',indiaEligibility:'eligible',employmentType:'full-time',
@@ -14,6 +17,28 @@ assert.throws(()=>prepare([sample,sample]));
 assert.throws(()=>prepare([{...sample,applyUrl:'javascript:void(0)'}]));
 const rows = prepare(process.argv[2] ? JSON.parse(readFileSync(process.argv[2],'utf8')) : [sample]);
 const run = batch => db.transaction(tx=>publish(tx,batch));
+const fixture = prepare(Array.from({length:5},(_,i)=>({...sample,id:'stripe.com:'+i,
+  applyUrl:sample.applyUrl+i})));
+await run(fixture);
+const remaining = fixture.slice(1);
+const missing = {change:'missing',jobId:fixture[0].id,companyId:'stripe.com'};
+const close = {...missing,change:'confirmed-closed',reason:'Two complete reads',
+  detectedAt:new Date().toISOString()};
+const status = async()=> (await db.query('select published,verified from orbit.jobs where id=$1',
+  [fixture[0].id])).rows[0];
+const original = await status();
+const sync = change => db.transaction(tx=>publish(tx,remaining,[change]));
+assert.equal((await sync(missing)).retained,1);
+assert.deepEqual(await status(),original);
+await assert.rejects(sync({...close,reason:null}));
+await assert.rejects(sync({...close,jobId:remaining[0].id}));
+await sync({...close,detectedAt:sample.lastVerifiedAt});
+assert.deepEqual(await status(),original);
+await sync(close);
+assert.equal((await status()).published,false);
+await run(fixture);
+assert.equal((await status()).published,false);
+await db.exec('truncate orbit.jobs, orbit.imports');
 console.log(await run(rows));
 await run(rows);
 await assert.rejects(run([]));

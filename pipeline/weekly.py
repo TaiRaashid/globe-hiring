@@ -67,7 +67,7 @@ def candidate(job, now):
         return
     text = re.sub("<[^>]*>", " ", str(job.get("description", "")))
     match = SIGNAL.search(text)
-    if not match or re.search(r"study startup|startup phase|startup ambassador|company is hiring its|our client is", text, re.I):
+    if not match or re.search(r"study startup|startup phase|startup ambassador|company is hiring its|our client is|on behalf of a client|on behalf of our client", text, re.I):
         return
     return dict(name=name, slug=slug, signal=match.group(), source=url,
                 status="needs review", website=None, careers=None, headquartersSource=None)
@@ -183,7 +183,20 @@ def main():
                 subprocess.run([sys.executable, "-m", "orbit_jobs", *command],
                                cwd=folder, check=True)
         result = audit(folder, companies, datetime.now(timezone.utc))
-        subprocess.run(["node", "importer/import.mjs", str(folder / "jobs.json")],
+        changes = read(folder / "changes.json")
+        if len(changes) != read(folder / "validation-report.json")["counts"]["changeRows"]:
+            raise ValueError("Change count differs from validated report")
+        flagged = {row[0] for row in result["flaggedBoards"]}
+        missing = {}
+        for row in changes:
+            if row["change"] == "missing":
+                cid = row["companyId"]
+                missing[cid] = missing.get(cid, 0) + 1
+        result["missingByEmployer"] = missing
+        result["missingAtFlaggedEmployers"] = sum(n for cid, n in missing.items() if cid in flagged)
+        result["confirmedClosed"] = sum(row["change"] == "confirmed-closed" for row in changes)
+        subprocess.run(["node", "importer/import.mjs", str(folder / "jobs.json"),
+                        "--changes", str(folder / "changes.json")],
                        cwd=ROOT, check=True)
         save(summary, dict(state="dry-run", **result))
         print(summary, len(result["flaggedBoards"]), "boards flagged")

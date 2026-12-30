@@ -43,8 +43,36 @@ export function prepare(jobs) {
   });
 }
 
+// Absence alone is never evidence of closure.
+export function reviewChanges(rows, changes) {
+  assert(Array.isArray(changes), 'Expected collector changes array');
+  const incoming = new Set(rows.map(row => row.id));
+  const seen = new Set();
+  const closed = [];
+  const missing = new Map();
+  for (const c of changes) {
+    assert(['added','changed','missing','confirmed-closed'].includes(c.change), 'Unknown change');
+    assert(names.has(c.companyId) && typeof c.jobId === 'string' &&
+      c.jobId.startsWith(c.companyId + ':') && !seen.has(c.jobId), 'Invalid change identity');
+    seen.add(c.jobId);
+    const open = c.change === 'added' || c.change === 'changed';
+    assert(incoming.has(c.jobId) === open, 'Changes disagree with jobs');
+    if (c.change === 'missing') {
+      missing.set(c.companyId, (missing.get(c.companyId) ?? 0) + 1);
+    }
+    if (c.change === 'confirmed-closed') {
+      const date = Date.parse(c.detectedAt);
+      assert(typeof c.reason === 'string' && c.reason.trim() && date <= Date.now()+300000,
+        'Invalid closure evidence');
+      closed.push({id:c.jobId, company_id:c.companyId, detected:new Date(date).toISOString()});
+    }
+  }
+  return {closed, missing};
+}
+
 // Caller owns the transaction. A rejected snapshot must roll back completely.
-export async function publish(db, rows) {
+export async function publish(db, rows, changes = []) {
+  const {closed} = reviewChanges(rows, changes);
   await db.query('lock table orbit.imports in exclusive mode');
   await db.query('create temporary table incoming as select * from orbit.jobs with no data');
   for (let i = 0; i < rows.length; i += 500) {
@@ -63,23 +91,37 @@ export async function publish(db, rows) {
     'Older snapshot or unexpected drop in coverage');
   const fields = Object.keys(rows[0]);
   const columns = fields.join(',');
-  await db.query(`update orbit.jobs j set published=false where published
-    and not exists (select 1 from incoming i where i.id=j.id)`);
+  const removed = await db.query(`update orbit.jobs j set published=false
+    from jsonb_to_recordset($1::jsonb) as c(id text, company_id text, detected timestamptz)
+    where j.published and j.id=c.id and j.company_id=c.company_id
+      and j.verified < c.detected`, [JSON.stringify(closed)]);
+  result.confirmedClosed = removed.rowCount ?? removed.affectedRows;
+  const {rows:[held]} = await db.query(`select count(*)::int as retained
+    from orbit.jobs j where j.published and not exists
+    (select 1 from incoming i where i.id=j.id)`);
+  result.retained = held.retained;
   await db.query(`insert into orbit.jobs as j (${columns},published)
     select ${columns},true from incoming
     on conflict (id) do update set
     ${fields.slice(1).map(f => f+'=excluded.'+f).join(',')},published=true
-    where excluded.verified >= j.verified`);
+    where excluded.verified > j.verified or (j.published and excluded.verified = j.verified)`);
   await db.query('insert into orbit.imports(snapshot_at,row_count) select max(verified),count(*) from incoming');
   await db.query('drop table pg_temp.incoming');
   return result;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const {values,positionals} = parseArgs({allowPositionals:true,options:{publish:{type:'boolean'}}});
+  const {values,positionals} = parseArgs({allowPositionals:true,options:{publish:{type:'boolean'},changes:{type:'string'}}});
   assert(positionals.length === 1, 'Provide the full jobs.json path');
   const rows = prepare(JSON.parse(readFileSync(positionals[0], 'utf8')));
   console.log('Validated', rows.length, 'postings');
+  if (values.publish) assert(values.changes, 'Publication requires --changes PATH to matching changes.json');
+  const changes = values.changes ? JSON.parse(readFileSync(values.changes, 'utf8')) : [];
+  const {closed, missing} = reviewChanges(rows, changes);
+  if (values.changes) {
+    console.log('Confirmed closures:',closed.length,'Missing:',[...missing.values()].reduce((a,b)=>a+b,0));
+    console.log('Largest missing counts:',[...missing].sort((a,b)=>b[1]-a[1]).slice(0,10));
+  }
   if (values.publish) {
     const {Client} = await import('pg');
     const connectionString = process.env.ORBIT_DATABASE_URL;
@@ -88,7 +130,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await db.connect();
     try {
       await db.query('begin');
-      const result = await publish(db, rows);
+      const result = await publish(db, rows, changes);
       await db.query('commit');
       console.log('Published snapshot', result);
     } catch (error) {

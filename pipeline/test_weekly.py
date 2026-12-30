@@ -22,7 +22,7 @@ class Weekly(unittest.TestCase):
 
     def test_cap_history_and_retry(self):
         def feed(q):
-            return [job("Alpha"), job("Hiring", "A startup company is hiring its team"),
+            return [job("Agency", "We recruit for a startup on behalf of a client"), job("Alpha"), job("Hiring", "A startup company is hiring its team"),
                     dict(job("Old"), expiryDate=1)] + [job(f"Beta{i}") for i in range(9)]
         batch = discover(self.path, KNOWN, NOW, feed)
         self.assertEqual(batch, discover(self.path, KNOWN, NOW, feed))
