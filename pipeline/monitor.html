@@ -12,7 +12,7 @@ header small,header p{color:#c0d9df}p{margin:4px 0}main{margin-top:-60px}small,.
 strong{display:block;font-size:30px;letter-spacing:-1px}.track{display:flex;height:9px;border-radius:6px;overflow:hidden;background:#eff5f6;margin:14px 0 9px}
 nav{margin:26px 0 14px}button,input,select{font:inherit;color:inherit;border:1px solid #d3dfe1;background:white;border-radius:9px;padding:9px 14px;max-width:100%}
 button,select,summary{cursor:pointer}button[aria-pressed=true]{color:white;background:#124e51;border-color:#124e51}
-button:hover{border-color:#168979}section{overflow:hidden}.controls{padding:19px}.controls h2{margin-right:auto}.scroll{overflow:auto;max-height:62vh}
+button:hover{border-color:#168979}section{overflow:hidden}.controls{padding:19px}.controls h2{margin-right:auto}.controls input{width:min(100%,18rem)}.scroll{overflow:auto;max-height:62vh}
 table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;white-space:nowrap;font-size:14px}th,td{padding:13px 19px;border-bottom:1px solid #edf1f1;vertical-align:top}
 th{background:#f5f9f9;color:#516971;position:sticky;top:0;font-size:12px;z-index:1}td:first-child{font-weight:600}tbody tr:hover{background:#f6fbfa}
 .tag{font:600 12px system-ui;display:inline-block;padding:5px 10px;border-radius:18px;color:#06654f;background:#dff5eb}
@@ -24,7 +24,7 @@ details{white-space:normal;min-width:185px;max-width:350px;overflow-wrap:anywher
 <h1>Pipeline health</h1><p id="stamp"></p></div></header>
 <main><div class="box" id="stats"></div><div id="alerts"></div>
 <nav aria-label="Report views"><button>Source health</button><button>Job changes</button><button>Run history</button></nav>
-<section><div class="controls"><h2 id="heading"></h2><input type="search" placeholder="Search companies or boards" aria-label="Search companies or boards"><select aria-label="Filter records"></select></div>
+<section><div class="controls"><h2 id="heading"></h2><input type="search" placeholder="Search boards" aria-label="Search boards"><select aria-label="Filter records"></select></div>
 <div class="scroll"><table><thead></thead><tbody></tbody></table></div></section>
 <footer class="muted" id="foot"></footer></main>
 <script type="application/json" id="payload">__DATA__</script>
@@ -86,11 +86,14 @@ function draw(){
    label(tr.cells[2],r.status);
   }
  }
- $('#heading').textContent=['Boards','Companies','Runs'][mode]+' · '+body.rows.length;
+ $('#heading').textContent=['Boards','Companies with job changes','Runs'][mode]+' · '+body.rows.length;
+ if(mode===1 && data.companies) $('#heading').textContent+=' of '+data.companies;
  if(!body.rows.length)row('No matching records').cells[0].colSpan=modes[mode][0].length;
 }
 function show(i){
  mode=i;const [cols,filters,note]=modes[i];$('#foot').textContent=note;
+ const hint=i===0?'Search company or source':'Search companies';
+ $('input').placeholder=hint;$('input').setAttribute('aria-label',hint);
  $('input').hidden=i===2;$('input').value='';$('select').replaceChildren();
  $('select').ariaLabel=i===1?'Sort companies by change count':'Filter records';
  for(const f of filters){const opt=add($('select'),'option',i===1?'Sort by '+f:f);opt.value=f}
