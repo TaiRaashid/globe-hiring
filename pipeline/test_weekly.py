@@ -69,3 +69,17 @@ class Weekly(unittest.TestCase):
         self.assertTrue(audit(self.path, KNOWN, NOW)["reviewRequired"])
         with self.assertRaises(ValueError):
             audit(self.path, [], NOW)
+
+    def test_history(self):
+        from unittest.mock import patch
+        from weekly import main
+        with patch("sys.argv", ["weekly.py", "audit", str(self.path)]):
+            with patch("weekly.run", return_value=2):
+                self.assertEqual(main(), 2)
+            with patch("weekly.run", side_effect=ValueError("private detail")):
+                with self.assertRaises(ValueError):
+                    main()
+        history = [read(f) for f in (self.path/"orbit-review"/"history").glob("*.json")]
+        self.assertCountEqual([r["status"] for r in history], ["review", "failed"])
+        self.assertTrue(all(r["durationSeconds"] >= 0 for r in history))
+        self.assertNotIn("private detail", str(history))

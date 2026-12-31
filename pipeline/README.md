@@ -45,3 +45,19 @@ Get-ScheduledTaskInfo -TaskName 'Startup Orbit weekly review'
 The Windows task runs weekly on Mondays at 09:00 local time under your user account. Sign in and keep the PC online. Missed starts are requested when available. The task runs weekly mode, combining discover and refresh. Refresh runs orbit_jobs recheck --resume then validate and audit. No spreadsheet or ZIP is needed. Audit alone reads an existing snapshot, checks timestamps and employer coverage and invokes the Node importer in dry-run mode.
 
 Exit 0 means checks passed, 2 means inspect lead shortfall, feed errors or snapshot warnings, and 1 means failure. Inspect orbit-review/refresh.json, coverage.json, review.json and changes.json. A partial, blocked or missing board may make open jobs appear removed. Investigate each loss, retry and compare with the last published snapshot. The seven-day warning leaves time before the site's 14-day cutoff. The scheduled task never receives database credentials from this script and never publishes. Keep production import separate. Run audit after upgrading to recalculate the report without collecting again. The matching changes.json is required. Review missingByEmployer, missingAtFlaggedEmployers and confirmedClosed. Counts at flagged employers include all boards for that employer, so they do not establish the cause. The importer only unpublishes explicit confirmed-closed records with newer evidence. Other missing jobs keep their previous verification and can still age out. Never use an employer-only subset.
+
+## Run history and Windows publication
+
+Each audit, refresh, weekly or discovery run writes a separate JSON record under orbit-review/history in the private collector. Records track start time, duration, status and available change and coverage counts. A record left running can mean the process was interrupted. Failed runs store the exception type only. Change counts compare against the collector's last export, which may differ from the last database import. Review orbit.imports separately.
+
+From a trusted Windows session with a working ORBIT_DATABASE_URL and NODE_EXTRA_CA_CERTS, save the URL once. This stores a Windows encrypted credential in LocalAppData/StartupOrbit/connection.xml. Its username field holds the CA path. Processes running as the same Windows account can use the credential. Keep the certificate in place. Saving replaces the previous entry and clears the URL from the terminal. Re-save after rotating credentials.
+
+```powershell
+.\pipeline\publish.ps1 -SaveConnection
+# Only after reviewing the NEXT refresh and checking the target
+# .\pipeline\publish.ps1 -Publish -Collector $collector
+# To remove the local encrypted copy
+# .\pipeline\publish.ps1 -Forget
+```
+
+The scheduler runs dry runs only. Use a stable checkout for its working files. Keep the manual publisher separate from untrusted scripts and unattended tasks.
