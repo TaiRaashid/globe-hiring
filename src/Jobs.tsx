@@ -1,3 +1,4 @@
+import { SaveButton } from "./Account";
 import RoleInfo from "./RoleInfo";
 import Pager from "./Pager";
 import { useEffect, useRef, useState } from "react";
@@ -342,6 +343,7 @@ function Results({
           >
             Apply on company site <ArrowUpRight size={17} />
           </a>
+          <SaveButton kind="job" id={job.id} />
           <small>
             Checked {job.verified.slice(0, 10)} ·{" "}
             <a href={job.source_url} target="_blank" rel="noreferrer">
