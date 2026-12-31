@@ -1,6 +1,7 @@
 import {jobDetail} from "./detail.mjs";
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -110,6 +111,18 @@ export async function publish(db, rows, changes = []) {
   return result;
 }
 
+// Never treat a failed local receipt as a failed database transaction.
+export function recordPublication(folder, started, result) {
+  const history = join(folder, 'orbit-review', 'history');
+  const stamp = started.toISOString();
+  const receipt = {mode:'publish', startedAt:stamp, status:'passed',
+    durationSeconds:(Date.now()-started.getTime())/1000, jobs:result.total,
+    retained:result.retained, confirmedClosed:result.confirmedClosed, fresh:result.fresh};
+  mkdirSync(history, {recursive:true});
+  writeFileSync(join(history, stamp.replace(/[-:.Z]/g,'')+'000Z.json'),
+    JSON.stringify(receipt), {flag:'wx'});
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const {values,positionals} = parseArgs({allowPositionals:true,options:{publish:{type:'boolean'},changes:{type:'string'}}});
   assert(positionals.length === 1, 'Provide the full jobs.json path');
@@ -123,6 +136,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log('Largest missing counts:',[...missing].sort((a,b)=>b[1]-a[1]).slice(0,10));
   }
   if (values.publish) {
+    const started = new Date();
     const {Client} = await import('pg');
     const connectionString = process.env.ORBIT_DATABASE_URL;
     assert(connectionString && !new URL(connectionString).search, 'Set a private database URL without query parameters');
@@ -133,6 +147,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const result = await publish(db, rows, changes);
       await db.query('commit');
       console.log('Published snapshot', result);
+      try {
+        recordPublication(dirname(positionals[0]), started, result);
+      } catch {
+        console.warn('Database committed. Local receipt unavailable. Check orbit.imports before retrying.');
+      }
     } catch (error) {
       await db.query('rollback');
       throw error;
