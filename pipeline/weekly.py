@@ -1,5 +1,6 @@
 """Weekly review queue and read-only handoff from the private Orbit collector."""
 import argparse
+from monitor import generate
 from collections import Counter
 from datetime import datetime, timezone
 import json
@@ -162,12 +163,15 @@ def seeds(folder, companies):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["seeds", "discover", "audit", "refresh", "weekly"])
+    parser.add_argument("mode", choices=["dashboard", "seeds", "discover", "audit", "refresh", "weekly"])
     parser.add_argument("collector", type=Path)
     args = parser.parse_args()
     folder = args.collector.resolve(strict=True)
     out = folder / "orbit-review"
     out.mkdir(exist_ok=True)
+    if args.mode == "dashboard":
+        print(generate(folder))
+        return 0
     companies = read(ROOT / "src/companies.json")
     if args.mode == "seeds":
         seeds(out, companies)
@@ -189,6 +193,32 @@ def main():
     finally:
         metrics.update(durationSeconds=round(time.monotonic() - start, 2))
         save(record, metrics)
+        try:
+            print(generate(folder))
+        except Exception as exc:
+            print("Dashboard generation failed:", type(exc).__name__, file=sys.stderr)
+
+
+def refresh(folder, metrics):
+    def collector(*args):
+        subprocess.run([sys.executable, "-m", "orbit_jobs", *args], cwd=folder, check=True)
+
+    collector("recheck", "--resume")
+    report = folder / "validation-report.json"
+    previous = report.stat().st_mtime_ns if report.exists() else None
+    try:
+        collector("validate")
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode != 1 or not report.exists() or report.stat().st_mtime_ns == previous:
+            raise
+        result = read(report)
+        errors = result["checks"]["jobs"]["errors"]
+        if (not errors or len(errors) != result["errorCount"] or
+                not all(": the application deadline has passed (" in e for e in errors)):
+            raise
+        metrics["deadlineRetry"] = len(errors)
+        collector("build")
+        collector("validate")
 
 
 def run(mode, folder, out, companies, metrics):
@@ -202,9 +232,7 @@ def run(mode, folder, out, companies, metrics):
         summary = out / "refresh.json"
         save(summary, {"state": "incomplete", "reviewRequired": True})
         if mode != "audit":
-            for command in (["recheck", "--resume"], ["validate"]):
-                subprocess.run([sys.executable, "-m", "orbit_jobs", *command],
-                               cwd=folder, check=True)
+            refresh(folder, metrics)
         result = audit(folder, companies, datetime.now(timezone.utc))
         changes = read(folder / "changes.json")
         if len(changes) != read(folder / "validation-report.json")["counts"]["changeRows"]:

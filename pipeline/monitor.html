@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Startup Orbit · Pipeline</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#142e39;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1180px;margin:auto;padding:24px}header{background:radial-gradient(ellipse at right top,#245761,transparent 70%),#102734;color:white;padding-bottom:52px}
+.brand,.row,nav,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row{justify-content:space-between}.brand{font-weight:700;letter-spacing:-.4px;font-size:18px}
+svg{color:#77dfc6}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1.5px;margin:28px 0 0}h2{font-size:19px;letter-spacing:-.5px;margin:0}
+header small,header p{color:#c0d9df}p{margin:4px 0}main{margin-top:-60px}small,.muted{font-size:13px;color:#526871}
+.box,section{background:white;border:1px solid #dae4e5;border-radius:16px;box-shadow:0 4px 14px #10273409}
+.box{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;padding:22px 6px}.box>div{padding:0 22px;border-right:1px solid #e0eaeb}.box>div:last-child{border:0}
+strong{display:block;font-size:30px;letter-spacing:-1px}.track{display:flex;height:9px;border-radius:6px;overflow:hidden;background:#eff5f6;margin:14px 0 9px}
+nav{margin:26px 0 14px}button,input,select{font:inherit;color:inherit;border:1px solid #d3dfe1;background:white;border-radius:9px;padding:9px 14px;max-width:100%}
+button,select,summary{cursor:pointer}button[aria-pressed=true]{color:white;background:#124e51;border-color:#124e51}
+button:hover{border-color:#168979}section{overflow:hidden}.controls{padding:19px}.controls h2{margin-right:auto}.controls input{width:min(100%,18rem)}.scroll{overflow:auto;max-height:62vh}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;white-space:nowrap;font-size:14px}th,td{padding:13px 19px;border-bottom:1px solid #edf1f1;vertical-align:top}
+th{background:#f5f9f9;color:#516971;position:sticky;top:0;font-size:12px;z-index:1}td:first-child{font-weight:600}tbody tr:hover{background:#f6fbfa}
+.tag{font:600 12px system-ui;display:inline-block;padding:5px 10px;border-radius:18px;color:#06654f;background:#dff5eb}
+.warn{background:#fff1d8;color:#89500c}.bad{background:#ffe5e2;color:#99342b}.note{padding:12px 18px;border-radius:10px;margin-top:12px}
+details{white-space:normal;min-width:185px;max-width:350px;overflow-wrap:anywhere}summary{color:#0c6e71}footer{padding:16px 0} [hidden]{display:none}
+@media(max-width:760px){main,header>div{padding:15px}.box{grid-template-columns:1fr 1fr;gap:18px 0}.box>div{padding:0 10px}.box>div:nth-child(2){border:0}.box>div:last-child{grid-column:1/-1}.box>div:nth-child(3){grid-column:1/-1;border:0}.controls>*{width:100%}button{font-size:13px;padding:9px}th,td{padding:12px}nav{gap:5px}}
+</style>
+<header><div><div class="row"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="11"/><ellipse cx="16" cy="16" rx="16" ry="6" transform="rotate(-32 16 16)"/><circle cx="27" cy="8" r="2" fill="currentColor"/></svg>Startup Orbit</div><small>Private · Local snapshot</small></div>
+<h1>Pipeline health</h1><p id="stamp"></p></div></header>
+<main><div class="box" id="stats"></div><div id="alerts"></div>
+<nav aria-label="Report views"><button>Source health</button><button>Job changes</button><button>Run history</button></nav>
+<section><div class="controls"><h2 id="heading"></h2><input type="search" placeholder="Search boards" aria-label="Search boards"><select aria-label="Filter records"></select></div>
+<div class="scroll"><table><thead></thead><tbody></tbody></table></div></section>
+<footer class="muted" id="foot"></footer></main>
+<script type="application/json" id="payload">__DATA__</script>
+<script>
+const $=s=>document.querySelector(s), data=JSON.parse($('#payload').textContent);
+const num=v=>v==null?'—':v.toLocaleString('en-US');
+const date=v=>v?new Date(v).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'—';
+function add(parent,tag,value,cls=''){
+ const node=document.createElement(tag); node.textContent=value??''; node.className=cls;parent.append(node);return node;
+}
+const good=s=>['complete','confirmed-empty','passed'].includes(s);
+const flags=data.boards.filter(b=>!good(b.result)).length;
+$('#stamp').textContent='Generated '+date(data.created)+'  ·  Last validation '+date(data.checked);
+for(const [name,value,desc] of [['Snapshot jobs',data.jobs,'Local collector'],['Companies',data.companies,'In coverage report'],['Flagged boards',flags,'Of '+data.boards.length+' sources']]){
+ const tile=add($('#stats'),'div');add(tile,'small',name);add(tile,'strong',num(value));add(tile,'small',desc);
+}
+const tile=add($('#stats'),'div');add(tile,'small','Verification age at report time');const track=add(tile,'div','','track');
+for(const [key,label,color] of [['recent','≤7d','#159e86'],['aging','7–14d','#eaa943'],['expired','expired','#cd655e'],['outside','outside 14d','#826fb8']]){
+ const n=data.freshness?.[key]||0;
+ const bar=add(track,'span');bar.style.background=color;bar.style.flexGrow=n;
+ add(tile,'small',num(n)+' '+label+'  ').style.marginRight='6px';
+}
+if(data.runs[0]?.status==='failed')data.warnings.push('Last run failed. Check run history before using this snapshot.');
+for(const msg of data.warnings)add($('#alerts'),'div',msg,'bad note');
+const modes=[
+ [['Employer','Source','Status','Found','Verified','Checked','Review'],['Flagged','All',...new Set(data.boards.map(b=>b.result))],'Expand Review for evidence and next steps. A blocked board has unknown coverage.'],
+ [['Employer','Added','Changed','Missing','Confirmed closed'],['Missing','Added','Changed','Confirmed closed'],'Compared with the collector baseline used at build time. Missing jobs keep their existing deadlines.'],
+ [['Local time','Run','Status','Duration','Jobs','Flagged','Added','Changed','Missing','Closed','Retained','Deadlines retried','Error'],['All','weekly','refresh','audit','discover','publish','failed'],'Latest 100 local records. A running entry can indicate interruption. Publication receipts start with this version.']
+];
+let mode=0;
+function label(parent,status){
+ add(parent,'span',status,'tag '+(good(status)?'':(['failed','blocked','unavailable'].includes(status)?'bad':'warn')));
+}
+function draw(){
+ const key=$('select').value.toLowerCase().replace(' ','-'), q=$('input').value.trim().toLowerCase();
+ const body=$('tbody');body.replaceChildren();$('.scroll').scrollTop=0;
+ function row(...values){const tr=add(body,'tr');for(const value of values)add(tr,'td',value??'—');return tr}
+ if(mode===0){
+  for(const b of data.boards){
+   if(key==='flagged' ? good(b.result) : key!=='all' && key!==b.result)continue;
+   if(![b.companyName,b.companyId,b.provider,b.boardId].join(' ').toLowerCase().includes(q))continue;
+   const tr=row(b.companyName,b.provider,'',num(b.jobsFound),num(b.jobsVerified),date(b.checkedAt));
+   label(tr.cells[2],b.result);
+   const td=add(tr,'td','—');
+   if(b.reason||b.nextAction){
+    td.textContent='';const detail=add(td,'details');add(detail,'summary','Review');
+    add(detail,'p',b.reason);add(detail,'small',b.nextAction);
+   }
+  }
+ }else if(mode===1){
+  for(const c of [...data.changes].sort((a,b)=>(b[key]||0)-(a[key]||0))){
+   if(c.name.toLowerCase().includes(q))row(c.name,c.added||0,c.changed||0,c.missing||0,c['confirmed-closed']||0);
+  }
+ }else{
+  for(const r of data.runs){
+   if(key!=='all'&&key!==r.mode&&key!==r.status)continue;
+   const c=r.changeCounts, tr=row(date(r.startedAt),r.mode,'',r.durationSeconds==null?'—':r.durationSeconds+'s',num(r.jobs),r.flaggedBoards,
+    c?c.added||0:null,c?c.changed||0:null,c?c.missing||0:null,c?c['confirmed-closed']||0:r.confirmedClosed,r.retained,r.deadlineRetry,r.error);
+   label(tr.cells[2],r.status);
+  }
+ }
+ $('#heading').textContent=['Boards','Companies with job changes','Runs'][mode]+' · '+body.rows.length;
+ if(mode===1 && data.companies) $('#heading').textContent+=' of '+data.companies;
+ if(!body.rows.length)row('No matching records').cells[0].colSpan=modes[mode][0].length;
+}
+function show(i){
+ mode=i;const [cols,filters,note]=modes[i];$('#foot').textContent=note;
+ const hint=i===0?'Search company or source':'Search companies';
+ $('input').placeholder=hint;$('input').setAttribute('aria-label',hint);
+ $('input').hidden=i===2;$('input').value='';$('select').replaceChildren();
+ $('select').ariaLabel=i===1?'Sort companies by change count':'Filter records';
+ for(const f of filters){const opt=add($('select'),'option',i===1?'Sort by '+f:f);opt.value=f}
+ $('thead').replaceChildren();const tr=add($('thead'),'tr');for(const col of cols)add(tr,'th',col);
+ document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));draw();
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(i));
+$('input').oninput=draw;$('select').onchange=draw;show(0);
+</script></html>

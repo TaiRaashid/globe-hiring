@@ -83,3 +83,41 @@ class Weekly(unittest.TestCase):
         self.assertCountEqual([r["status"] for r in history], ["review", "failed"])
         self.assertTrue(all(r["durationSeconds"] >= 0 for r in history))
         self.assertNotIn("private detail", str(history))
+
+    def test_deadline_retry(self):
+        import subprocess
+        from unittest.mock import patch
+        from weekly import refresh
+        for errors in (1, 2):
+            calls = []
+            def invoke(args, **kwargs):
+                calls.append(args[3])
+                if len(calls) == 2:
+                    save(self.path/"validation-report.json", {"errorCount": errors,
+                         "checks": {"jobs": {"errors": ["id: the application deadline has passed (build)"]}}})
+                    raise subprocess.CalledProcessError(1, args)
+
+            (self.path/"validation-report.json").unlink(missing_ok=True)
+            with patch("weekly.subprocess.run", side_effect=invoke):
+                if errors == 1:
+                    refresh(self.path, {})
+                    self.assertEqual(calls, ["recheck", "validate", "build", "validate"])
+                else:
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        refresh(self.path, {})
+                    self.assertEqual(len(calls), 2)
+
+    def test_private_report(self):
+        from monitor import generate, freshness
+        self.assertEqual(freshness([dict(lastVerifiedAt=NOW.isoformat(), expiresAt="2026-12-28")],
+                                   NOW), {"recent": 1})
+        save(self.path/"validation-report.json", dict(ok=True,checkedAt=NOW.isoformat(),
+             counts=dict(jobs=0,coverageRows=1,changeRows=0)))
+        save(self.path/"coverage.json", [dict(companyName="</script><script>alert(1)</script>",
+             companyId="a",result="blocked",private="EXCLUDED")])
+        for name in ("jobs", "changes"):
+            save(self.path/(name+".json"), [])
+        page = generate(self.path).read_text(encoding="utf-8")
+        self.assertNotIn("EXCLUDED", page)
+        self.assertNotIn("<script>alert", page)
+        self.assertIn("blocked", page)

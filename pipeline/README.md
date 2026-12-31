@@ -61,3 +61,25 @@ From a trusted Windows session with a working ORBIT_DATABASE_URL and NODE_EXTRA_
 ```
 
 The scheduler runs dry runs only. Use a stable checkout for its working files. Keep the manual publisher separate from untrusted scripts and unattended tasks.
+
+## Private pipeline dashboard
+
+From the repository root, open the latest local snapshot without collecting or publishing.
+
+```powershell
+$collector = 'H:\ORBIT\startup-orbit-jobs'
+$py = Join-Path $collector '.venv\Scripts\python.exe'
+& $py pipeline/weekly.py dashboard $collector
+if ($LASTEXITCODE -eq 0) { Start-Process "$collector\orbit-review\dashboard.html" }
+```
+
+The file works offline. Keep it outside the website and avoid sharing it because diagnostic text can contain source details. Audit, weekly, refresh and discover regenerate it. Reload your browser after each run. Use the dashboard command again after manual publication or export.
+
+- Source health opens on flagged boards. Select All to inspect complete boards. Expand Review for collector evidence.
+- Job changes compares the last build with its export baseline. Sort by added, changed, missing or confirmed closed.
+- Run history shows up to 100 local attempts and successful publication receipts from this version onward. Earlier publications remain in orbit.imports. If a receipt is missing, check the database before retrying.
+- Freshness is computed when the page is generated. Local counts exclude retained production-only records. This page never queries Supabase.
+
+During weekly or refresh, a new validation report containing only deadline failures triggers one cached rebuild and revalidation. Other errors stop the run. Standalone export is unchanged. If it fails later because of deadlines, back up the published snapshot, inspect errors, then use the collector build and validate commands before exporting. Never force through unrelated errors.
+
+If a source fails, inspect coverage.json and the validation report before retrying. A failed collector run cannot publish. The scheduled task executes this checkout, so keep the script path stable when switching branches.
