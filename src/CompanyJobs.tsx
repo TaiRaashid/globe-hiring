@@ -1,3 +1,4 @@
+import CopyLink from "./CopyLink";
 import { SaveButton } from "./Account";
 import Pager from "./Pager";
 import { useState } from "react";
@@ -49,6 +50,7 @@ export default function CompanyJobs({ employer }: { employer: string }) {
                 .join(" · ")}
             </div>
             <SaveButton kind="job" id={j.id} />
+            <CopyLink key={j.id} kind="job" id={j.id} />
             <small>Checked {j.verified.slice(0, 10)}</small>
           </div>
         ))}

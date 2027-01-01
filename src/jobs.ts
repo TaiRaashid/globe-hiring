@@ -17,6 +17,7 @@ export type Job = {
   verified: string;
 };
 type Query = {
+  job_id?: string;
   employer?: string;
   page: number;
   page_size?: number;
@@ -33,15 +34,17 @@ export async function searchJobs(
   const timeout = AbortSignal.timeout(12000);
   const response = await fetch(
     new URL(
-      query.page_size
-        ? "/rest/v1/rpc/orbit_jobs_page"
-        : "/rest/v1/rpc/orbit_search_jobs",
+      query.job_id
+        ? "/rest/v1/rpc/orbit_shared_job"
+        : query.page_size
+          ? "/rest/v1/rpc/orbit_jobs_page"
+          : "/rest/v1/rpc/orbit_search_jobs",
       host,
     ),
     {
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json" },
-      body: JSON.stringify(query),
+      body: JSON.stringify(query.job_id ? { job_id: query.job_id } : query),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     },
   );
@@ -49,6 +52,8 @@ export async function searchJobs(
   const rows: Job[] = await response.json();
   if (
     !Array.isArray(rows) ||
+    (query.job_id &&
+      (rows.length > 1 || rows.some((row) => row.id !== query.job_id))) ||
     rows.some(
       (row) =>
         !row.id ||

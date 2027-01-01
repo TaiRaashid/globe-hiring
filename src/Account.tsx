@@ -331,6 +331,20 @@ export default function Account({
                 Continue with Google
               </button>
               <button onClick={close}>Keep exploring</button>
+              <small>
+                Supabase handles Google sign-in for Startup Orbit.{" "}
+                <a href="/privacy/" target="_blank" rel="noreferrer">
+                  Privacy policy
+                </a>{" "}
+                ·{" "}
+                <a href="/terms/" target="_blank" rel="noreferrer">
+                  Terms
+                </a>{" "}
+                ·{" "}
+                <a href="/contact/" target="_blank" rel="noreferrer">
+                  Contact
+                </a>
+              </small>
             </div>
           ) : (
             <>

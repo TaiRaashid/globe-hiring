@@ -10,8 +10,10 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --pretty",
     "test": "node --test scripts/data.test.mjs scripts/startup.test.mjs",
-    "prebuild": "node scripts/collect.mjs check",
-    "postbuild": "node scripts/check-build.mjs"
+    "prebuild": "node scripts/verify.mjs before",
+    "postbuild": "node scripts/verify.mjs after",
+    "check": "node scripts/verify.mjs check",
+    "hooks:install": "node scripts/verify.mjs hooks"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
@@ -40,6 +42,7 @@
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
     "parse5": "^8.1.1",
+    "playwright-core": "1.66.1",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.1.18",
     "typescript": "~5.9.3",

@@ -1,5 +1,7 @@
 # Startup Orbit
 
+[Start here — PowerShell, CI/CD and rollback](docs/releases.md)
+
 [Explore the live globe](https://startup-orbit.pages.dev/)
 
 Explore 315 technology companies across 66 countries. Rotate the globe, zoom into regional clusters, open a city list, or search the directory by name, location or industry. Each profile shows its evidence and review date.
@@ -9,6 +11,8 @@ The directory, Jobs list and company openings each offer 25, 50 or 100 rows per 
 [Engineering walkthrough and reproducible checks](docs/engineering.md)
 
 [Accounts and saved items setup](docs/accounts.md)
+
+[Sharing, Google branding and launch checks](docs/discovery.md)
 
 ## Jobs
 
