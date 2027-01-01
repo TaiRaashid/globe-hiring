@@ -1,3 +1,5 @@
+import { entry } from "./discovery";
+import CopyLink from "./CopyLink";
 import { SaveButton } from "./Account";
 import RoleInfo from "./RoleInfo";
 import Pager from "./Pager";
@@ -19,6 +21,7 @@ import { type Job, searchJobs } from "./jobs";
 import "./jobs.css";
 
 type Props = { companies: Company[]; onLocate: (c: Company) => void };
+const initial = entry(location.pathname);
 const defaults = { q: "", remote_only: false, india_only: false, kind: "" };
 type Filters = typeof defaults;
 const storageKey = "orbit.saved-searches.v1";
@@ -61,7 +64,13 @@ function label(value: string) {
 
 export default function Jobs(props: Props) {
   const [size, resize] = useState(25);
-  const [filters, set] = useState(defaults);
+  const [filters, change] = useState(initial.filters);
+  const [shared, share] = useState(initial.jobId);
+  function set(next: Filters) {
+    if (initial.jobs) history.replaceState(null, "", "/jobs/");
+    share("");
+    change(next);
+  }
   const [saved, save] = useState(readSearches);
   const [temporary, warn] = useState(false);
   const index = saved.findIndex(
@@ -155,7 +164,9 @@ export default function Jobs(props: Props) {
       <Results
         size={size}
         resize={resize}
-        key={JSON.stringify(filters)}
+        key={JSON.stringify([filters, shared])}
+        shared={shared}
+        clearShared={() => set(defaults)}
         filters={filters}
         {...props}
       />
@@ -164,12 +175,20 @@ export default function Jobs(props: Props) {
 }
 
 function Results({
+  shared,
+  clearShared,
   size,
   resize,
   filters,
   companies,
   onLocate,
-}: Props & { filters: Filters; size: number; resize: (n: number) => void }) {
+}: Props & {
+  shared: string;
+  clearShared: () => void;
+  filters: Filters;
+  size: number;
+  resize: (n: number) => void;
+}) {
   const [reading, read] = useState(false);
   const [jobs, update] = useState<Job[]>([]);
   const [selected, select] = useState<Job | null>(null);
@@ -188,6 +207,7 @@ function Results({
           const rows = await searchJobs(
             {
               ...filters,
+              job_id: shared || undefined,
               q: filters.q.trim(),
               kind: filters.kind || null,
               page,
@@ -197,6 +217,7 @@ function Results({
           );
           if (controller.signal.aborted) return;
           update(rows.slice(0, size));
+          if (shared) select(rows[0] ?? null);
           setStatus(rows.length > size ? "more" : "done");
         } catch {
           if (!controller.signal.aborted) setStatus("error");
@@ -208,10 +229,14 @@ function Results({
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [filters, page, status, size]);
+  }, [filters, page, status, size, shared]);
   const job = selected ?? jobs[0];
   const company = companies.find((c) => c.id === job?.company_id);
   function close() {
+    if (shared) {
+      clearShared();
+      return;
+    }
     select(null);
     requestAnimationFrame(() => last.current?.focus());
   }
@@ -233,7 +258,12 @@ function Results({
           aria-label="Job results"
           role="region"
         >
-          {jobs.length > 0 && (
+          {shared && (
+            <button className="orbit-save" onClick={clearShared}>
+              Browse all jobs
+            </button>
+          )}
+          {!shared && jobs.length > 0 && (
             <div className="job-count">
               Open roles · {page * size + 1}–{page * size + jobs.length}
             </div>
@@ -270,27 +300,31 @@ function Results({
               : status === "error"
                 ? "Couldn’t load jobs. "
                 : !jobs.length
-                  ? "No matching openings. Try fewer words or reset filters."
+                  ? shared
+                    ? "This job is no longer available. Browse all jobs for current openings."
+                    : "No matching openings. Try fewer words or reset filters."
                   : null}
             {status === "error" && (
               <button onClick={() => setStatus("loading")}>Retry</button>
             )}
           </div>
         </div>
-        <Pager
-          name="jobs"
-          page={page}
-          size={size}
-          more={status === "more"}
-          busy={status === "loading"}
-          change={(p, n) => {
-            update([]);
-            select(null);
-            resize(n);
-            paginate(p);
-            setStatus("loading");
-          }}
-        />
+        {!shared && (
+          <Pager
+            name="jobs"
+            page={page}
+            size={size}
+            more={status === "more"}
+            busy={status === "loading"}
+            change={(p, n) => {
+              update([]);
+              select(null);
+              resize(n);
+              paginate(p);
+              setStatus("loading");
+            }}
+          />
+        )}
       </div>
       {job && (
         <div
@@ -344,6 +378,7 @@ function Results({
             Apply on company site <ArrowUpRight size={17} />
           </a>
           <SaveButton kind="job" id={job.id} />
+          <CopyLink key={job.id} kind="job" id={job.id} />
           <small>
             Checked {job.verified.slice(0, 10)} ·{" "}
             <a href={job.source_url} target="_blank" rel="noreferrer">

@@ -1,3 +1,5 @@
+import { entry } from "./discovery";
+import CopyLink from "./CopyLink";
 import Account, { AccountButton, SaveButton } from "./Account";
 import Pager from "./Pager";
 import {
@@ -35,6 +37,8 @@ import Badge from "./Badge";
 import CityTrips from "./CityTrips";
 const Jobs = lazy(() => import("./Jobs"));
 const all = records as Company[];
+const initial = entry(location.pathname);
+const sharedCompany = all.find((c) => c.id === initial.companyId) ?? null;
 const unique = (items: string[]) => [...new Set(items)].sort();
 const countries = unique(all.map((c) => c.country));
 const industries = unique(all.map((c) => c.industry));
@@ -76,6 +80,7 @@ function Details({ c, close }: { c: Company; close: () => void }) {
             Visit website <ArrowUpRight size={16} />
           </a>
           <SaveButton kind="company" id={c.id} />
+          <CopyLink key={c.id} kind="company" id={c.id} />
           {c.linkedin && (
             <a href={c.linkedin} target="_blank" rel="noreferrer">
               LinkedIn ↗
@@ -139,7 +144,9 @@ function Details({ c, close }: { c: Company; close: () => void }) {
   );
 }
 export default function App() {
-  const [view, setView] = useState<"initial" | "jobs" | "globe">("initial");
+  const [view, setView] = useState<"initial" | "jobs" | "globe">(
+    jobsEnabled && initial.jobs ? "jobs" : "initial",
+  );
   const browsing = view === "jobs";
   const [dark, setDark] = useState(() => {
     try {
@@ -151,12 +158,12 @@ export default function App() {
   const [query, search] = useState(""),
     [country, chooseCountry] = useState(""),
     [industry, chooseIndustry] = useState("");
-  const [active, select] = useState<Company | null>(null),
+  const [active, select] = useState<Company | null>(sharedCompany),
     [place, group] = useState("");
   const [collapsed, collapse] = useState(false);
   const [page, paginate] = useState(0);
   const [size, resize] = useState(25);
-  const [expanded, expand] = useState(false);
+  const [expanded, expand] = useState(Boolean(sharedCompany));
   const [revision, restart] = useState(0);
   const results = useMemo(
     () =>
@@ -276,7 +283,9 @@ export default function App() {
           </button>
         </header>
         <section aria-label="Startup globe" inert={browsing}>
-          <Globe {...props} />
+          {(!initial.jobs || view === "globe" || !jobsEnabled) && (
+            <Globe {...props} />
+          )}
           <button
             className="fold"
             aria-controls="directory"
@@ -302,7 +311,8 @@ export default function App() {
             <LocateFixed size={18} />
           </button>
           <div className="credits">
-            City estimates ·{" "}
+            <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · City
+            estimates ·{" "}
             <a
               href="https://www.geonames.org/"
               target="_blank"

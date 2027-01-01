@@ -225,3 +225,58 @@ test("details load by job id, tolerate missing records and reject malformed list
     name: "AbortError",
   });
 });
+
+test("discovery links select exact jobs, companies and existing filters", async (t) => {
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+    define: {
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
+        "https://example.test",
+      ),
+    },
+  });
+  t.after(() => server.close());
+  const { entry } = await server.ssrLoadModule("/src/discovery.ts");
+  assert.equal(entry("/company/example.org/").companyId, "example.org");
+  assert.equal(entry("/job/a%3Ab%3A1").jobId, "a:b:1");
+  assert.equal(entry("/job/%XX").jobId, "");
+  assert.equal(entry("/jobs/india/").filters.india_only, true);
+  assert.equal(entry("/jobs/remote").filters.remote_only, true);
+  assert.equal(entry("/jobs/internships/").filters.kind, "internship");
+  const { searchJobs } = await server.ssrLoadModule("/src/jobs.ts");
+  let rows = [];
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    assert.equal(url.pathname, "/rest/v1/rpc/orbit_shared_job");
+    assert.deepEqual(JSON.parse(opts.body), { job_id: "a:b:1" });
+    return Response.json(rows);
+  });
+  const load = () => searchJobs({ job_id: "a:b:1", page: 0, page_size: 25 });
+  assert.deepEqual(await load(), []);
+  rows = [
+    {
+      id: "different",
+      title: "Role",
+      verified: "today",
+      company: "Example",
+      source_url: "https://example.org",
+      apply_url: "https://example.org",
+    },
+  ];
+  await assert.rejects(load(), /Invalid listing/);
+  rows[0].id = "a:b:1";
+  assert.deepEqual(await load(), rows);
+});
+
+test("share metadata escapes titles and preserves literal replacement tokens", async () => {
+  const { card } = await import("./cards.mjs");
+  const html = card(
+    '<title>old</title></head><div id="root"></div>',
+    "/job/a",
+    "A & B </title><script>",
+    "$&" + '"',
+  );
+  assert(!html.includes("<script>"));
+  assert(html.includes("A &amp; B"));
+  assert(html.includes("$&amp;&quot;"));
+});

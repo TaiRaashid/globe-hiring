@@ -192,3 +192,19 @@ header .orbit-sign-in:hover {
     display: none;
   }
 }
+.share-link {
+  margin-inline: 5px;
+  color: var(--mint);
+}
+.share-link + input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+@media (max-width: 560px) {
+  .credits {
+    max-width: 58%;
+    line-height: 1.4;
+  }
+}

@@ -11,7 +11,7 @@
     "typecheck": "tsc -b --pretty",
     "test": "node --test scripts/data.test.mjs scripts/startup.test.mjs",
     "prebuild": "node scripts/collect.mjs check",
-    "postbuild": "node scripts/check-build.mjs"
+    "postbuild": "node scripts/check-build.mjs && node scripts/discovery.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
