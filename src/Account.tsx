@@ -271,7 +271,9 @@ export default function Account({
   const filtered = items.filter((s) => s.kind === tab);
   const close = () => dialog.current?.close();
   return (
-    <account.Provider value={{ items, busy, toggle, show }}>
+    <account.Provider
+      value={{ signedIn: Boolean(user), items, busy, toggle, show }}
+    >
       {children}
       {jobsEnabled && (
         <dialog
@@ -293,7 +295,7 @@ export default function Account({
                   ? "My Orbit"
                   : intent
                     ? "Save this " + intent.kind
-                    : "Your saved space"}
+                    : "Sign in or sign up"}
               </h2>
             </div>
             <button onClick={close} aria-label="Close account">
@@ -303,7 +305,10 @@ export default function Account({
           {message && <p role="status">{message}</p>}
           {!user ? (
             <div className="orbit-intro">
-              <p>Sign in to keep companies and jobs together across devices.</p>
+              <p>
+                Continue with Google to save companies and jobs across devices.
+                New here? Your first sign-in creates your account.
+              </p>
               <button
                 className="orbit-primary"
                 disabled={busy}
@@ -433,16 +438,29 @@ export default function Account({
 }
 
 export function AccountButton() {
-  const { items, show } = useContext(account);
+  const { items, show, signedIn } = useContext(account);
+  if (!signedIn) {
+    return (
+      <button
+        className="orbit-launch orbit-sign-in"
+        aria-haspopup="dialog"
+        onClick={show}
+      >
+        <UserRound size={17} aria-hidden="true" />
+        Sign in
+      </button>
+    );
+  }
   return (
     <button
       className="orbit-launch"
-      aria-label="Saved items and profile"
+      aria-haspopup="dialog"
+      aria-label="My Orbit, saved items and profile"
       title="Saved items and profile"
       onClick={show}
     >
       <Bookmark size={18} />
-      <b>Saved{items.length ? " · " + items.length : ""}</b>
+      <b>My Orbit{items.length ? " · " + items.length : ""}</b>
     </button>
   );
 }

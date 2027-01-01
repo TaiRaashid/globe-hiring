@@ -9,11 +9,18 @@ export type Saved = Target & {
   > | null;
 };
 export const account = createContext<{
+  signedIn: boolean;
   items: Saved[];
   busy: boolean;
   show: () => void;
   toggle: (target: Target) => void;
-}>({ items: [], busy: false, show: () => {}, toggle: () => {} });
+}>({
+  signedIn: false,
+  items: [],
+  busy: false,
+  show: () => {},
+  toggle: () => {},
+});
 export const same = (a: Target, b: Target) =>
   a.kind === b.kind && a.item_id === b.item_id;
 export const storageKey = "startup-orbit-auth-v1";

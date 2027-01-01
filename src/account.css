@@ -158,7 +158,7 @@ header .orbit-launch svg {
     margin-right: 0;
   }
 }
-@media (max-width: 390px) {
+@media (max-width: 420px) {
   header:has(.orbit-launch) .planet {
     display: none;
   }
@@ -171,4 +171,24 @@ header .orbit-launch svg {
 }
 .orbit-profile label {
   display: block;
+}
+header .orbit-launch {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+header .orbit-sign-in {
+  color: var(--panel);
+  background: var(--mint);
+  border-color: transparent;
+}
+header .orbit-sign-in svg {
+  color: currentColor;
+}
+header .orbit-sign-in:hover {
+  filter: brightness(0.93);
+}
+@media (max-width: 480px) {
+  header .orbit-sign-in svg {
+    display: none;
+  }
 }
