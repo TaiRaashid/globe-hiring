@@ -1,3 +1,4 @@
+import { SaveButton } from "./Account";
 import Pager from "./Pager";
 import { useState } from "react";
 
@@ -47,6 +48,7 @@ export default function CompanyJobs({ employer }: { employer: string }) {
                 .filter(Boolean)
                 .join(" · ")}
             </div>
+            <SaveButton kind="job" id={j.id} />
             <small>Checked {j.verified.slice(0, 10)}</small>
           </div>
         ))}

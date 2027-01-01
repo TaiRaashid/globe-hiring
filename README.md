@@ -8,6 +8,8 @@ The directory, Jobs list and company openings each offer 25, 50 or 100 rows per 
 
 [Engineering walkthrough and reproducible checks](docs/engineering.md)
 
+[Accounts and saved items setup](docs/accounts.md)
+
 ## Jobs
 
 Cloudflare Pages enables **Jobs** on production and previews. Other builds keep the standalone directory unless both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set at build time. Use only a publishable key. For a local preview, put these public values in `.env.local` and restart Vite.

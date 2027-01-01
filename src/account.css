@@ -1,0 +1,194 @@
+header .orbit-launch,
+.orbit-save,
+.orbit-account button,
+.orbit-row a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  color: var(--ink);
+}
+header .orbit-launch,
+.orbit-save {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.orbit-save[aria-pressed="true"],
+.orbit-tabs button[aria-pressed="true"] {
+  color: var(--mint);
+  background: var(--hover);
+}
+.orbit-save:disabled,
+.orbit-account button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.orbit-save svg,
+.orbit-account svg {
+  flex-shrink: 0;
+}
+.orbit-save[aria-pressed="true"] svg,
+header .orbit-launch svg {
+  color: var(--mint);
+}
+.orbit-account {
+  margin: auto;
+  width: min(450px, 94vw);
+  max-height: 85dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 18px 80px #04171c42;
+}
+.orbit-account::backdrop {
+  background: #04131dda;
+}
+.orbit-account .orbit-head,
+.orbit-row,
+.orbit-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.orbit-head {
+  margin: -22px -22px 18px;
+  padding: 22px;
+  background: linear-gradient(118deg, var(--hover), var(--panel));
+}
+.orbit-head small {
+  font-size: 13px;
+  color: var(--mint);
+  font-weight: 650;
+}
+.orbit-account h2 {
+  margin: 3px 0 0;
+  font-size: 24px;
+  letter-spacing: -0.8px;
+  font-weight: 700;
+}
+.orbit-intro,
+.orbit-profile {
+  display: grid;
+  gap: 14px;
+}
+.orbit-account p {
+  color: var(--sub);
+  font-size: 15px;
+  margin: 6px 0 16px;
+}
+.orbit-account p:empty {
+  display: none;
+}
+.orbit-account .orbit-primary {
+  color: var(--panel);
+  background: var(--mint);
+  min-height: 44px;
+}
+.orbit-account .orbit-primary:hover {
+  filter: brightness(0.92);
+}
+.orbit-row {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.orbit-row > a,
+.orbit-row > button:first-child {
+  justify-content: flex-start;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+  padding-left: 4px;
+  overflow-wrap: anywhere;
+}
+.orbit-row small {
+  font-weight: 400;
+  margin-top: 4px;
+}
+.orbit-row > a:hover {
+  color: var(--mint);
+}
+.orbit-profile input {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--bg);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.orbit-tabs {
+  margin: 0 0 16px;
+  gap: 3px;
+}
+.orbit-tabs button {
+  flex: 1;
+  padding: 6px 5px;
+}
+.orbit-save {
+  margin: 6px 0;
+}
+@media (max-width: 1020px) {
+  header:has(.orbit-launch) > span {
+    display: none;
+  }
+  header .orbit-launch {
+    margin-left: auto;
+  }
+}
+@media (max-width: 740px) {
+  header .orbit-launch b {
+    display: none;
+  }
+  header .orbit-launch {
+    padding: 8px;
+    border: 0;
+  }
+  header:has(.orbit-launch) h1 {
+    margin-right: 0;
+  }
+}
+@media (max-width: 420px) {
+  header:has(.orbit-launch) .planet {
+    display: none;
+  }
+  header:has(.orbit-launch) h1 {
+    font-size: 15px;
+  }
+  header:has(.orbit-launch) {
+    gap: 2px;
+  }
+}
+.orbit-profile label {
+  display: block;
+}
+header .orbit-launch {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+header .orbit-sign-in {
+  color: var(--panel);
+  background: var(--mint);
+  border-color: transparent;
+}
+header .orbit-sign-in svg {
+  color: currentColor;
+}
+header .orbit-sign-in:hover {
+  filter: brightness(0.93);
+}
+@media (max-width: 480px) {
+  header .orbit-sign-in svg {
+    display: none;
+  }
+}

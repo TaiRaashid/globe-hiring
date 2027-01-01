@@ -1,3 +1,4 @@
+import Account, { AccountButton, SaveButton } from "./Account";
 import Pager from "./Pager";
 import {
   PanelLeftClose,
@@ -74,6 +75,7 @@ function Details({ c, close }: { c: Company; close: () => void }) {
           >
             Visit website <ArrowUpRight size={16} />
           </a>
+          <SaveButton kind="company" id={c.id} />
           {c.linkedin && (
             <a href={c.linkedin} target="_blank" rel="noreferrer">
               LinkedIn ↗
@@ -216,266 +218,288 @@ export default function App() {
         }
       }}
     >
-      <header>
-        <img
-          className="planet"
-          alt=""
-          src="/orbit.svg"
-          width="44"
-          height="44"
-        />
-        <h1>Startup Orbit</h1>
-        {jobsEnabled && (
-          <nav aria-label="Explore">
-            <button aria-pressed={!browsing} onClick={() => setView("globe")}>
-              <Globe2 size={18} />
-              Globe
-            </button>
-            <button aria-pressed={browsing} onClick={() => setView("jobs")}>
-              <BriefcaseBusiness size={18} />
-              Jobs
-            </button>
-          </nav>
-        )}
-        <span>
-          {all.length} companies &nbsp; / &nbsp; {countries.length} countries
-        </span>
-        <a
-          className="source-link"
-          href="https://github.com/TaiRaashid/globe-hiring"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View source on GitHub"
-          title="View source on GitHub"
-        >
-          <Github size={20} />
-        </a>
-        <button
-          aria-label="Toggle theme"
-          onClick={() => {
-            try {
-              localStorage.setItem("atlas-theme", dark ? "light" : "dark");
-            } catch {
-              /* Storage may be blocked in embedded views. */
-            }
-            setDark(!dark);
-          }}
-        >
-          {dark ? <Sun /> : <Moon />}
-        </button>
-      </header>
-      <section aria-label="Startup globe" inert={browsing}>
-        <Globe {...props} />
-        <button
-          className="fold"
-          aria-controls="directory"
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? "Show directory" : "Hide directory"}
-          onClick={() => collapse(!collapsed)}
-        >
-          {collapsed ? (
-            <PanelLeftOpen size={19} />
-          ) : (
-            <PanelLeftClose size={19} />
+      <Account
+        companies={all}
+        locate={(c) => {
+          reset();
+          open(c);
+          setView("globe");
+        }}
+      >
+        <header>
+          <img
+            className="planet"
+            alt=""
+            src="/orbit.svg"
+            width="44"
+            height="44"
+          />
+          <h1>Startup Orbit</h1>
+          {jobsEnabled && (
+            <nav aria-label="Explore">
+              <button aria-pressed={!browsing} onClick={() => setView("globe")}>
+                <Globe2 size={18} />
+                Globe
+              </button>
+              <button aria-pressed={browsing} onClick={() => setView("jobs")}>
+                <BriefcaseBusiness size={18} />
+                Jobs
+              </button>
+            </nav>
           )}
-        </button>
-        <button
-          className="home"
-          title="Reset globe and filters"
-          aria-label="Reset globe"
-          onClick={() => {
-            restart(revision + 1);
-            reset();
-          }}
-        >
-          <LocateFixed size={18} />
-        </button>
-        <div className="credits">
-          City estimates ·{" "}
-          <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
-            GeoNames
-          </a>{" "}
+          <span>
+            {all.length} companies &nbsp; / &nbsp; {countries.length} countries
+          </span>
+          {jobsEnabled && <AccountButton />}
           <a
-            href="https://creativecommons.org/licenses/by/4.0/"
+            className="source-link"
+            href="https://github.com/TaiRaashid/globe-hiring"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
+            aria-label="View source on GitHub"
+            title="View source on GitHub"
           >
-            CC BY 4.0
+            <Github size={20} />
           </a>
-          {all.some((c) => c.sources.includes("https://www.geoapify.com/")) && (
-            <a href="https://www.geoapify.com/"> · Geoapify</a>
-          )}
-        </div>
-      </section>
-      <aside id="directory" inert={browsing} className={expanded ? "open" : ""}>
-        <button
-          aria-expanded={expanded}
-          className="handle"
-          onClick={() => expand(!expanded)}
-        >
-          <ListFilter size={16} />
-          {active?.name || place || "Directory"} · {results.length}
-          <ChevronDown size={18} />
-        </button>
-        {active ? (
-          <Details key={active.id} c={active} close={() => select(null)} />
-        ) : (
-          <>
-            {place ? (
-              <div className="location-list">
-                <button
-                  aria-label="Close location"
-                  onClick={() => {
-                    paginate(0);
-                    group("");
-                  }}
-                >
-                  <X size={18} />
-                </button>
-                <h2>
-                  {results.length} companies in {results[0]?.city}
-                </h2>
-                <small>
-                  Grouped by headquarters city · {results[0]?.country}
-                </small>
-              </div>
+          <button
+            aria-label="Toggle theme"
+            onClick={() => {
+              try {
+                localStorage.setItem("atlas-theme", dark ? "light" : "dark");
+              } catch {
+                /* Storage may be blocked in embedded views. */
+              }
+              setDark(!dark);
+            }}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
+        </header>
+        <section aria-label="Startup globe" inert={browsing}>
+          <Globe {...props} />
+          <button
+            className="fold"
+            aria-controls="directory"
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "Show directory" : "Hide directory"}
+            onClick={() => collapse(!collapsed)}
+          >
+            {collapsed ? (
+              <PanelLeftOpen size={19} />
             ) : (
-              <div className="filters">
-                <div className="guide-title">
-                  <h2>Explore startups</h2>
+              <PanelLeftClose size={19} />
+            )}
+          </button>
+          <button
+            className="home"
+            title="Reset globe and filters"
+            aria-label="Reset globe"
+            onClick={() => {
+              restart(revision + 1);
+              reset();
+            }}
+          >
+            <LocateFixed size={18} />
+          </button>
+          <div className="credits">
+            City estimates ·{" "}
+            <a
+              href="https://www.geonames.org/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GeoNames
+            </a>{" "}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CC BY 4.0
+            </a>
+            {all.some((c) =>
+              c.sources.includes("https://www.geoapify.com/"),
+            ) && <a href="https://www.geoapify.com/"> · Geoapify</a>}
+          </div>
+        </section>
+        <aside
+          id="directory"
+          inert={browsing}
+          className={expanded ? "open" : ""}
+        >
+          <button
+            aria-expanded={expanded}
+            className="handle"
+            onClick={() => expand(!expanded)}
+          >
+            <ListFilter size={16} />
+            {active?.name || place || "Directory"} · {results.length}
+            <ChevronDown size={18} />
+          </button>
+          {active ? (
+            <Details key={active.id} c={active} close={() => select(null)} />
+          ) : (
+            <>
+              {place ? (
+                <div className="location-list">
                   <button
-                    className="discover"
-                    disabled={!results.length}
-                    onClick={() =>
-                      open(results[Math.floor(Math.random() * results.length)])
-                    }
-                  >
-                    <Shuffle size={15} />
-                    Surprise me
-                  </button>
-                </div>
-                <label>
-                  <Search size={19} />
-                  <input
-                    type="search"
-                    value={query}
-                    placeholder="Search startups or cities"
-                    aria-label="Search startups or cities"
-                    onFocus={() => expand(true)}
-                    onChange={(e) => {
+                    aria-label="Close location"
+                    onClick={() => {
                       paginate(0);
                       group("");
-                      search(e.target.value);
                     }}
-                  />
-                </label>
-                <div className="pair">
-                  {[countries, industries].map((options, i) => (
-                    <div key={i}>
-                      <select
-                        aria-label={i ? "Industry" : "Country"}
-                        value={i ? industry : country}
-                        onChange={(e) => {
-                          paginate(0);
-                          group("");
-                          (i ? chooseIndustry : chooseCountry)(e.target.value);
-                          expand(true);
-                        }}
-                      >
-                        <option value="">
-                          {i ? "All industries" : "All countries"}
-                        </option>
-                        {options.map((x) => (
-                          <option key={x}>{x}</option>
-                        ))}
-                      </select>
-                      <ChevronDown size={15} />
-                    </div>
-                  ))}
+                  >
+                    <X size={18} />
+                  </button>
+                  <h2>
+                    {results.length} companies in {results[0]?.city}
+                  </h2>
+                  <small>
+                    Grouped by headquarters city · {results[0]?.country}
+                  </small>
                 </div>
-                {!query && !industry && !country && (
-                  <div className="trip-wrap">
-                    <h3>Startup hubs</h3>
-                    <CityTrips
-                      companies={all}
-                      visit={(city) => {
+              ) : (
+                <div className="filters">
+                  <div className="guide-title">
+                    <h2>Explore startups</h2>
+                    <button
+                      className="discover"
+                      disabled={!results.length}
+                      onClick={() =>
+                        open(
+                          results[Math.floor(Math.random() * results.length)],
+                        )
+                      }
+                    >
+                      <Shuffle size={15} />
+                      Surprise me
+                    </button>
+                  </div>
+                  <label>
+                    <Search size={19} />
+                    <input
+                      type="search"
+                      value={query}
+                      placeholder="Search startups or cities"
+                      aria-label="Search startups or cities"
+                      onFocus={() => expand(true)}
+                      onChange={(e) => {
                         paginate(0);
-                        group(city);
-                        expand(true);
+                        group("");
+                        search(e.target.value);
                       }}
                     />
+                  </label>
+                  <div className="pair">
+                    {[countries, industries].map((options, i) => (
+                      <div key={i}>
+                        <select
+                          aria-label={i ? "Industry" : "Country"}
+                          value={i ? industry : country}
+                          onChange={(e) => {
+                            paginate(0);
+                            group("");
+                            (i ? chooseIndustry : chooseCountry)(
+                              e.target.value,
+                            );
+                            expand(true);
+                          }}
+                        >
+                          <option value="">
+                            {i ? "All industries" : "All countries"}
+                          </option>
+                          {options.map((x) => (
+                            <option key={x}>{x}</option>
+                          ))}
+                        </select>
+                        <ChevronDown size={15} />
+                      </div>
+                    ))}
                   </div>
-                )}
-                <div className="count">
-                  <strong>
-                    {place || "Companies"} · {results.length}
-                  </strong>
-                  {(query || country || industry || place) && (
-                    <button onClick={reset}>
-                      <RotateCcw size={14} /> Reset
-                    </button>
+                  {!query && !industry && !country && (
+                    <div className="trip-wrap">
+                      <h3>Startup hubs</h3>
+                      <CityTrips
+                        companies={all}
+                        visit={(city) => {
+                          paginate(0);
+                          group(city);
+                          expand(true);
+                        }}
+                      />
+                    </div>
                   )}
+                  <div className="count">
+                    <strong>
+                      {place || "Companies"} · {results.length}
+                    </strong>
+                    {(query || country || industry || place) && (
+                      <button onClick={reset}>
+                        <RotateCcw size={14} /> Reset
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
-            <div
-              className="rows"
-              key={JSON.stringify([
-                place,
-                country,
-                industry,
-                query,
-                page,
-                size,
-              ])}
-            >
-              {!results.length && (
-                <p>No matches. Try a different city or clear the filters.</p>
               )}
-              {results.slice(page * size, (page + 1) * size).map((c) => (
-                <button key={c.id} onClick={() => open(c)}>
-                  <Badge c={c} />
-                  <span>
-                    <b>{c.name}</b>
-                    <small>
-                      {c.city}, {c.country}
-                    </small>
-                  </span>
-                  <em>
-                    {c.industry}
-                    {place && c.founded && <small>Founded {c.founded}</small>}
-                  </em>
-                  <ArrowUpRight size={15} className="row-arrow" />
-                </button>
-              ))}
-            </div>
-            <Pager
-              name="companies"
-              total={results.length}
-              size={size}
-              page={page}
-              change={(p, n) => {
-                paginate(p);
-                resize(n);
-              }}
-            />
-          </>
+              <div
+                className="rows"
+                key={JSON.stringify([
+                  place,
+                  country,
+                  industry,
+                  query,
+                  page,
+                  size,
+                ])}
+              >
+                {!results.length && (
+                  <p>No matches. Try a different city or clear the filters.</p>
+                )}
+                {results.slice(page * size, (page + 1) * size).map((c) => (
+                  <button key={c.id} onClick={() => open(c)}>
+                    <Badge c={c} />
+                    <span>
+                      <b>{c.name}</b>
+                      <small>
+                        {c.city}, {c.country}
+                      </small>
+                    </span>
+                    <em>
+                      {c.industry}
+                      {place && c.founded && <small>Founded {c.founded}</small>}
+                    </em>
+                    <ArrowUpRight size={15} className="row-arrow" />
+                  </button>
+                ))}
+              </div>
+              <Pager
+                name="companies"
+                total={results.length}
+                size={size}
+                page={page}
+                change={(p, n) => {
+                  paginate(p);
+                  resize(n);
+                }}
+              />
+            </>
+          )}
+        </aside>
+        {view !== "initial" && (
+          <div className="jobs-shell" hidden={!browsing}>
+            <Suspense fallback={<p role="status">Loading jobs…</p>}>
+              <Jobs
+                companies={all}
+                onLocate={(c) => {
+                  reset();
+                  open(c);
+                  setView("globe");
+                }}
+              />
+            </Suspense>
+          </div>
         )}
-      </aside>
-      {view !== "initial" && (
-        <div className="jobs-shell" hidden={!browsing}>
-          <Suspense fallback={<p role="status">Loading jobs…</p>}>
-            <Jobs
-              companies={all}
-              onLocate={(c) => {
-                reset();
-                open(c);
-                setView("globe");
-              }}
-            />
-          </Suspense>
-        </div>
-      )}
+      </Account>
     </main>
   );
 }
