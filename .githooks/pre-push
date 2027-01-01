@@ -1,0 +1,26 @@
+#!/bin/sh
+# Git for Windows runs hooks with its bundled shell, even from PowerShell.
+set -eu
+node scripts/guard.mjs
+check=no
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = refs/heads/main ]; then
+    echo "Direct pushes to main are blocked. Push a feature branch and open a PR." >&2
+    exit 1
+  fi
+  case "$local_sha" in
+    *[!0]*) ;;
+    *) continue ;; # deleting a non-main ref
+  esac
+  if [ "$local_sha" != "$(git rev-parse HEAD)" ]; then
+    echo "Check out the branch you want to push first." >&2
+    exit 1
+  fi
+  check=yes
+done
+[ "$check" = yes ] || exit 0
+if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
+  echo "Commit or stash remaining edits first. The checks must match the commit." >&2
+  exit 1
+fi
+npm run check

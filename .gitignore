@@ -58,3 +58,11 @@ validation-report.json
 
 __pycache__/
 orbit-review/
+
+# Machine-local credentials and review artifacts
+*.pem
+*.key
+*.pfx
+*.sqlite*
+*.zip
+*.xlsx
